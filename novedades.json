@@ -1,6 +1,13 @@
 {
  "versiones": [
   {
+   "version": "0.15.0",
+   "fecha": "02/12/2026",
+   "novedades": [
+    "Nueva opción «Cómo usarla» en la parte inferior de la app: abre la guía de uso o la descarga en PDF. La guía viene con la app y, después de abrirla una vez, se puede consultar también sin conexión."
+   ]
+  },
+  {
    "version": "0.14.8",
    "fecha": "28/10/2026",
    "novedades": [

@@ -1,4 +1,4 @@
-# Telar · Asistente de investigación — versión 0.14.8 (beta)
+# Telar · Asistente de investigación — versión 0.15.0 (beta)
 
 Telar integra el análisis de bases de datos y encuestas, relatos fechados, entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
 
@@ -13,6 +13,7 @@ Telar integra el análisis de bases de datos y encuestas, relatos fechados, entr
 | `vendor/leaflet/`, `vendor/mapa/` | Mapa interactivo (Leaflet) y cartografía incluida (Natural Earth), que funcionan sin conexión |
 | `vendor/tesseract/` | Motor de OCR (texto desde imágenes) y datos del idioma español. Se descarga solo la primera vez que se usa |
 | `sample-project.js` | El proyecto de ejemplo, con datos ficticios |
+| `guia-de-uso.pdf` | La guía de uso, que se abre desde «Cómo usarla», en la parte inferior de la app |
 | `LICENCIAS-DE-TERCEROS.txt` | Licencias de las librerías y tipografías incluidas |
 
 **Importante:** la carpeta tiene que publicarse completa. Si se mueve solo `index.html`, la app no encuentra sus librerías.
@@ -87,6 +88,8 @@ Mientras esa línea esté vacía, el botón "Comentarios" explica que el formula
 2. En `sw.js`, cambiá `VERSION` al mismo número.
 3. Subí los archivos al repositorio.
 
+**Si cambia la guía de uso:** reemplazá `guia-de-uso.pdf` y cambiá `GUIA_VERSION` en `index.html` y en `sw.js` (por ejemplo, a `'1.0.0'`). Así la app descarga la guía nueva; si `GUIA_VERSION` no cambia, sigue usando la que ya tiene guardada.
+
 Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nueva de Telar — Actualizar"**. Al actualizar, su trabajo se guarda antes de recargar.
 
 ## Privacidad
@@ -98,7 +101,7 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Telar · Asistente de investigación, versión 0.14.8 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
+Telar · Asistente de investigación, versión 0.15.0 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
 
 ## Licencias
 

@@ -683,6 +683,7 @@ tbody tr:hover{background:var(--accent-bg)}
   <footer class="app-footer">
     <span><strong>Telar</strong> <span id="footer-version"></span></span>
     <span>Tus datos se procesan en tu computadora: no se envían a ningún servidor.</span>
+    <button type="button" id="footer-guide">Cómo usarla</button>
     <button type="button" id="footer-feedback">Comentarios</button>
     <button type="button" id="footer-problem">Informe de problema</button>
     <button type="button" id="footer-about">Acerca de esta versión</button>
@@ -704,7 +705,10 @@ tbody tr:hover{background:var(--accent-bg)}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.14.8';
+const APP_VERSION = '0.15.0';
+// Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
+const GUIA_VERSION = '0.14.8';
+const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const APP_CHANNEL = 'beta';
 const APP_LABEL = 'Telar ' + APP_VERSION + ' ' + APP_CHANNEL;
 // Dirección del formulario de comentarios (ej. un Formulario de Google). Vacía: se explica cómo configurarla.
@@ -10478,6 +10482,23 @@ async function buildDiagnostic(withColumns){
   recentErrors.forEach(e=>L.push('  '+e.t+' — '+e.m));
   return L.join('\n');
 }
+async function guideCached(){
+  try{ if(!('caches' in window)) return false; return !!(await caches.match(GUIA_URL)); }catch(e){ return false; }
+}
+async function openGuide(){
+  showModal('Cómo usarla', `<p>La <strong>guía de uso</strong> recorre todas las funciones de Telar, solapa por solapa, con capturas y consejos. Está pensada para leerse de corrido la primera vez y para consultarse después por temas.</p>
+    <p class="hint">Guía de la versión ${esc(GUIA_VERSION)} · PDF de unos 6 MB · <span id="gd-state">comprobando si está disponible sin conexión…</span></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button type="button" class="go" id="gd-open">📖 Abrir la guía</button>
+      <button type="button" class="mini-export" id="gd-dl" style="padding:8px 12px">⭳ Descargar (PDF)</button>
+    </div>
+    <p class="hint" id="gd-off" style="display:none;margin-top:10px">Sin conexión, la guía todavía no está guardada en esta computadora: se guarda la primera vez que la abrís o la descargás con internet.</p>`);
+  document.getElementById('gd-open').onclick = ()=>window.open(GUIA_URL, '_blank', 'noopener');
+  document.getElementById('gd-dl').onclick = ()=>{ const a = document.createElement('a'); a.href = GUIA_URL; a.download = 'Telar_Guia_de_uso_'+GUIA_VERSION+'.pdf'; document.body.appendChild(a); a.click(); a.remove(); };
+  const ok = await guideCached(), st = document.getElementById('gd-state');
+  if(st) st.textContent = ok ? 'disponible también sin conexión' : 'se guarda para usarla sin conexión la primera vez que la abrís con internet';
+  if(!ok && !navigator.onLine){ const o = document.getElementById('gd-off'); if(o) o.style.display = ''; }
+}
 function openFeedback(){
   if(FEEDBACK_URL){ window.open(FEEDBACK_URL, '_blank', 'noopener'); return; }
   showModal('Comentarios', `<p>Gracias por querer dejar un comentario sobre Telar ${esc(APP_VERSION)} (beta).</p><p class="hint">El formulario de comentarios todavía no está configurado en esta copia de la app. Si sos quien la publica, poné la dirección del formulario en <code>FEEDBACK_URL</code>, al comienzo del código de <code>index.html</code> (las instrucciones están en el archivo LEEME.md).</p><p class="hint">Si encontraste un error, el <button type="button" class="gl-link" id="fb-to-problem">informe de problema</button> arma un resumen técnico sin tus datos para adjuntar.</p>`);
@@ -10518,6 +10539,7 @@ function openAbout(){
 document.getElementById('beta-badge').addEventListener('click', openAbout);
 document.getElementById('footer-about').addEventListener('click', openAbout);
 document.getElementById('footer-feedback').addEventListener('click', openFeedback);
+document.getElementById('footer-guide').addEventListener('click', openGuide);
 document.getElementById('footer-problem').addEventListener('click', openProblemReport);
 (()=>{ // aviso de bienvenida a la beta: una sola vez por navegador
   let seen = false; try{ seen = localStorage.getItem('telar_beta_seen')===APP_VERSION; }catch(e){}
