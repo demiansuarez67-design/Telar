@@ -1,6 +1,14 @@
 {
  "versiones": [
   {
+   "version": "0.16.0",
+   "fecha": "04/12/2026",
+   "novedades": [
+    "Nuevo botón «⭳ Reproducir (R, SPSS, Stata)» en Tabla cruzada, Comparar grupos (promedios, porcentajes, rangos, antes y después, comparaciones de a pares y dos factores) y Regresión (lineal y logística). Descarga un .zip con los casos que usó el análisis, la sintaxis para rehacerlo en R, SPSS y Stata, y un LEEME con los resultados de Telar para comparar.",
+    "La sintaxis de R está verificada contra Telar: en 30 análisis de prueba (con y sin ponderador) da los mismos resultados. Las de SPSS y Stata todavía no se probaron en esos programas; cada archivo lo indica y el LEEME explica en qué puntos esos programas calculan distinto."
+   ]
+  },
+  {
    "version": "0.15.1",
    "fecha": "03/12/2026",
    "novedades": [

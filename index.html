@@ -322,7 +322,7 @@ tbody tr:hover{background:var(--accent-bg)}
         </div>
         <div class="field"><label>Medir</label><select id="cross-measure"><option value="__count__">Cantidad de registros</option></select></div>
       </div>
-      <div style="margin-bottom:10px;display:flex;gap:8px"><button class="mini-export" data-cite="cross" id="cross-cite-btn">📋 Cita</button><button class="mini-export" data-report="cross" id="cross-report-btn">📌 Agregar al informe</button><button class="mini-export" id="cross-xlsx-btn">⭳ Excel</button></div>
+      <div style="margin-bottom:10px;display:flex;gap:8px"><button class="mini-export" data-cite="cross" id="cross-cite-btn">📋 Cita</button><button class="mini-export" data-report="cross" id="cross-report-btn">📌 Agregar al informe</button><button class="mini-export" id="cross-xlsx-btn">⭳ Excel</button><button class="mini-export" id="cross-repro-btn" title="Descarga los casos que usó esta tabla y la sintaxis para rehacerla en R, SPSS o Stata">⭳ Reproducir (R, SPSS, Stata)</button></div>
       <div class="tablewrap" id="cross-table-wrap"></div>
     </div>
 
@@ -705,7 +705,7 @@ tbody tr:hover{background:var(--accent-bg)}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.15.1';
+const APP_VERSION = '0.16.0';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -1059,6 +1059,7 @@ document.getElementById('wa-term').addEventListener('keydown', e=>{ if(e.key==='
 ['cmp-design','cmp-y','cmp-method'].forEach(id=>document.getElementById(id).addEventListener('change', updateCmpControls));
 document.getElementById('ds-index-btn').addEventListener('click', openIndexDialog);
 document.getElementById('reg-run').addEventListener('click', runRegression);
+document.getElementById('cross-repro-btn').addEventListener('click', ()=>downloadRepro(lastRepro.cross && lastRepro.cross.build()));
 document.getElementById('cmp-y').addEventListener('change', ()=>fillCategorySelect('cmp-y','cmp-cat','cmp-cat-wrap'));
 document.getElementById('reg-y').addEventListener('change', ()=>fillCategorySelect('reg-y','reg-cat','reg-cat-wrap'));
 document.getElementById('reg-type').addEventListener('change', ()=>{ if(active && datasets[active]) setupModelControls(datasets[active]); document.getElementById('reg-out').innerHTML = ''; });
@@ -2991,6 +2992,810 @@ function coefTable(fit, names){
 }
 /* ===== COMPARACIÓN Y REGRESIÓN: motor (fin) ===== */
 
+/* ===== EXPORTAR PARA REPRODUCIR EN R, SPSS Y STATA (inicio) ===== */
+// Cada análisis guarda en lastRepro lo necesario para armar un paquete: los casos que usó (ya filtrados y preparados,
+// tal como los usó Telar), sus opciones y sus resultados. El paquete (.zip) trae los datos en CSV, la sintaxis para
+// R, SPSS y Stata, y un LEEME con los resultados de Telar para comparar.
+// Estado: las sintaxis de R se verifican contra Telar (mismos números); las de SPSS y Stata se escribieron según la
+// documentación de esos programas y todavía no se probaron en ellos (el LEEME y cada sintaxis lo dicen).
+const REPRO_VERIFIED = {R: true, SPSS: false, Stata: false};
+const lastRepro = {};
+
+// --- nombres, textos y números para cada lenguaje ---
+function reproAscii(s){ return String(s==null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ñ/g,'n').replace(/Ñ/g,'N'); }
+// nombre de variable válido en R, SPSS y Stata (minúsculas, letras, números y _; hasta 30 caracteres; único)
+function reproName(label, used, prefix){
+  let b = reproAscii(label).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+  b = (prefix||'') + (b || 'var');
+  if(!/^[a-z]/.test(b)) b = 'v_' + b;
+  b = b.slice(0, 28).replace(/_+$/,'');
+  let name = b, k = 2;
+  while(used.has(name)){ name = b.slice(0, 25) + '_' + (k++); }
+  used.add(name); return name;
+}
+const rStr = s=>'"' + String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\r?\n/g,'\\n').replace(/[^\x20-\x7e]/g, ch=>{ const c = ch.codePointAt(0); return c>0xffff ? '\\U{'+c.toString(16)+'}' : '\\u'+c.toString(16).padStart(4,'0'); }) + '"';
+const rVec = a=>'c(' + a.map(rStr).join(', ') + ')';
+const spsStr = s=>"'" + String(s).replace(/'/g,"''").replace(/\r?\n/g,' ') + "'";
+const stStr = s=>'`"' + String(s).replace(/([`$])/g,'\\$1').replace(/\r?\n/g,' ') + '"\'';
+// comentarios de una línea (texto libre de las bases dentro de un comentario)
+const oneLine = s=>String(s==null ? '' : s).replace(/\s+/g,' ').trim();
+const rCom = lines=>lines.map(l=>'# '+oneLine(l)).join('\n');
+const spsCom = lines=>lines.map(l=>'* '+oneLine(l).replace(/\.$/,'') + '.').join('\n');   // en SPSS el comentario termina en punto
+const stCom = lines=>lines.map(l=>'* '+oneLine(l)).join('\n');
+function reproCsv(cols, rows){
+  const cell = v=>{
+    if(v==null || (typeof v==='number' && !isFinite(v))) return '';
+    if(typeof v==='number') return String(v);
+    if(v instanceof Date) return isNaN(v.getTime()) ? '' : v.toISOString().slice(0,10);
+    const s = String(v); return /[",\r\n]|^\s|\s$/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  };
+  return [cols.map(c=>c.name).join(',')].concat(rows.map(r=>cols.map(c=>cell(c.get(r))).join(','))).join('\r\n') + '\r\n';
+}
+const utf8Len = s=>new TextEncoder().encode(String(s)).length;
+// lectura del CSV en SPSS: tipos y anchos de cada columna
+function spsGetData(file, cols, rows){
+  const spec = cols.map(c=>{
+    if(c.type==='num') return c.name + ' F20.8';
+    let w = 1; for(const r of rows){ const v = c.get(r); if(v!=null){ const l = utf8Len(v); if(l>w) w = l; } }
+    return c.name + ' A' + Math.min(32767, w);
+  });
+  return `GET DATA /TYPE=TXT /FILE=${spsStr(file)} /ENCODING='UTF8' /ARRANGEMENT=DELIMITED /DELCASE=LINE /FIRSTCASE=2 /DELIMITERS=',' /QUALIFIER='"'\n  /VARIABLES=${spec.join(' ')}.\nEXECUTE.`;
+}
+// recodificación de una variable de texto a números en el orden de Telar (SPSS y Stata la necesitan numérica)
+function spsRecode(v, levels, out){
+  return `RECODE ${v} ${levels.map((l,i)=>'('+spsStr(l)+'='+(i+1)+')').join(' ')} (ELSE=SYSMIS) INTO ${out}.\nVALUE LABELS ${out} ${levels.map((l,i)=>(i+1)+' '+spsStr(l)).join(' ')}.\nVARIABLE LEVEL ${out} (NOMINAL).\nEXECUTE.`;
+}
+function stEncode(v, levels, out){
+  return `capture label drop ${out}_lbl\nlabel define ${out}_lbl ${levels.map((l,i)=>(i+1)+' '+stStr(l)).join(' ')}\nencode ${v}, generate(${out}) label(${out}_lbl) noextend`;
+}
+const fmtR = x=>x==null || !isFinite(x) ? 'NA' : String(x);
+
+// --- encabezado común de las tres sintaxis ---
+function reproHeader(spec, prog){
+  const ds = spec.ds;
+  const lines = [
+    `Telar · Asistente de investigación ${APP_VERSION} — paquete para reproducir el análisis en ${prog}`,
+    `Análisis: ${spec.title}`,
+    `Generado el ${spec.when}. Base: «${ds.label}»${ds.sourceFile ? ' (archivo «'+ds.sourceFile+'»)' : ''}.`,
+    `Filtros y casos: ${spec.filters}`,
+    `Datos: ${Object.keys(spec.files).join(' y ')} — los casos que usó Telar, ya filtrados y preparados.`,
+    'Variables: ' + spec.dict.map(d=>`${d.name} = «${d.label}»`).join('; ') + '.',
+    REPRO_VERIFIED[prog] ? `Esta sintaxis se verificó contra Telar: da los mismos resultados.` : `Esta sintaxis todavía NO se verificó en ${prog}: compará sus resultados con los de Telar (están en LEEME.txt).`
+  ];
+  return lines;
+}
+function reproLeeme(spec, parts){
+  const ds = spec.ds, est = p=>REPRO_VERIFIED[p] ? 'verificada contra Telar' : 'sin verificar todavía en ese programa';
+  return [
+    `PAQUETE PARA REPRODUCIR UN ANÁLISIS DE TELAR`,
+    ``,
+    `Análisis: ${spec.title}`,
+    `Telar ${APP_VERSION} · generado el ${spec.when}`,
+    `Base: «${ds.label}»${ds.sourceFile ? ' (archivo «'+ds.sourceFile+'»)' : ''}`,
+    `Filtros y casos: ${spec.filters}`,
+    ``,
+    `QUÉ HAY EN ESTA CARPETA`,
+    ...Object.entries(spec.files).map(([f,x])=>`- ${f}: ${x.desc}`),
+    `- analisis.R: sintaxis para R (${est('R')}).`,
+    `- analisis.sps: sintaxis para SPSS (${est('SPSS')}).`,
+    `- analisis.do: sintaxis para Stata (${est('Stata')}).`,
+    ``,
+    `VARIABLES`,
+    ...spec.dict.map(d=>`- ${d.name}: ${d.label}${d.note ? ' — '+d.note : ''}`),
+    ``,
+    `CÓMO USARLO`,
+    `- R o RStudio: abrí analisis.R, elegí esta carpeta como directorio de trabajo (en RStudio: Session > Set Working Directory > To Source File Location) y ejecutalo entero.${spec.weighted ? ' Usa el paquete survey: si no lo tenés, install.packages("survey").' : ''} Los resultados principales quedan también en la lista "resultados".`,
+    `- SPSS: abrí analisis.sps, reemplazá en GET DATA la ruta del archivo por la ruta completa de datos.csv en tu computadora y elegí Ejecutar > Todo. También sirve PSPP, la alternativa libre, salvo los comandos marcados como de SPSS.`,
+    `- Stata (14 o posterior): cambiá a esta carpeta (cd "ruta") y ejecutá do analisis.do.`,
+    ``,
+    `QUÉ TIENE QUE DAR`,
+    `Estos son los resultados que mostró Telar. Pueden variar en el último decimal por redondeo.`,
+    ``,
+    spec.telarText.trim(),
+    ``,
+    `DIFERENCIAS CONOCIDAS ENTRE PROGRAMAS`,
+    ...parts.diffs.map(x=>'- '+x),
+    ``,
+    `Telar procesa todo en tu computadora. Este paquete incluye solo los casos y las variables del análisis.`
+  ].join('\r\n');
+}
+// arma el .zip y lo descarga
+function downloadRepro(spec){
+  if(!spec){ alert('Primero hacé el análisis.'); return; }
+  const gen = REPRO_GEN[spec.kind]; if(!gen){ alert('Este análisis todavía no se puede exportar para reproducir.'); return; }
+  const tEl = spec.textEl && document.getElementById(spec.textEl);
+  spec.telarText = tEl ? reproTextOf(tEl) : '';
+  const parts = gen(spec);
+  const files = {};
+  Object.entries(spec.files).forEach(([f,x])=>{ files[f] = reproCsv(x.cols, x.rows); });
+  files['analisis.R'] = rCom(reproHeader(spec, 'R')) + '\n\n' + parts.r.trim() + '\n';
+  files['analisis.sps'] = '\ufeff' + spsCom(reproHeader(spec, 'SPSS')) + '\n\n' + parts.sps.trim() + '\n';
+  files['analisis.do'] = stCom(reproHeader(spec, 'Stata')) + '\n\n' + parts.st.trim() + '\n';
+  files['LEEME.txt'] = '\ufeff' + reproLeeme(spec, parts);
+  spec.__files = files; // para las pruebas
+  const folder = 'telar_reproducir_' + reproAscii(spec.slug).toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,40);
+  const C = XLSX.CFB, z = C.utils.cfb_new();
+  const enc = new TextEncoder();
+  Object.entries(files).forEach(([f,txt])=>C.utils.cfb_add(z, '/'+folder+'/'+f, enc.encode(txt.replace(/\r?\n/g, '\r\n'))));
+  const out = C.write(z, {type:'array', fileType:'zip', compression:true});
+  universalDownload(folder + '.zip', new Blob([out], {type:'application/zip'}));
+  logEvent('exportar', `Paquete para reproducir en R, SPSS y Stata: ${spec.title}.`);
+}
+// texto de un resultado de Telar para el LEEME: párrafos en líneas y tablas con sus celdas separadas por " | "
+function reproTextOf(el){
+  const out = [], BLOCK = /^(P|DIV|TABLE|DETAILS|SUMMARY|H[1-6]|LI|UL|OL)$/;
+  const walk = n=>{
+    if(n.nodeType===3){ out.push(n.textContent.replace(/\s+/g,' ')); return; }
+    if(n.nodeType!==1) return;
+    const tag = n.tagName; if(/^(BUTTON|CANVAS|SCRIPT|STYLE|INPUT|SELECT)$/.test(tag)) return;
+    if(tag==='TR'){ out.push('\n' + [...n.children].map(c=>c.textContent.replace(/\s+/g,' ').trim()).join(' | ')); return; }
+    if(BLOCK.test(tag) || tag==='BR') out.push('\n');
+    n.childNodes.forEach(walk);
+    if(BLOCK.test(tag)) out.push('\n');
+  };
+  walk(el);
+  // sin los enlaces al glosario ("¿Qué es…?"), que en el texto quedan vacíos
+  return out.join('').split('\n').map(l=>l.trim()).filter(l=>!/^(¿(Qué|Cómo|Por qué)[^?]*\?\s*)?[·\s]*$/.test(l) || l==='').join('\n')
+    .replace(/\n{3,}/g,'\n\n').trim();
+}
+function reproBase(ds, title, slug, kind){
+  return {kind, ds, title, slug, when: new Date().toLocaleString('es-AR'), filters: getFilterSummary(), weighted: weightsOn(ds), weightLabel: weightsOn(ds) ? weightColumn(ds) : null, files:{}, dict:[], opts:{}, telar:{}};
+}
+const REPRO_BTN = id=>`<button type="button" class="mini-export" id="${id}" title="Descarga los casos que usó este análisis y la sintaxis para rehacerlo en R, SPSS o Stata">⭳ Reproducir (R, SPSS, Stata)</button>`;
+
+// --- Generadores de sintaxis por tipo de análisis: devuelven {r, sps, st, diffs} ---
+const R_READ = (f='datos.csv')=>`read.csv(${rStr(f)}, fileEncoding = "UTF-8", stringsAsFactors = FALSE, check.names = FALSE)`;
+const R_SAVE = `resultados <- list()\nguardar <- function(nombre, valor) resultados[[nombre]] <<- unname(as.numeric(valor)[1])`;
+const ST_READ = (f='datos.csv')=>`import delimited using ${stStr(f)}, varnames(1) encoding("utf-8") case(preserve) clear`;
+// etiquetas de las variables de un archivo (cada archivo de datos se abre por separado)
+const SPS_LABELS = (dict, file='datos.csv')=>{ const d = dict.filter(x=>(x.file||'datos.csv')===file); return d.length ? 'VARIABLE LABELS ' + d.map(x=>x.name+' '+spsStr(x.label)).join('\n  ') + '.' : ''; };
+const ST_LABELS = (dict, file='datos.csv')=>dict.filter(x=>(x.file||'datos.csv')===file).map(d=>`label variable ${d.name} ${stStr(d.label.slice(0,80))}`).join('\n');
+const R_SURVEY = `if (!requireNamespace("survey", quietly = TRUE)) stop("Falta el paquete survey: install.packages(\\"survey\\")")\nlibrary(survey)`;
+
+// ---------- Comparar grupos: promedios (t de Welch, ANOVA), con o sin ponderador ----------
+function reproGenCmpNum(spec){
+  const o = spec.opts, k = o.levels.length, W = spec.weighted;
+  // R
+  let r = `datos <- ${R_READ()}\nniveles <- ${rVec(o.levels)}  # grupos en el orden de Telar\ndatos$grupo <- factor(datos$grupo, levels = niveles)\n${R_SAVE}\n`;
+  if(!W){
+    r += `
+# 1. Casos, promedio, desvío e intervalo de confianza del 95% de cada grupo (t con n − 1 grados de libertad)
+desc <- do.call(rbind, lapply(niveles, function(g) {
+  v <- datos$y[datos$grupo == g]; n <- length(v); m <- mean(v); s <- sd(v)
+  ee <- s / sqrt(n); tq <- qt(0.975, n - 1)
+  data.frame(grupo = g, casos = n, promedio = m, desvio = s, ic_inf = m - tq * ee, ic_sup = m + tq * ee)
+}))
+print(desc, row.names = FALSE)
+for (i in seq_along(niveles)) {
+  guardar(paste0("n_", i), desc$casos[i]); guardar(paste0("media_", i), desc$promedio[i]); guardar(paste0("de_", i), desc$desvio[i])
+  guardar(paste0("ic_inf_", i), desc$ic_inf[i]); guardar(paste0("ic_sup_", i), desc$ic_sup[i])
+}
+`;
+    r += k===2 ? `
+# 2. Prueba t de Welch (no supone varianzas iguales). Diferencia = segundo grupo − primero, como en Telar.
+a <- datos$y[datos$grupo == niveles[1]]; b <- datos$y[datos$grupo == niveles[2]]
+prueba <- t.test(b, a, var.equal = FALSE)
+print(prueba)
+guardar("dif", mean(b) - mean(a)); guardar("dif_inf", prueba$conf.int[1]); guardar("dif_sup", prueba$conf.int[2])
+guardar("t", prueba$statistic); guardar("gl", prueba$parameter); guardar("p", prueba$p.value)
+` : `
+# 2. ANOVA clásico (supone varianzas iguales) y ANOVA de Welch (no las supone)
+anova_clasico <- oneway.test(y ~ grupo, data = datos, var.equal = TRUE)
+anova_welch <- oneway.test(y ~ grupo, data = datos, var.equal = FALSE)
+print(anova_clasico); print(anova_welch)
+guardar("F", anova_clasico$statistic); guardar("gl1", anova_clasico$parameter[1]); guardar("gl2", anova_clasico$parameter[2]); guardar("p", anova_clasico$p.value)
+guardar("F_welch", anova_welch$statistic); guardar("gl2_welch", anova_welch$parameter[2]); guardar("p_welch", anova_welch$p.value)
+`;
+  } else {
+    r += `
+${R_SURVEY}
+# Diseño con ponderador: cada caso es una unidad de muestreo (sin estratos ni conglomerados), como en Telar
+dis <- svydesign(ids = ~1, weights = ~peso, data = datos)
+n_total <- nrow(datos); gl_dis <- n_total - 1
+
+# 1. Promedio ponderado de cada grupo, con error estándar de diseño e IC 95% (t con n − 1 grados de libertad)
+est <- svyby(~y, ~grupo, dis, svymean)
+m <- coef(est); ee <- SE(est); tq <- qt(0.975, gl_dis)
+desc <- data.frame(grupo = niveles, casos = as.vector(table(datos$grupo)), n_ponderado = as.vector(tapply(datos$peso, datos$grupo, sum)),
+                   promedio = m, error_estandar = ee, ic_inf = m - tq * ee, ic_sup = m + tq * ee)
+print(desc, row.names = FALSE)
+for (i in seq_along(niveles)) {
+  guardar(paste0("n_", i), desc$casos[i]); guardar(paste0("media_", i), m[i]); guardar(paste0("ic_inf_", i), desc$ic_inf[i]); guardar(paste0("ic_sup_", i), desc$ic_sup[i])
+}
+`;
+    r += k===2 ? `
+# 2. Diferencia (segundo grupo − primero) con error estándar de diseño y prueba t con n − 1 grados de libertad
+dif <- m[2] - m[1]; ee_dif <- sqrt(ee[1]^2 + ee[2]^2); t <- dif / ee_dif
+p <- 2 * pt(-abs(t), gl_dis)
+cat("Diferencia:", dif, " IC 95%:", dif - tq * ee_dif, "a", dif + tq * ee_dif, " t =", t, " gl =", gl_dis, " p =", p, "\\n")
+guardar("dif", dif); guardar("dif_inf", dif - tq * ee_dif); guardar("dif_sup", dif + tq * ee_dif); guardar("t", t); guardar("gl", gl_dis); guardar("p", p)
+` : `
+# 2. Prueba de Wald: todos los promedios iguales (diferencias con el primer grupo; grupos independientes)
+k <- length(niveles); d <- m[-1] - m[1]
+V <- matrix(ee[1]^2, k - 1, k - 1) + diag(ee[-1]^2, k - 1)
+F <- as.numeric(t(d) %*% solve(V) %*% d) / (k - 1)
+p <- pf(F, k - 1, gl_dis, lower.tail = FALSE)
+cat("F de Wald (diseño) =", F, " gl =", k - 1, "y", gl_dis, " p =", p, "\\n")
+guardar("F", F); guardar("gl1", k - 1); guardar("gl2", gl_dis); guardar("p", p)
+`;
+  }
+  r += `
+# 3. Revisión de supuestos (sin ponderar, como en Telar)
+# Shapiro-Wilk por grupo (entre 3 y 5000 casos)
+for (i in seq_along(niveles)) {
+  v <- datos$y[datos$grupo == niveles[i]]
+  if (length(v) >= 3 && length(v) <= 5000) { sw <- shapiro.test(v); cat(niveles[i], ": W =", sw$statistic, " p =", sw$p.value, "\\n")
+    guardar(paste0("sw_W_", i), sw$statistic); guardar(paste0("sw_p_", i), sw$p.value) }
+}
+# Levene centrado en la mediana (Brown-Forsythe): ANOVA de las distancias a la mediana de cada grupo
+datos$dist_mediana <- abs(datos$y - ave(datos$y, datos$grupo, FUN = median))
+lev <- anova(lm(dist_mediana ~ grupo, data = datos))
+print(lev)
+guardar("levene_F", lev[["F value"]][1]); guardar("levene_p", lev[["Pr(>F)"]][1])
+`;
+  if(k>=3 && o.post){
+    if(o.post==='tukey') r += `
+# 4. Comparaciones de a pares: Tukey (Tukey-Kramer con grupos de distinto tamaño). Diferencia = segundo − primero.
+tk <- TukeyHSD(aov(y ~ grupo, data = datos))$grupo
+print(tk)
+for (i in 1:(length(niveles) - 1)) for (j in (i + 1):length(niveles)) {
+  fila <- tk[paste(niveles[j], niveles[i], sep = "-"), ]
+  guardar(paste0("par_", i, "_", j, "_dif"), fila["diff"]); guardar(paste0("par_", i, "_", j, "_inf"), fila["lwr"])
+  guardar(paste0("par_", i, "_", j, "_sup"), fila["upr"]); guardar(paste0("par_", i, "_", j, "_p"), fila["p adj"])
+}
+`;
+    else if(o.post==='gh') r += `
+# 4. Comparaciones de a pares: Games-Howell (no supone varianzas iguales; no viene en R base). Diferencia = segundo − primero.
+k <- length(niveles); gh <- NULL
+for (i in 1:(k - 1)) for (j in (i + 1):k) {
+  a <- datos$y[datos$grupo == niveles[i]]; b <- datos$y[datos$grupo == niveles[j]]
+  va <- var(a) / length(a); vb <- var(b) / length(b); ee <- sqrt(va + vb); dif <- mean(b) - mean(a)
+  gl <- (va + vb)^2 / (va^2 / (length(a) - 1) + vb^2 / (length(b) - 1))
+  p <- ptukey(abs(dif) / ee * sqrt(2), k, gl, lower.tail = FALSE); qc <- qtukey(0.95, k, gl)
+  gh <- rbind(gh, data.frame(par = paste(niveles[j], "-", niveles[i]), diferencia = dif, ic_inf = dif - qc * ee / sqrt(2), ic_sup = dif + qc * ee / sqrt(2), p_ajustado = p))
+  guardar(paste0("par_", i, "_", j, "_dif"), dif); guardar(paste0("par_", i, "_", j, "_inf"), dif - qc * ee / sqrt(2))
+  guardar(paste0("par_", i, "_", j, "_sup"), dif + qc * ee / sqrt(2)); guardar(paste0("par_", i, "_", j, "_p"), p)
+}
+print(gh, row.names = FALSE)
+`;
+    else r += `
+# 4. Comparaciones de a pares: t de Welch con ajuste de ${o.post==='holm' ? 'Holm' : 'Bonferroni'}
+pares <- pairwise.t.test(datos$y, datos$grupo, pool.sd = FALSE, p.adjust.method = ${rStr(o.post)})
+print(pares)
+for (i in 1:(length(niveles) - 1)) for (j in (i + 1):length(niveles)) {
+  guardar(paste0("par_", i, "_", j, "_p"), pares$p.value[niveles[j], niveles[i]])
+  guardar(paste0("par_", i, "_", j, "_dif"), mean(datos$y[datos$grupo == niveles[j]]) - mean(datos$y[datos$grupo == niveles[i]]))
+}
+`;
+  }
+  if(o.twoWay) r += reproTwoWayR(o.twoWay);
+  r += `\nprint(unlist(resultados))\n`;
+
+  // SPSS
+  const recode = spsRecode('grupo', o.levels, 'grupo_n');
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, spec.files['datos.csv'].rows)}\n${SPS_LABELS(spec.dict)}\n${recode}\n`;
+  const postSps = k>=3 && o.post ? ' /POSTHOC=' + ({tukey:'TUKEY', gh:'GH', holm:'BONFERRONI', bonferroni:'BONFERRONI'}[o.post]) + ' ALPHA(0.05)' : '';
+  if(!W){
+    sps += `\n* 1. Promedio, desvío e intervalo de confianza de cada grupo, y Shapiro-Wilk (tabla Pruebas de normalidad).\nEXAMINE VARIABLES=y BY grupo_n /PLOT NPPLOT /STATISTICS DESCRIPTIVES /CINTERVAL 95 /NOTOTAL.\n`;
+    if(k===2) sps += `\n* 2. Prueba t: la fila No se asumen varianzas iguales es la t de Welch de Telar.\n* SPSS calcula la diferencia como primer grupo menos segundo: el signo es el opuesto al de Telar.\nT-TEST GROUPS=grupo_n(1 2) /VARIABLES=y /CRITERIA=CI(.95).\n`;
+    sps += `\n* ${k===2 ? '3. Levene' : '2. ANOVA clásico, ANOVA de Welch (Pruebas robustas de igualdad de las medias) y Levene'}: en la tabla de homogeneidad de varianzas, la fila Basándose en la mediana es la de Telar.\nONEWAY y BY grupo_n /STATISTICS DESCRIPTIVES HOMOGENEITY WELCH${postSps} /MISSING ANALYSIS.\n`;
+  } else {
+    sps += `\n* 1. Promedios ponderados de cada grupo. SPSS toma el ponderador como frecuencia: los promedios coinciden con Telar,\n* pero sus errores estándar no (Telar usa errores de diseño, ver el bloque de Complex Samples al final).\nWEIGHT BY peso.\nMEANS TABLES=y BY grupo_n /CELLS=MEAN COUNT.\nWEIGHT OFF.\n`;
+    sps += `\n* 2. Supuestos${postSps ? ' y comparaciones de a pares' : ''}, sin ponderar como en Telar: Shapiro-Wilk (Pruebas de normalidad) y Levene (fila Basándose en la mediana).\nEXAMINE VARIABLES=y BY grupo_n /PLOT NPPLOT /STATISTICS NONE /NOTOTAL.\nONEWAY y BY grupo_n /STATISTICS HOMOGENEITY${postSps} /MISSING ANALYSIS.\n`;
+  }
+  if(o.twoWay) sps += reproTwoWaySps(o.twoWay, spec.dict);
+  if(W) sps += `\n* Con el módulo Complex Samples (opcional), errores estándar de diseño como en Telar:\n* CSPLAN ANALYSIS /PLAN FILE='telar_plan.csaplan' /PLANVARS ANALYSISWEIGHT=peso /SRSESTIMATOR TYPE=WR /DESIGN /ESTIMATOR TYPE=WR.\n* CSDESCRIPTIVES /PLAN FILE='telar_plan.csaplan' /SUMMARY VARIABLES=y /SUBPOP TABLE=grupo_n DISPLAY=LAYERED /MEAN /STATISTICS SE CIN(95) /MISSING SCOPE=ANALYSIS CLASSMISSING=EXCLUDE.\n`;
+
+  // Stata
+  let st = `${ST_READ()}\n${ST_LABELS(spec.dict)}\n${stEncode('grupo', o.levels, 'grupo_n')}\n`;
+  if(!W){
+    st += `\n* 1. Promedio, desvío e intervalo de confianza de cada grupo\nbysort grupo_n: ci means y\n`;
+    st += k===2 ? `\n* 2. Prueba t de Welch. Stata calcula la diferencia como primer grupo menos segundo: el signo es el opuesto al de Telar.\nttest y, by(grupo_n) unequal\n`
+      : `\n* 2. ANOVA clásico. El ANOVA de Welch no viene en Stata: se puede agregar con el comando wtest (ssc install wtest).\noneway y grupo_n, tabulate\n`;
+  } else {
+    st += `\n* Diseño con ponderador: cada caso es una unidad de muestreo, como en Telar\nsvyset _n [pweight=peso]\n\n* 1. Promedio ponderado de cada grupo con error estándar de diseño e IC 95%\nsvy: mean y, over(grupo_n)\n`;
+    st += `\n* 2. Diferencias con el primer grupo y prueba de Wald sin el ajuste de Stata (nosvyadjust), como en Telar\nsvy: regress y i.grupo_n\ntestparm i.grupo_n, nosvyadjust\n`;
+  }
+  st += `\n* ${W ? '3' : '3'}. Supuestos (sin ponderar): Shapiro-Wilk por grupo y Levene centrado en la mediana (fila W50 de robvar)\nbysort grupo_n: swilk y\nrobvar y, by(grupo_n)\n`;
+  if(k>=3 && o.post){
+    st += o.post==='tukey' ? `\n* 4. Comparaciones de a pares: Tukey\npwmean y, over(grupo_n) mcompare(tukey) effects\n`
+      : o.post==='bonferroni' ? `\n* 4. Comparaciones de a pares con Bonferroni. Stata usa la varianza común de todos los grupos; Telar, la t de Welch de cada par: los p pueden diferir.\npwmean y, over(grupo_n) mcompare(bonferroni) effects\n`
+      : `\n* 4. Las comparaciones de a pares ${o.post==='gh' ? 'de Games-Howell' : 'con t de Welch y ajuste de Holm'} no vienen en Stata.\n* Como aproximación, Tukey (supone varianzas iguales):\npwmean y, over(grupo_n) mcompare(tukey) effects\n`;
+  }
+  if(o.twoWay) st += reproTwoWaySt(o.twoWay, spec.dict);
+
+  const diffs = [
+    k===2 ? 'SPSS y Stata calculan la diferencia de la prueba t como primer grupo menos segundo; Telar y R, como segundo menos primero: cambia el signo de la diferencia y de t, no el p.' : '',
+    !W && k>=3 ? 'Stata no trae el ANOVA de Welch (se puede agregar con wtest).' : '',
+    k>=3 && o.post==='holm' ? 'SPSS y Stata no traen el ajuste de Holm: en SPSS se muestra Bonferroni.' : '',
+    k>=3 && o.post==='gh' ? 'Stata no trae Games-Howell; SPSS sí (GH).' : '',
+    W ? 'Con ponderador, SPSS sin el módulo Complex Samples toma los pesos como frecuencias: los promedios coinciden, pero los errores estándar y las pruebas no. R (paquete survey) y Stata (svy) calculan errores de diseño como Telar.' : '',
+    'Shapiro-Wilk: Stata usa una aproximación algo distinta para el p-valor; R y SPSS usan el algoritmo de Telar (Royston).'
+  ].filter(Boolean);
+  return {r, sps, st, diffs};
+}
+// ANOVA de dos factores (tipo II), sobre su propio archivo de datos
+function reproTwoWayR(tw){
+  return `
+# Análisis de dos factores (ANOVA con sumas de cuadrados de tipo II), con su archivo de datos
+dos <- ${R_READ('datos_dos_factores.csv')}
+dos$a <- factor(dos$a, levels = ${rVec(tw.levelsA)}); dos$b <- factor(dos$b, levels = ${rVec(tw.levelsB)})
+scr <- function(m) sum(residuals(m)^2)
+m_a <- lm(y ~ a, dos); m_b <- lm(y ~ b, dos); m_ab <- lm(y ~ a + b, dos); m_c <- lm(y ~ a * b, dos)
+gl_res <- nrow(dos) - m_c$rank; cm_res <- scr(m_c) / gl_res
+fuente <- function(sc, gl) c(sc = sc, gl = gl, F = (sc / gl) / cm_res, p = pf((sc / gl) / cm_res, gl, gl_res, lower.tail = FALSE), eta2_parcial = sc / (sc + scr(m_c)))
+tabla2 <- rbind(a = fuente(scr(m_b) - scr(m_ab), m_ab$rank - m_b$rank), b = fuente(scr(m_a) - scr(m_ab), m_ab$rank - m_a$rank),
+                interaccion = fuente(scr(m_ab) - scr(m_c), m_c$rank - m_ab$rank))
+print(tabla2); cat("Residuos: SC =", scr(m_c), " gl =", gl_res, "\\n")
+# (con el paquete car se obtiene lo mismo: car::Anova(m_c, type = 2))
+for (f in rownames(tabla2)) for (v in c("sc", "gl", "F", "p")) guardar(paste0("dosf_", f, "_", v), tabla2[f, v])
+guardar("dosf_res_sc", scr(m_c)); guardar("dosf_res_gl", gl_res)
+`;
+}
+function reproTwoWaySps(tw, dict){
+  return `
+* Análisis de dos factores (ANOVA con sumas de cuadrados de tipo II), con su archivo de datos.
+${spsGetData('datos_dos_factores.csv', tw.cols, tw.rows)}
+${SPS_LABELS(dict, 'datos_dos_factores.csv')}
+${spsRecode('a', tw.levelsA, 'a_n')}
+${spsRecode('b', tw.levelsB, 'b_n')}
+UNIANOVA y BY a_n b_n /METHOD=SSTYPE(2) /PRINT=ETASQ DESCRIPTIVE /DESIGN=a_n b_n a_n*b_n.
+`;
+}
+function reproTwoWaySt(tw, dict){
+  return `
+* Análisis de dos factores (ANOVA con sumas de cuadrados de tipo II), con su archivo de datos
+${ST_READ('datos_dos_factores.csv')}
+${ST_LABELS(dict, 'datos_dos_factores.csv')}
+${stEncode('a', tw.levelsA, 'a_n')}
+${stEncode('b', tw.levelsB, 'b_n')}
+* Stata usa sumas de cuadrados de tipo III: con grupos de distinto tamaño, los efectos principales difieren.
+* El tipo II se obtiene así: la interacción, del modelo completo; cada efecto principal, del modelo sin interacción.
+quietly anova y a_n##b_n
+scalar gl_res = e(df_r)
+scalar cm_res = e(rss)/e(df_r)
+anova y a_n##b_n
+quietly anova y a_n b_n
+display "a: SC = " e(ss_1) "  gl = " e(df_1) "  F = " (e(ss_1)/e(df_1))/cm_res "  p = " Ftail(e(df_1), gl_res, (e(ss_1)/e(df_1))/cm_res)
+display "b: SC = " e(ss_2) "  gl = " e(df_2) "  F = " (e(ss_2)/e(df_2))/cm_res "  p = " Ftail(e(df_2), gl_res, (e(ss_2)/e(df_2))/cm_res)
+`;
+}
+
+// ---------- Comparar grupos por rangos (Mann-Whitney, Kruskal-Wallis, Dunn) ----------
+function reproGenCmpRank(spec){
+  const o = spec.opts, k = o.levels.length;
+  let r = `datos <- ${R_READ()}\nniveles <- ${rVec(o.levels)}  # grupos en el orden de Telar\ndatos$grupo <- factor(datos$grupo, levels = niveles)\n${R_SAVE}\n`;
+  r += `
+# 1. Mediana, cuartiles (método 7, el de R y Telar) y rango medio de cada grupo
+datos$rango <- rank(datos$y)
+desc <- do.call(rbind, lapply(seq_along(niveles), function(i) {
+  v <- datos$y[datos$grupo == niveles[i]]; q <- quantile(v, c(0.25, 0.5, 0.75), type = 7)
+  data.frame(grupo = niveles[i], casos = length(v), mediana = q[2], q1 = q[1], q3 = q[3], rango_medio = mean(datos$rango[datos$grupo == niveles[i]]))
+}))
+print(desc, row.names = FALSE)
+for (i in seq_along(niveles)) { guardar(paste0("mediana_", i), desc$mediana[i]); guardar(paste0("q1_", i), desc$q1[i]); guardar(paste0("q3_", i), desc$q3[i]); guardar(paste0("rango_medio_", i), desc$rango_medio[i]) }
+`;
+  r += k===2 ? `
+# 2. Mann-Whitney. Como Telar: p exacto si el grupo más chico tiene hasta 8 casos y no hay empates;
+#    si no, aproximación normal con corrección por continuidad. U = estadístico del primer grupo.
+a <- datos$y[datos$grupo == niveles[1]]; b <- datos$y[datos$grupo == niveles[2]]
+exacto <- min(length(a), length(b)) <= 8 && !any(duplicated(c(a, b)))
+mw <- wilcox.test(a, b, exact = exacto, correct = TRUE)
+print(mw)
+N <- length(a) + length(b); z_ef <- (mw$statistic - length(a) * length(b) / 2) / sqrt(length(a) * length(b) * (N + 1) / 12)
+cat("Tamaño del efecto r =", abs(z_ef) / sqrt(N), "\\n")
+guardar("U", mw$statistic); guardar("p", mw$p.value); guardar("r_efecto", abs(z_ef) / sqrt(N))
+` : `
+# 2. Kruskal-Wallis (con corrección por empates) y tamaño del efecto ε² = H / (N − 1)
+kw <- kruskal.test(y ~ grupo, data = datos)
+print(kw)
+guardar("H", kw$statistic); guardar("gl", kw$parameter); guardar("p", kw$p.value); guardar("eps2", kw$statistic / (nrow(datos) - 1))
+`;
+  if(k>=3 && o.post){
+    const m = o.post==='bonferroni' ? 'bonferroni' : 'holm';
+    r += `
+# 3. Comparaciones de a pares: prueba de Dunn (con corrección por empates) y ajuste de ${m==='holm' ? 'Holm' : 'Bonferroni'}
+N <- nrow(datos); empates <- table(datos$y); s2 <- N * (N + 1) / 12 - sum(empates^3 - empates) / (12 * (N - 1))
+rm <- tapply(datos$rango, datos$grupo, mean); nn <- table(datos$grupo); dunn <- NULL
+for (i in 1:(length(niveles) - 1)) for (j in (i + 1):length(niveles)) {
+  z <- (rm[i] - rm[j]) / sqrt(s2 * (1 / nn[i] + 1 / nn[j]))
+  dunn <- rbind(dunn, data.frame(par = paste(niveles[i], "-", niveles[j]), i = i, j = j, z = z, p = 2 * pnorm(-abs(z))))
+}
+dunn$p_ajustado <- p.adjust(dunn$p, method = ${rStr(m)})
+print(dunn[, c("par", "z", "p_ajustado")], row.names = FALSE)
+for (f in seq_len(nrow(dunn))) { guardar(paste0("dunn_", dunn$i[f], "_", dunn$j[f], "_z"), dunn$z[f]); guardar(paste0("dunn_", dunn$i[f], "_", dunn$j[f], "_p"), dunn$p_ajustado[f]) }
+`;
+  }
+  r += `\nprint(unlist(resultados))\n`;
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, spec.files['datos.csv'].rows)}\n${SPS_LABELS(spec.dict)}\n${spsRecode('grupo', o.levels, 'grupo_n')}\nVARIABLE LEVEL y (SCALE).\n`;
+  sps += `\n* 1. Mediana y cuartiles. SPSS usa otro método de cuartiles (promedio ponderado): pueden diferir un poco de Telar.\nEXAMINE VARIABLES=y BY grupo_n /PERCENTILES(25,50,75) /STATISTICS NONE /PLOT NONE /NOTOTAL.\n`;
+  sps += k===2 ? `\n* 2. Mann-Whitney. La Z de SPSS no lleva corrección por continuidad: el p puede diferir un poco del de Telar.\nNPAR TESTS /M-W=y BY grupo_n(1 2) /MISSING ANALYSIS.\n`
+    : `\n* 2. Kruskal-Wallis.\nNPAR TESTS /K-W=y BY grupo_n(1 ${k}) /MISSING ANALYSIS.\n` + (o.post ? `\n* 3. Comparaciones de a pares (Dunn). SPSS ajusta con Bonferroni (no trae Holm).\nNPTESTS /INDEPENDENT TEST (y) GROUP (grupo_n) KRUSKAL_WALLIS(COMPARE=PAIRWISE).\n` : '');
+  let st = `${ST_READ()}\n${ST_LABELS(spec.dict)}\n${stEncode('grupo', o.levels, 'grupo_n')}\n`;
+  st += `\n* 1. Mediana y cuartiles (Stata usa otro método de cuartiles: pueden diferir un poco)\ntabstat y, by(grupo_n) statistics(n p50 p25 p75)\n`;
+  st += k===2 ? `\n* 2. Mann-Whitney (Stata no usa corrección por continuidad: el p puede diferir un poco)\nranksum y, by(grupo_n)\n`
+    : `\n* 2. Kruskal-Wallis (informar la línea con corrección por empates)\nkruskal y, by(grupo_n)\n` + (o.post ? `\n* 3. Prueba de Dunn: no viene en Stata. Con el comando dunntest (ssc install dunntest):\n* dunntest y, by(grupo_n) ma(${o.post==='bonferroni' ? 'bonferroni' : 'holm'})\n` : '');
+  const diffs = ['SPSS y Stata calculan los cuartiles con otro método: las medianas y cuartiles pueden diferir un poco (no cambian las pruebas).',
+    k===2 ? 'Mann-Whitney: SPSS y Stata no aplican corrección por continuidad en la aproximación normal; Telar y R sí (el p cambia muy poco).' : '',
+    k>=3 && o.post ? 'Dunn: SPSS ajusta con Bonferroni; Stata necesita el comando dunntest.' : '',
+    spec.weighted ? 'Las pruebas de rangos se calculan sin ponderar (no tienen una versión estándar para datos ponderados), en Telar y en las tres sintaxis.' : ''].filter(Boolean);
+  return {r, sps, st, diffs};
+}
+
+// ---------- Comparar grupos: porcentaje de una categoría ----------
+function reproGenCmpProp(spec){
+  const o = spec.opts, k = o.levels.length, W = spec.weighted;
+  let r = `datos <- ${R_READ()}\nniveles <- ${rVec(o.levels)}  # grupos en el orden de Telar\ndatos$grupo <- factor(datos$grupo, levels = niveles)\n${R_SAVE}\n`;
+  if(!W){
+    r += `
+# 1. Porcentaje de cada grupo con su intervalo de Wilson (el de prop.test sin corrección)
+desc <- do.call(rbind, lapply(niveles, function(g) {
+  v <- datos$y[datos$grupo == g]; ic <- prop.test(sum(v), length(v), correct = FALSE)$conf.int
+  data.frame(grupo = g, casos = length(v), con_la_categoria = sum(v), porcentaje = 100 * mean(v), ic_inf = 100 * ic[1], ic_sup = 100 * ic[2])
+}))
+print(desc, row.names = FALSE)
+for (i in seq_along(niveles)) { guardar(paste0("n_", i), desc$casos[i]); guardar(paste0("pct_", i), desc$porcentaje[i]); guardar(paste0("ic_inf_", i), desc$ic_inf[i]); guardar(paste0("ic_sup_", i), desc$ic_sup[i]) }
+
+# 2. χ² de Pearson (sin corrección de Yates) sobre la tabla grupos × (sí / no)
+chi <- chisq.test(table(datos$grupo, datos$y), correct = FALSE)
+print(chi)
+guardar("chi2", chi$statistic); guardar("gl", chi$parameter); guardar("p", chi$p.value)
+`;
+    if(k===2) r += `
+# 3. Diferencia de porcentajes (segundo − primero) con IC 95% normal
+pa <- mean(datos$y[datos$grupo == niveles[1]]); pb <- mean(datos$y[datos$grupo == niveles[2]])
+ee <- sqrt(pa * (1 - pa) / sum(datos$grupo == niveles[1]) + pb * (1 - pb) / sum(datos$grupo == niveles[2]))
+cat("Diferencia:", 100 * (pb - pa), "puntos. IC 95%:", 100 * (pb - pa - 1.959964 * ee), "a", 100 * (pb - pa + 1.959964 * ee), "\\n")
+guardar("dif", 100 * (pb - pa)); guardar("dif_inf", 100 * (pb - pa - 1.959964 * ee)); guardar("dif_sup", 100 * (pb - pa + 1.959964 * ee))
+`;
+  } else {
+    r += `
+${R_SURVEY}
+dis <- svydesign(ids = ~1, weights = ~peso, data = datos)
+n_total <- nrow(datos)
+
+# 1. Porcentaje ponderado de cada grupo con error estándar de diseño.
+#    IC de Wilson con tamaño de muestra efectivo: n_ef = p(1 − p) / varianza de diseño (el método de Telar).
+est <- svyby(~y, ~grupo, dis, svymean)
+p <- coef(est); ee <- SE(est); z <- 1.959964
+n_ef <- ifelse(ee > 0 & p > 0 & p < 1, p * (1 - p) / ee^2, n_total)
+centro <- (p + z^2 / (2 * n_ef)) / (1 + z^2 / n_ef)
+medio <- z * sqrt(p * (1 - p) / n_ef + z^2 / (4 * n_ef^2)) / (1 + z^2 / n_ef)
+desc <- data.frame(grupo = niveles, casos = as.vector(table(datos$grupo)), porcentaje = 100 * p, ic_inf = 100 * pmax(0, centro - medio), ic_sup = 100 * pmin(1, centro + medio))
+print(desc, row.names = FALSE)
+for (i in seq_along(niveles)) { guardar(paste0("n_", i), desc$casos[i]); guardar(paste0("pct_", i), desc$porcentaje[i]); guardar(paste0("ic_inf_", i), desc$ic_inf[i]); guardar(paste0("ic_sup_", i), desc$ic_sup[i]) }
+
+# 2. Prueba de Rao-Scott (segundo orden, F), la que informa Telar con datos ponderados
+datos$categoria <- factor(datos$y); dis <- update(dis, categoria = factor(y))
+rs <- svychisq(~grupo + categoria, dis, statistic = "F")
+print(rs)
+guardar("F", rs$statistic); guardar("gl1", rs$parameter[1]); guardar("gl2", rs$parameter[2]); guardar("p", rs$p.value)
+`;
+    if(k===2) r += `
+# 3. Diferencia de porcentajes (segundo − primero) con IC 95% normal y errores de diseño
+cat("Diferencia:", 100 * (p[2] - p[1]), "puntos. IC 95%:", 100 * (p[2] - p[1] - z * sqrt(ee[1]^2 + ee[2]^2)), "a", 100 * (p[2] - p[1] + z * sqrt(ee[1]^2 + ee[2]^2)), "\\n")
+guardar("dif", 100 * (p[2] - p[1])); guardar("dif_inf", 100 * (p[2] - p[1] - z * sqrt(ee[1]^2 + ee[2]^2))); guardar("dif_sup", 100 * (p[2] - p[1] + z * sqrt(ee[1]^2 + ee[2]^2)))
+`;
+  }
+  r += `\nprint(unlist(resultados))\n`;
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, spec.files['datos.csv'].rows)}\n${SPS_LABELS(spec.dict)}\n${spsRecode('grupo', o.levels, 'grupo_n')}\nVALUE LABELS y 0 'No' 1 ${spsStr(o.cat)}.\n`;
+  if(W) sps += `\n* Ponderación: SPSS toma el ponderador como frecuencia. Los porcentajes coinciden con Telar; la prueba no.\n* La prueba de Rao-Scott necesita el módulo Complex Samples (bloque comentado al final).\nWEIGHT BY peso.\n`;
+  sps += `\n* Porcentaje de cada grupo y χ² de Pearson (fila Chi-cuadrado de Pearson).\nCROSSTABS /TABLES=grupo_n BY y /CELLS=COUNT ROW /STATISTICS=CHISQ${W ? ' /COUNT ASIS' : ''}.\n`;
+  if(W) sps += `WEIGHT OFF.\n\n* Con Complex Samples (opcional), Rao-Scott como en Telar:\n* CSPLAN ANALYSIS /PLAN FILE='telar_plan.csaplan' /PLANVARS ANALYSISWEIGHT=peso /SRSESTIMATOR TYPE=WR /DESIGN /ESTIMATOR TYPE=WR.\n* CSTABULATE /PLAN FILE='telar_plan.csaplan' /TABLES VARIABLES=grupo_n BY y /CELLS ROWPCT /STATISTICS SE CIN(95) /TEST INDEPENDENCE.\n`;
+  let st = `${ST_READ()}\n${ST_LABELS(spec.dict)}\n${stEncode('grupo', o.levels, 'grupo_n')}\n`;
+  if(!W) st += `\n* Porcentaje de cada grupo y χ² de Pearson\ntabulate grupo_n y, row chi2\n\n* Intervalos de Wilson de cada grupo\nbysort grupo_n: ci proportions y, wilson\n`;
+  else st += `\nsvyset _n [pweight=peso]\n\n* Porcentajes ponderados (Stata calcula los IC con otro método: logit)\nsvy: proportion y, over(grupo_n)\n\n* Prueba de Rao-Scott (Design-based F), como en Telar\nsvy: tabulate grupo_n y, row\n`;
+  const diffs = [W ? 'SPSS sin Complex Samples toma los pesos como frecuencias: los porcentajes coinciden, la prueba no. Stata (svy: tabulate) calcula el mismo Rao-Scott que Telar; sus intervalos de cada porcentaje usan otro método (logit).' : 'Los intervalos de Wilson no vienen en SPSS; en Stata sí (ci proportions, wilson).'];
+  return {r, sps, st, diffs};
+}
+
+// ---------- Antes y después (mismos casos) ----------
+function reproGenCmpPair(spec){
+  let r = `datos <- ${R_READ()}\n${R_SAVE}\n`;
+  r += `
+# x = primera medición, y = segunda. Diferencia = y − x, como en Telar.
+cat("Promedios:", mean(datos$x), "y", mean(datos$y), " Desvíos:", sd(datos$x), "y", sd(datos$y), "\\n")
+
+# 1. t pareada
+tp <- t.test(datos$y, datos$x, paired = TRUE)
+print(tp)
+guardar("dif", mean(datos$y - datos$x)); guardar("dif_inf", tp$conf.int[1]); guardar("dif_sup", tp$conf.int[2]); guardar("t", tp$statistic); guardar("gl", tp$parameter); guardar("p", tp$p.value)
+
+# 2. Wilcoxon de rangos con signo. Como Telar: sin los casos sin cambio; exacta con hasta 50 casos, sin empates
+#    ni ceros; si no, aproximación normal sin corrección por continuidad.
+d <- datos$y - datos$x; d <- d[d != 0]
+exacta <- length(d) <= 50 && !any(duplicated(abs(d))) && all(datos$y != datos$x)
+wx <- wilcox.test(d, exact = exacta, correct = FALSE)
+print(wx)
+guardar("wilcoxon_p", wx$p.value)
+
+# 3. Correlación de Spearman entre las dos mediciones (p con la aproximación t, como Telar)
+rho <- cor(datos$x, datos$y, method = "spearman"); n <- nrow(datos)
+t_rho <- rho * sqrt((n - 2) / (1 - rho^2)); p_rho <- 2 * pt(-abs(t_rho), n - 2)
+cat("Spearman rho =", rho, " p =", p_rho, "\\n")
+guardar("rho", rho)
+
+print(unlist(resultados))
+`;
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, spec.files['datos.csv'].rows)}\n${SPS_LABELS(spec.dict)}\n`;
+  sps += `\n* 1. t pareada. SPSS calcula la diferencia como x menos y: el signo es el opuesto al de Telar.\nT-TEST PAIRS=x WITH y (PAIRED) /CRITERIA=CI(.9500).\n\n* 2. Wilcoxon de rangos con signo (aproximación normal; el p exacto necesita el módulo Exact Tests).\nNPAR TESTS /WILCOXON=x WITH y (PAIRED).\n\n* 3. Correlación de Spearman.\nNONPAR CORR /VARIABLES=x y /PRINT=SPEARMAN TWOTAIL.\n`;
+  let st = `${ST_READ()}\n${ST_LABELS(spec.dict)}\n\n* 1. t pareada (diferencia = y − x, como Telar)\nttest y == x\n\n* 2. Wilcoxon de rangos con signo (Stata conserva los casos sin cambio con un ajuste: el p puede diferir un poco)\nsignrank y = x\n\n* 3. Correlación de Spearman\nspearman x y\n`;
+  const diffs = ['SPSS calcula la diferencia como primera medición menos segunda: cambia el signo, no el p.',
+    'Wilcoxon: con 50 casos o menos, sin empates ni casos sin cambio, Telar y R dan el p exacto; SPSS sin el módulo Exact Tests y Stata usan la aproximación normal.',
+    spec.weighted ? 'Estas pruebas se calculan sin ponderar, en Telar y en las tres sintaxis.' : ''].filter(Boolean);
+  return {r, sps, st, diffs};
+}
+
+// ---------- Tabla cruzada ----------
+function reproGenCross(spec){
+  const o = spec.opts, W = spec.weighted, meas = o.measure!=='__count__', avg = o.measure.startsWith('avg:');
+  let r = `datos <- ${R_READ()}\n${W ? '' : 'datos$peso <- 1  # sin ponderador: cada caso pesa 1\n'}${R_SAVE}\n`;
+  r += `filas <- ${rVec(o.rowCats)}       # categorías de fila que muestra Telar, en su orden
+columnas <- ${rVec(o.colCats)}   # categorías de columna que muestra Telar, en su orden
+`;
+  r += `
+# 1. La tabla como la muestra Telar (${meas ? (avg ? 'promedio' : 'suma')+' de la medida' : W ? 'casos ponderados' : 'cantidad de casos'}${o.multi ? '; con "separar", cada registro aparece una vez por cada combinación de categorías' : ''})
+sub <- datos[datos$fila %in% filas & datos$columna %in% columnas & datos$peso > 0${meas ? ' & !is.na(datos$medida)' : ''}, ]
+sub$fila <- factor(sub$fila, levels = filas); sub$columna <- factor(sub$columna, levels = columnas)
+`;
+  r += meas ? (avg ? `suma <- xtabs(peso * medida ~ fila + columna, data = sub); pesos <- xtabs(peso ~ fila + columna, data = sub)
+tabla <- ifelse(pesos > 0, suma / pesos, 0)
+` : `tabla <- xtabs(peso * medida ~ fila + columna, data = sub)
+`) : `tabla <- xtabs(peso ~ fila + columna, data = sub)
+`;
+  r += `tabla <- unclass(tabla)
+print(round(addmargins(as.table(tabla)), 2))
+${o.mode==='row' ? 'cat("% de fila:\\n"); print(round(100 * prop.table(as.table(tabla), 1), 1))\n' : o.mode==='col' ? 'cat("% de columna:\\n"); print(round(100 * prop.table(as.table(tabla), 2), 1))\n' : o.mode==='total' ? 'cat("% del total:\\n"); print(round(100 * prop.table(as.table(tabla)), 1))\n' : ''}for (i in seq_along(filas)) for (j in seq_along(columnas)) guardar(paste0("celda_", i, "_", j), tabla[i, j])
+`;
+  if(!meas && !o.multi){
+    r += `
+# 2. χ² de Pearson sin ponderar, con todas las categorías y sin los casos sin dato (como Telar)
+chi_datos <- datos[datos$fila != "(sin dato)" & datos$columna != "(sin dato)", ]
+chi <- suppressWarnings(chisq.test(table(chi_datos$fila, chi_datos$columna), correct = FALSE))
+n <- sum(chi$observed); V <- sqrt(chi$statistic / (n * (min(dim(chi$observed)) - 1)))
+cat("Chi-cuadrado =", chi$statistic, " gl =", chi$parameter, " p =", chi$p.value, " n =", n, " V de Cramér =", V, "\\n")
+cat("Celdas con frecuencia esperada menor a 5:", round(100 * mean(chi$expected < 5)), "%\\n")
+cat("Residuos ajustados (mayores a ±1,96: por encima o por debajo de lo esperado):\\n"); print(round(chi$stdres, 2))
+guardar("chi2", chi$statistic); guardar("gl", chi$parameter); guardar("p", chi$p.value); guardar("n", n); guardar("V", V)
+`;
+    if(W) r += `
+# 3. Con el ponderador: Rao-Scott de segundo orden (F), el resultado a informar con datos ponderados
+${R_SURVEY}
+dis <- svydesign(ids = ~1, weights = ~peso, data = datos[datos$peso > 0 & datos$fila != "(sin dato)" & datos$columna != "(sin dato)", ])
+rs <- svychisq(~fila + columna, dis, statistic = "F")
+print(rs)
+guardar("rs_F", rs$statistic); guardar("rs_gl1", rs$parameter[1]); guardar("rs_gl2", rs$parameter[2]); guardar("rs_p", rs$p.value)
+`;
+  } else r += `\n# ${meas ? 'El χ² no se calcula al sumar o promediar una medida: solo vale contando casos.' : 'El χ² no se calcula: con "separar", un registro cuenta en varias categorías y la prueba no es válida.'}\n`;
+  r += `\nprint(unlist(resultados))\n`;
+
+  // niveles completos (los que muestra Telar primero) para SPSS y Stata
+  const rows = spec.files['datos.csv'].rows;
+  const allF = o.rowCats.concat([...new Set(rows.map(x=>x.fila))].filter(v=>!o.rowCats.includes(v)).sort());
+  const allC = o.colCats.concat([...new Set(rows.map(x=>x.columna))].filter(v=>!o.colCats.includes(v)).sort());
+  const shownF = `fila_n <= ${o.rowCats.length}`, shownC = `columna_n <= ${o.colCats.length}`;
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, rows)}\n${SPS_LABELS(spec.dict)}\n${spsRecode('fila', allF, 'fila_n')}\n${spsRecode('columna', allC, 'columna_n')}\n`;
+  sps += `\n* 1. La tabla como la muestra Telar (solo las categorías que muestra).\nTEMPORARY.\nSELECT IF (${shownF} AND ${shownC}).\n${W ? 'WEIGHT BY peso.\n' : ''}`;
+  sps += meas ? `MEANS TABLES=medida BY fila_n BY columna_n /CELLS=${avg ? 'MEAN' : 'SUM'} COUNT.\n` : `CROSSTABS /TABLES=fila_n BY columna_n /CELLS=COUNT ${o.mode==='row' ? 'ROW' : o.mode==='col' ? 'COLUMN' : o.mode==='total' ? 'TOTAL' : ''}${W ? ' /COUNT ASIS' : ''}.\n`;
+  if(W) sps += `WEIGHT OFF.\n`;
+  if(!meas && !o.multi){
+    sps += `\n* 2. χ² de Pearson sin ponderar, con todas las categorías y sin los casos sin dato; residuos ajustados (ASRESID) y V de Cramér.\nTEMPORARY.\nSELECT IF (fila <> '(sin dato)' AND columna <> '(sin dato)').\nCROSSTABS /TABLES=fila_n BY columna_n /CELLS=COUNT EXPECTED ASRESID /STATISTICS=CHISQ PHI.\n`;
+    if(W) sps += `\n* 3. Rao-Scott (como Telar) necesita el módulo Complex Samples:\n* CSPLAN ANALYSIS /PLAN FILE='telar_plan.csaplan' /PLANVARS ANALYSISWEIGHT=peso /SRSESTIMATOR TYPE=WR /DESIGN /ESTIMATOR TYPE=WR.\n* CSTABULATE /PLAN FILE='telar_plan.csaplan' /TABLES VARIABLES=fila_n BY columna_n /CELLS POPSIZE /TEST INDEPENDENCE.\n`;
+  }
+  let st = `${ST_READ()}\n${W ? '' : 'generate double peso = 1\n'}${ST_LABELS(spec.dict)}\n${stEncode('fila', allF, 'fila_n')}\n${stEncode('columna', allC, 'columna_n')}\n`;
+  st += `\n* 1. La tabla como la muestra Telar (solo las categorías que muestra)\n`;
+  st += meas ? `preserve\nkeep if ${shownF} & ${shownC} & peso > 0 & !missing(medida)\ngenerate double medida_p = medida*peso\ncollapse (sum) suma=medida_p pesos=peso, by(fila_n columna_n)\n${avg ? 'generate double promedio = suma/pesos\nlist fila_n columna_n promedio, sepby(fila_n)' : 'list fila_n columna_n suma, sepby(fila_n)'}\nrestore\n`
+    : `tabulate fila_n columna_n if ${shownF} & ${shownC} [iweight=peso]${o.mode==='row' ? ', row' : o.mode==='col' ? ', column' : o.mode==='total' ? ', cell' : ''}\n`;
+  if(!meas && !o.multi){
+    st += `\n* 2. χ² de Pearson sin ponderar, con todas las categorías y sin los casos sin dato, y V de Cramér\ntabulate fila_n columna_n if fila != "(sin dato)" & columna != "(sin dato)", chi2 V expected\n* Los residuos ajustados no vienen en Stata: se obtienen con tabchi (ssc install tab_chi): tabchi fila_n columna_n, adjust\n`;
+    if(W) st += `\n* 3. Rao-Scott (Design-based F), como en Telar\npreserve\nkeep if peso > 0 & fila != "(sin dato)" & columna != "(sin dato)"\nsvyset _n [pweight=peso]\nsvy: tabulate fila_n columna_n\nrestore\n`;
+  }
+  const diffs = [
+    'Telar muestra hasta 20 categorías de fila y 12 de columna (las más frecuentes); el χ² usa todas.',
+    !meas && !o.multi ? 'Stata no trae los residuos ajustados (se agregan con tabchi). SPSS los muestra como "residuos corregidos".' : '',
+    W && !meas && !o.multi ? 'Rao-Scott: Stata (svy: tabulate) lo calcula como Telar; SPSS necesita el módulo Complex Samples.' : '',
+    W ? 'Con ponderador, los valores de la tabla son sumas de pesos: SPSS (WEIGHT con /COUNT ASIS) y Stata (iweight) los muestran sin redondear.' : ''
+  ].filter(Boolean);
+  return {r, sps, st, diffs};
+}
+
+// ---------- Regresión lineal y logística ----------
+function reproGenReg(spec){
+  const o = spec.opts, W = spec.weighted, lin = spec.kind==='reg-lin', xs = o.xnames;
+  const f = 'y ~ ' + xs.join(' + ');
+  let r = `datos <- ${R_READ()}\n${R_SAVE}\n# Variables explicativas: los números tal cual y cada categoría como 0/1 frente a la de referencia (como Telar)\n`;
+  if(!W){
+    r += lin ? `
+modelo <- lm(${f}, data = datos)
+print(summary(modelo)); print(confint(modelo))
+co <- summary(modelo)$coefficients; s <- summary(modelo)
+for (i in seq_len(nrow(co))) { guardar(paste0("b_", i), co[i, 1]); guardar(paste0("ee_", i), co[i, 2]); guardar(paste0("p_", i), co[i, 4]) }
+guardar("n", nobs(modelo)); guardar("r2", s$r.squared); guardar("r2a", s$adj.r.squared)
+guardar("F", s$fstatistic[1]); guardar("gl1", s$fstatistic[2]); guardar("gl2", s$fstatistic[3])
+guardar("pF", pf(s$fstatistic[1], s$fstatistic[2], s$fstatistic[3], lower.tail = FALSE))
+` : `
+# (control: más iteraciones y una tolerancia más fina que la de R por defecto, para llegar a la misma precisión que Telar)
+modelo <- glm(${f}, data = datos, family = binomial, control = glm.control(epsilon = 1e-12, maxit = 100))
+print(summary(modelo))
+# Odds ratios con IC 95% de Wald (exp(b ± 1,96 · ee)), como Telar
+print(exp(cbind(OR = coef(modelo), confint.default(modelo))))
+co <- summary(modelo)$coefficients
+for (i in seq_len(nrow(co))) { guardar(paste0("b_", i), co[i, 1]); guardar(paste0("ee_", i), co[i, 2]); guardar(paste0("p_", i), co[i, 4]) }
+rv <- modelo$null.deviance - modelo$deviance; gl_rv <- modelo$df.null - modelo$df.residual
+cat("Razón de verosimilitud: chi2 =", rv, " gl =", gl_rv, " p =", pchisq(rv, gl_rv, lower.tail = FALSE), "\\n")
+cat("Pseudo R2 de McFadden =", 1 - modelo$deviance / modelo$null.deviance, "\\n")
+guardar("n", nobs(modelo)); guardar("LR", rv); guardar("pLR", pchisq(rv, gl_rv, lower.tail = FALSE)); guardar("pseudoR2", 1 - modelo$deviance / modelo$null.deviance)
+`;
+  } else {
+    r += `
+${R_SURVEY}
+# Diseño con ponderador: cada caso es una unidad de muestreo (errores robustos de diseño, como Telar)
+dis <- svydesign(ids = ~1, weights = ~peso, data = datos)
+modelo <- svyglm(${f}, design = dis${lin ? '' : ', family = quasibinomial(), control = glm.control(epsilon = 1e-12, maxit = 100)'})
+s <- summary(modelo); print(s)
+co <- s$coefficients; n <- nrow(datos); gl_coef <- n - nrow(co)
+ic <- cbind(co[, 1] - qt(0.975, gl_coef) * co[, 2], co[, 1] + qt(0.975, gl_coef) * co[, 2])
+print(${lin ? 'ic' : 'exp(cbind(OR = co[, 1], ic))'})
+for (i in seq_len(nrow(co))) { guardar(paste0("b_", i), co[i, 1]); guardar(paste0("ee_", i), co[i, 2]); guardar(paste0("p_", i), co[i, 4]) }
+# Prueba de Wald del modelo (todos los coeficientes, salvo la constante, iguales a 0), con n − 1 grados de libertad de diseño
+b <- coef(modelo)[-1]; V <- vcov(modelo)[-1, -1, drop = FALSE]
+F <- as.numeric(t(b) %*% solve(V) %*% b) / length(b); pF <- pf(F, length(b), n - 1, lower.tail = FALSE)
+cat("F de Wald =", F, " gl =", length(b), "y", n - 1, " p =", pF, "\\n")
+guardar("n", n); guardar("F", F); guardar("gl1", length(b)); guardar("gl2", n - 1); guardar("pF", pF)
+`;
+    r += lin ? `# R2 ponderado
+e <- datos$y - fitted(modelo); ym <- weighted.mean(datos$y, datos$peso)
+r2 <- 1 - sum(datos$peso * e^2) / sum(datos$peso * (datos$y - ym)^2); r2a <- 1 - (1 - r2) * (n - 1) / (n - nrow(co))
+cat("R2 =", r2, " R2 ajustado =", r2a, "\\n"); guardar("r2", r2); guardar("r2a", r2a)
+` : `# Pseudo R2 de McFadden con los pesos
+pr <- fitted(modelo); yb <- weighted.mean(datos$y, datos$peso)
+ll <- sum(datos$peso * ifelse(datos$y == 1, log(pr), log(1 - pr))); ll0 <- sum(datos$peso * ifelse(datos$y == 1, log(yb), log(1 - yb)))
+cat("Pseudo R2 de McFadden =", 1 - ll / ll0, "\\n"); guardar("pseudoR2", 1 - ll / ll0)
+`;
+  }
+  r += `\nprint(unlist(resultados))\n`;
+  let sps = `${spsGetData('datos.csv', spec.files['datos.csv'].cols, spec.files['datos.csv'].rows)}\n${SPS_LABELS(spec.dict)}\n`;
+  if(W) sps += `\n* Ponderación: SPSS toma el ponderador como frecuencia. Los coeficientes coinciden con Telar; los errores estándar y las pruebas no.\n* Los errores de diseño necesitan el módulo Complex Samples (bloque comentado al final).\nWEIGHT BY peso.\n`;
+  sps += lin ? `\nREGRESSION /STATISTICS COEFF OUTS CI(95) R ANOVA /DEPENDENT y /METHOD=ENTER ${xs.join(' ')}.\n`
+    : `\n* El cuadro Pruebas ómnibus muestra la razón de verosimilitud de Telar. SPSS no informa el pseudo R² de McFadden (muestra los de Cox y Snell y de Nagelkerke).\nLOGISTIC REGRESSION VARIABLES y /METHOD=ENTER ${xs.join(' ')} /PRINT=CI(95) /CRITERIA=ITERATE(100) CUT(.5).\n`;
+  if(W) sps += `WEIGHT OFF.\n\n* Con Complex Samples (opcional):\n* CSPLAN ANALYSIS /PLAN FILE='telar_plan.csaplan' /PLANVARS ANALYSISWEIGHT=peso /SRSESTIMATOR TYPE=WR /DESIGN /ESTIMATOR TYPE=WR.\n* ${lin ? 'CSGLM y WITH ' + xs.join(' ') + ' /PLAN FILE=\'telar_plan.csaplan\' /MODEL ' + xs.join(' ') + ' /INTERCEPT INCLUDE=YES /STATISTICS PARAMETER SE CINTERVAL TTEST /TEST TYPE=F.' : 'CSLOGISTIC y(HIGH) WITH ' + xs.join(' ') + ' /PLAN FILE=\'telar_plan.csaplan\' /MODEL ' + xs.join(' ') + ' /INTERCEPT INCLUDE=YES /STATISTICS PARAMETER EXP SE CINTERVAL TTEST /TEST TYPE=F.'}\n`;
+  let st = `${ST_READ()}\n${ST_LABELS(spec.dict)}\n`;
+  if(!W) st += lin ? `\nregress y ${xs.join(' ')}\n` : `\n* Coeficientes, odds ratios (con or) y razón de verosimilitud (LR chi2); Pseudo R2 es el de McFadden\nlogit y ${xs.join(' ')}\nlogit y ${xs.join(' ')}, or\n`;
+  else st += `\nsvyset _n [pweight=peso]\nsvy: ${lin ? 'regress' : 'logit'} y ${xs.join(' ')}\n${lin ? '' : `svy: logit y ${xs.join(' ')}, or\n`}* Prueba de Wald del modelo sin el ajuste de Stata, como Telar\ntest ${xs.join(' ')}, nosvyadjust\n`;
+  const diffs = [
+    W ? 'Con ponderador: Stata (svy) da los mismos coeficientes y errores estándar, pero usa n − 1 grados de libertad en las pruebas de cada coeficiente (Telar y R usan n − cantidad de coeficientes): los p pueden diferir en el último decimal. SPSS sin Complex Samples toma los pesos como frecuencias.' : '',
+    !lin ? 'SPSS no informa el pseudo R² de McFadden.' : '',
+    'Las variables de categoría ya vienen como columnas 0/1 frente a la categoría de referencia que eligió Telar, así los coeficientes tienen el mismo nombre y significado en los tres programas.'
+  ].filter(Boolean);
+  return {r, sps, st, diffs};
+}
+const REPRO_GEN = {'cmp-num': reproGenCmpNum, 'cmp-rank': reproGenCmpRank, 'cmp-prop': reproGenCmpProp, 'cmp-pair': reproGenCmpPair, 'cross': reproGenCross, 'reg-lin': reproGenReg, 'reg-log': reproGenReg};
+// --- Armado de cada paquete: casos, variables, opciones y resultados de Telar (para el LEEME y las pruebas) ---
+function reproPairs(k, fn){ for(let i=0;i<k;i++) for(let j=i+1;j<k;j++) fn(i, j); }
+function reproSpecCompare(ds, rows, obs, groups, test, isNum, col, cat, g, weighted){
+  const levels = groups.map(x=>x.g), k = levels.length;
+  const spec = reproBase(ds, isNum ? `Comparación del promedio de "${col}" entre grupos de "${g}"` : `Comparación del porcentaje de "${cat}" en "${col}" entre grupos de "${g}"`, 'comparar_'+col+'_'+g, isNum ? 'cmp-num' : 'cmp-prop');
+  spec.textEl = 'cmp-out';
+  // los casos, en el orden de los grupos de Telar
+  const ord = new Map(levels.map((l,i)=>[l,i])), data = obs.slice().sort((a,b)=>ord.get(a.g)-ord.get(b.g));
+  spec.files['datos.csv'] = {desc: `${data.length} casos (uno por fila): su grupo, ${isNum ? 'su valor' : 'si tienen la categoría (1) o no (0)'}${weighted ? ' y su ponderador' : ''}.`,
+    cols: [{name:'grupo', type:'str', get:o=>o.g}, {name:'y', type:'num', get:o=>o.y}].concat(weighted ? [{name:'peso', type:'num', get:o=>o.w}] : []), rows: data};
+  spec.dict = [{name:'grupo', label:g}, {name:'y', label: isNum ? col : `${col}: ${cat}`, note: isNum ? '' : '1 si el caso tiene la categoría, 0 si no'}].concat(weighted ? [{name:'peso', label: weightColumn(ds), note:'ponderador'}] : []);
+  const post = isNum && k>=3 ? document.getElementById('cmp-post').value : '';
+  spec.opts = {levels, cat, post};
+  const T = spec.telar;
+  groups.forEach((x,i)=>{ const n = i+1; T['n_'+n] = x.n;
+    if(isNum){ T['media_'+n] = x.mean; if(!weighted) T['de_'+n] = x.sd; T['ic_inf_'+n] = x.lo; T['ic_sup_'+n] = x.hi; }
+    else { T['pct_'+n] = x.p*100; T['ic_inf_'+n] = x.lo*100; T['ic_sup_'+n] = x.hi*100; } });
+  if(test){
+    const dI = test.diffInfo || (test.diff!=null ? test : null);
+    if(dI){ const f = isNum ? 1 : 100; T.dif = dI.diff*f; T.dif_inf = dI.lo*f; T.dif_sup = dI.hi*f; }
+    if(test.t!=null){ T.t = test.t; T.gl = test.df; T.p = test.p; }
+    else if(test.type==='ANOVA'){ Object.assign(T, {F: test.F, gl1: test.d1, gl2: test.d2, p: test.p, F_welch: test.Fw, gl2_welch: test.d2w, p_welch: test.pw}); }
+    else if(test.type==='χ²'){ Object.assign(T, {chi2: test.chi2, gl: test.df, p: test.p}); }
+    else if(test.F!=null){ Object.assign(T, {F: test.F, gl1: test.d1, gl2: test.d2, p: test.p}); }
+  }
+  if(isNum){
+    const gv = valsByGroup(data, levels);
+    gv.forEach((x,i)=>{ const s = x.vals.length>=3 ? shapiroWilk(x.vals) : null; if(s){ T['sw_W_'+(i+1)] = s.W; T['sw_p_'+(i+1)] = s.p; } });
+    if(gv.every(x=>x.vals.length>=2)){ const lv = leveneTest(gv); T.levene_F = lv.F; T.levene_p = lv.p; }
+    if(post){
+      const pairs = post==='tukey' ? tukeyHSD(gv) : post==='gh' ? gamesHowell(gv) : pairwiseWelch(gv, post);
+      let q = 0; reproPairs(k, (i,j)=>{ const x = pairs[q++], key = `par_${i+1}_${j+1}_`; T[key+'dif'] = x.diff; T[key+'p'] = x.padj; if(x.lo!=null){ T[key+'inf'] = x.lo; T[key+'sup'] = x.hi; } });
+    }
+    const g2 = document.getElementById('cmp-g2').value;
+    if(g2 && g2!==g){
+      const tobs = twoWayObs(ds, rows, col, g, g2), la = [...new Set(tobs.map(o=>o.a))], lb = [...new Set(tobs.map(o=>o.b))];
+      const posA = v=>{ const i = levels.indexOf(v); return i<0 ? 1e6 : i; }; const laShow = la.slice().sort((x,y)=>posA(x)-posA(y));
+      if(la.length>=2 && lb.length>=2 && la.length<=12 && lb.length<=12){
+        const tw = twoWayAnova(tobs);
+        if(tw.resid.df>0){
+          spec.opts.twoWay = {levelsA: laShow, levelsB: lb, cols: [{name:'a', type:'str', get:o=>o.a}, {name:'b', type:'str', get:o=>o.b}, {name:'y', type:'num', get:o=>o.y}], rows: tobs};
+          spec.files['datos_dos_factores.csv'] = {desc: `${tobs.length} casos para el análisis de dos factores (sin ponderar): a = «${g}», b = «${g2}», y = «${col}».`, cols: spec.opts.twoWay.cols, rows: tobs};
+          spec.dict.push({name:'a', label:g, note:'en datos_dos_factores.csv', file:'datos_dos_factores.csv'}, {name:'b', label:g2, note:'en datos_dos_factores.csv', file:'datos_dos_factores.csv'}, {name:'y', label:col, note:'en datos_dos_factores.csv', file:'datos_dos_factores.csv'});
+          const nm = {A:'a', B:'b', AB:'interaccion'};
+          tw.rows.forEach(x=>{ const p = 'dosf_'+nm[x.name]+'_'; T[p+'sc'] = x.ss; T[p+'gl'] = x.df; T[p+'F'] = x.F; T[p+'p'] = x.p; });
+          T.dosf_res_sc = tw.resid.ss; T.dosf_res_gl = tw.resid.df;
+        }
+      }
+    }
+  }
+  return spec;
+}
+function reproSpecRank(ds, obs, gv, rowsStats, kw, col, g, weighted, postMethod){
+  const levels = gv.map(x=>x.g), k = levels.length;
+  const spec = reproBase(ds, `Comparación de "${col}" entre grupos de "${g}" (prueba de rangos)`, 'rangos_'+col+'_'+g, 'cmp-rank');
+  spec.weighted = false; spec.textEl = 'cmp-out';
+  const data = []; gv.forEach(x=>x.vals.forEach(v=>data.push({g:x.g, y:v})));
+  spec.files['datos.csv'] = {desc: `${data.length} casos (uno por fila): su grupo y su valor.`, cols: [{name:'grupo', type:'str', get:o=>o.g}, {name:'y', type:'num', get:o=>o.y}], rows: data};
+  spec.dict = [{name:'grupo', label:g}, {name:'y', label:col}];
+  spec.opts = {levels, post: k>=3 ? postMethod : ''};
+  const T = spec.telar;
+  rowsStats.forEach((x,i)=>{ T['mediana_'+(i+1)] = x.med; T['q1_'+(i+1)] = x.q1; T['q3_'+(i+1)] = x.q3; T['rango_medio_'+(i+1)] = kw.meanRanks[i]; });
+  if(k===2){ const mw = mannWhitney(gv[0].vals, gv[1].vals); T.U = mw.U; T.p = mw.p; T.r_efecto = mw.r; }
+  else { T.H = kw.H; T.gl = kw.df; T.p = kw.p; T.eps2 = kw.eps2;
+    if(postMethod){ const dn = dunnTest(gv, postMethod==='bonferroni' ? 'bonferroni' : 'holm'); let q = 0; reproPairs(k, (i,j)=>{ const x = dn[q++]; T[`dunn_${i+1}_${j+1}_z`] = x.z; T[`dunn_${i+1}_${j+1}_p`] = x.padj; }); } }
+  spec.wasWeighted = weighted;
+  return spec;
+}
+function reproSpecPair(ds, x, y, c1, c2, t, w, sp){
+  const spec = reproBase(ds, `Antes y después: "${c1}" y "${c2}" (mismos casos)`, 'pareado_'+c1+'_'+c2, 'cmp-pair');
+  spec.weighted = false; spec.textEl = 'cmp-out';
+  const data = x.map((v,i)=>({x:v, y:y[i]}));
+  spec.files['datos.csv'] = {desc: `${data.length} casos con las dos mediciones.`, cols: [{name:'x', type:'num', get:o=>o.x}, {name:'y', type:'num', get:o=>o.y}], rows: data};
+  spec.dict = [{name:'x', label:c1, note:'primera medición'}, {name:'y', label:c2, note:'segunda medición'}];
+  Object.assign(spec.telar, {dif: t.meanDiff, dif_inf: t.lo, dif_sup: t.hi, t: t.t, gl: t.df, p: t.p, rho: sp.rho}, w ? {wilcoxon_p: w.p} : {});
+  return spec;
+}
+function reproSpecReg(ds, type, ycol, ycat, xs, names, refs, X, y, w, fit, T, weighted, title){
+  const spec = reproBase(ds, title, 'regresion_'+ycol, type==='lin' ? 'reg-lin' : 'reg-log');
+  spec.textEl = 'reg-out';
+  const used = new Set(['y','peso']), xnames = names.slice(1).map(nm=>reproName(nm, used, 'x_'));
+  const cols = [{name:'y', type:'num', get:r=>r.y}].concat(xnames.map((n,j)=>({name:n, type:'num', get:r=>r.x[j]}))).concat(weighted ? [{name:'peso', type:'num', get:r=>r.w}] : []);
+  const data = X.map((row,i)=>({y: y[i], x: row.slice(1), w: w[i]}));
+  spec.files['datos.csv'] = {desc: `${data.length} casos completos (los que usó el modelo): la variable a explicar, las explicativas${weighted ? ' y el ponderador' : ''}.`, cols, rows: data};
+  spec.dict = [{name:'y', label: type==='lin' ? ycol : `${ycol}: ${ycat}`, note: type==='lin' ? 'variable a explicar' : 'variable a explicar: 1 si el caso tiene la categoría, 0 si no'}]
+    .concat(names.slice(1).map((nm,j)=>{ const c = nm.includes(': ') ? nm.slice(0, nm.indexOf(': ')) : null;
+      return {name: xnames[j], label: nm, note: c && refs[c]!=null ? `1 si «${c}» es «${nm.slice(c.length+2)}», 0 si no (referencia: «${refs[c]}»)` : ''}; }))
+    .concat(weighted ? [{name:'peso', label: weightColumn(ds), note:'ponderador'}] : []);
+  spec.opts = {xnames};
+  const R = spec.telar;
+  T.forEach((r,i)=>{ R['b_'+(i+1)] = r.b; R['ee_'+(i+1)] = r.se; R['p_'+(i+1)] = r.p; });
+  R.n = fit.n;
+  if(type==='lin'){ Object.assign(R, {r2: fit.r2, r2a: fit.r2a, F: fit.F, gl1: fit.d1, gl2: fit.d2, pF: fit.pF}); }
+  else if(weighted){ Object.assign(R, {F: fit.F, gl1: fit.d1, gl2: fit.d2, pF: fit.pF, pseudoR2: fit.pseudoR2}); }
+  else { Object.assign(R, {LR: fit.LR, pLR: fit.pLR, pseudoR2: fit.pseudoR2}); }
+  return spec;
+}
+function reproSpecCross(ds, rows, rowCol, colCol, mode, measure, rowCats, colCats, matrix, st){
+  const W = weighter(ds), weighted = weightsOn(ds), meas = measure!=='__count__', field = meas ? measure.split(':')[1] : null;
+  const spec = reproBase(ds, `Tabla cruzada: "${rowCol}" por "${colCol}"${meas ? ` (${measure.startsWith('avg:') ? 'promedio' : 'suma'} de "${field}")` : ''}`, 'tabla_'+rowCol+'_'+colCol, 'cross');
+  spec.textEl = 'cross-table-wrap';
+  const multi = rows.some(r=>getCategories(ds, r, rowCol).length>1 || getCategories(ds, r, colCol).length>1);
+  const data = [];
+  rows.forEach((r,i)=>{
+    const w = W(r), v = meas ? (typeof r[field]==='number' ? r[field] : null) : null;
+    getCategories(ds, r, rowCol).forEach(a=>getCategories(ds, r, colCol).forEach(b=>data.push({caso: i+1, fila: a, columna: b, medida: v, peso: w})));
+  });
+  const cols = (multi ? [{name:'caso', type:'num', get:o=>o.caso}] : []).concat([{name:'fila', type:'str', get:o=>o.fila}, {name:'columna', type:'str', get:o=>o.columna}])
+    .concat(meas ? [{name:'medida', type:'num', get:o=>o.medida}] : []).concat(weighted ? [{name:'peso', type:'num', get:o=>o.peso}] : []);
+  spec.files['datos.csv'] = {desc: multi ? `${rows.length} registros; como una variable tiene activado "separar", cada registro aparece una vez por cada combinación de categorías (${data.length} filas; "caso" identifica el registro).` : `${rows.length} registros (uno por fila), con su categoría de fila y de columna${meas ? ', la medida' : ''}${weighted ? ' y el ponderador' : ''}.`, cols, rows: data};
+  spec.dict = (multi ? [{name:'caso', label:'número de registro'}] : []).concat([{name:'fila', label:rowCol}, {name:'columna', label:colCol}])
+    .concat(meas ? [{name:'medida', label: field}] : []).concat(weighted ? [{name:'peso', label: weightColumn(ds), note:'ponderador (0 si falta o no es válido)'}] : []);
+  spec.opts = {mode, measure, rowCats, colCats, multi};
+  const T = spec.telar;
+  matrix.forEach((row,i)=>row.forEach((v,j)=>{ T[`celda_${i+1}_${j+1}`] = v; }));
+  if(!meas && st && !st.multi && st.df>=1){
+    Object.assign(T, {chi2: st.chi2, gl: st.df, p: st.p, n: st.N, V: st.V});
+    if(weighted){ const cc = crossCells(ds, rows, rowCol, colCol), R = [...cc.rT.keys()], C = [...cc.cT.keys()];
+      const rs = raoScott(R.map(a=>C.map(b=>cc.cell.get(a+'␟'+b) || {s:0, s2:0})), cc.n);
+      if(rs && !rs.empty) Object.assign(T, {rs_F: rs.F, rs_gl1: rs.d1, rs_gl2: rs.d2, rs_p: rs.p}); }
+  }
+  return spec;
+}
+/* ===== EXPORTAR PARA REPRODUCIR (fin) ===== */
+
+
 /* ===== COMPARAR GRUPOS Y REGRESIÓN: interfaz (inicio) ===== */
 /* ===== ESTADÍSTICA I: interfaz (inicio) ===== */
 function pTxt(p){ const s = fmtP(p); return (s.startsWith('<') ? 'p ' : 'p = ') + s; }
@@ -3036,10 +3841,14 @@ function posthocHtml(gv, method){
     <div class="tablewrap"><table><thead><tr><th>Par</th><th>Diferencia</th>${ci ? '<th>IC 95%</th>' : ''}<th>p ajustado</th></tr></thead><tbody>${pairs.map(x=>`<tr><td>${esc(x.b)} − ${esc(x.a)}</td><td>${numFmt(x.diff)}</td>${ci ? `<td>${numFmt(x.lo)} a ${numFmt(x.hi)}</td>` : ''}<td>${fmtP(x.padj)}${x.padj<0.05 ? ' <strong>*</strong>' : ''}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint" style="margin:4px 0">* Diferencia estadísticamente significativa (p ajustado &lt; 0,05). El ajuste corrige por hacer varias comparaciones a la vez.</p>`;
 }
-function twoWayHtml(ds, rows, col, g, g2){
+function twoWayObs(ds, rows, col, g, g2){
   const obs = [];
   rows.forEach(r=>{ const y = r[col]; if(typeof y!=='number') return; const a = getCategories(ds, r, g)[0], b = getCategories(ds, r, g2)[0];
     if(a==='(sin dato)' || b==='(sin dato)' || a==null || b==null) return; obs.push({a, b, y}); });
+  return obs;
+}
+function twoWayHtml(ds, rows, col, g, g2){
+  const obs = twoWayObs(ds, rows, col, g, g2);
   const la = [...new Set(obs.map(o=>o.a))], lb = [...new Set(obs.map(o=>o.b))];
   if(la.length<2 || lb.length<2) return `<p class="hint">Para el análisis de dos factores, "${esc(g2)}" necesita al menos dos categorías con datos.</p>`;
   if(la.length>12 || lb.length>12) return `<p class="hint">Para el análisis de dos factores, cada variable puede tener hasta 12 categorías.</p>`;
@@ -3081,7 +3890,9 @@ function renderRankCompare(ds, out, obs, labels, col, g, weighted, postMethod){
   const notes = [`Prueba de rangos: compara la posición de los valores, sin suponer una distribución normal. Conviene con pocos casos, valores extremos o escalas ordinales.`, weighted ? `Calculada sin ponderar: las pruebas de rangos no tienen una versión estándar para datos ponderados.` : ''].filter(Boolean);
   out.innerHTML = `<p style="margin:6px 0 10px">Comparación de <strong>"${esc(col)}"</strong> entre grupos de <strong>${esc(g)}</strong> (prueba de rangos).</p>${html}<p style="margin:10px 0 4px">${testTxt}</p>${post}${notes.map(n=>`<p class="hint" style="margin:4px 0">${n}</p>`).join('')}
     <p class="hint" style="margin:4px 0">${glLink('rangos','¿Qué es una prueba de rangos?')}</p>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="cmp-xlsx">⭳ Excel</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="cmp-xlsx">⭳ Excel</button>${REPRO_BTN('cmp-repro')}</div>`;
+  lastRepro.cmp = reproSpecRank(ds, obs, gv, rows, kw, col, g, weighted, postMethod);
+  document.getElementById('cmp-repro').onclick = ()=>downloadRepro(lastRepro.cmp);
   document.getElementById('cmp-chart-box').style.display = 'block';
   destroyChart('c-cmp');
   charts['c-cmp'] = new Chart(document.getElementById('c-cmp'), {type:'bar', data:{labels: rows.map(x=>x.g), datasets:[{label:'Mediana', data: rows.map(x=>x.med), backgroundColor: palette}]}, options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{title:{display:true, text:'Mediana de '+col}}}}});
@@ -3110,7 +3921,9 @@ function runPaired(){
   const notes = [sw && sw.p<0.05 && x.length<30 ? 'Las diferencias se apartan de la distribución normal y hay menos de 30 casos: conviene apoyarse en la prueba de Wilcoxon.' : '', weightsOn(ds) ? 'Calculado sin ponderar: estas pruebas no tienen una versión estándar para datos ponderados.' : ''].filter(Boolean);
   out.innerHTML = `<p style="margin:6px 0 10px">Comparación de dos mediciones de los mismos casos (<strong>${x.length}</strong> casos con ambos valores).</p>${html}<p style="margin:10px 0 4px">${txt}</p>${notes.map(n=>`<p class="hint" style="margin:4px 0">${n}</p>`).join('')}
     <p class="hint" style="margin:4px 0">${glLink('pareados','¿Qué son los datos pareados?')} · ${glLink('spearman','¿Qué es la correlación de Spearman?')}</p>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button>${REPRO_BTN('cmp-repro')}</div>`;
+  lastRepro.cmp = reproSpecPair(ds, x, y, c1, c2, t, w, sp);
+  document.getElementById('cmp-repro').onclick = ()=>downloadRepro(lastRepro.cmp);
   document.getElementById('cmp-chart-box').style.display = 'none';
   const title = `Antes y después: ${c1} y ${c2}`;
   lastCompare = {title, html: `<p>${txt}</p>` + html, note: modelNote(ds, notes.join(' '))};
@@ -3247,6 +4060,7 @@ function runCompare(){
     if(g2 && g2!==g) extra += twoWayHtml(ds, rows, col, g, g2);
     if(weighted && ((gv.length>=3 && pm) || (g2 && g2!==g))) extra += '<p class="hint">Las comparaciones de a pares y el análisis de dos factores se calculan sin ponderar.</p>';
   }
+  lastRepro.cmp = reproSpecCompare(ds, rows, obs, groups, test, isNum, col, cat, g, weighted);
   const pct = x=>(x*100).toFixed(1).replace('.',',')+'%';
   const num = x=>Math.abs(x)>=1000 ? Math.round(x).toLocaleString('es-AR') : fmtN(x, 2);
   const val = x=>isNum ? num(x) : pct(x);
@@ -3270,7 +4084,8 @@ function runCompare(){
   const notes = [weighted ? `Ponderado por "${esc(weightColumn(ds))}": promedios y porcentajes con error estándar de diseño (cada caso como unidad de muestreo).` : '', order.length>12 ? `Se comparan los 12 grupos más frecuentes de ${order.length}.` : '', `Casos usados: ${obs.length} (con dato en las dos variables).`].filter(Boolean);
   out.innerHTML = `<p style="margin:6px 0 10px">Comparación del <strong>${esc(what)}</strong> entre grupos de <strong>${esc(g)}</strong>.</p>${html}<p style="margin:10px 0 4px">${testTxt}</p>${extra}${notes.map(n=>`<p class="hint" style="margin:4px 0">${n}</p>`).join('')}
     <p class="hint" style="margin:4px 0">${glLink(isNum ? 'ttest' : 'chi2', isNum ? '¿Qué prueba se usó?' : '¿Qué es el χ²?')} · ${glLink('ic','Intervalo de confianza')}</p>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="cmp-xlsx">⭳ Excel</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-export" id="cmp-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="cmp-xlsx">⭳ Excel</button>${REPRO_BTN('cmp-repro')}</div>`;
+  document.getElementById('cmp-repro').onclick = ()=>downloadRepro(lastRepro.cmp);
   // gráfico con márgenes de error
   document.getElementById('cmp-chart-box').style.display = 'block';
   destroyChart('c-cmp');
@@ -3350,7 +4165,9 @@ function runRegression(){
   const title = `Regresión ${type==='lin' ? 'lineal' : 'logística'}: ${type==='lin' ? ycol : ycol+' = '+ycat}`;
   out.innerHTML = `<p style="margin:6px 0 10px"><strong>${esc(title)}</strong></p>${table}<p style="margin:10px 0 4px">${fitTxt}</p>${notes.map(n=>`<p class="hint" style="margin:4px 0">${n}</p>`).join('')}
     <p class="hint" style="margin:4px 0">${glLink('regresion','¿Cómo se lee una regresión?')}${type==='log' ? ' · '+glLink('or','¿Qué es un odds ratio?') : ' · '+glLink('r2','¿Qué es el R²?')}</p>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini-export" id="reg-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="reg-xlsx">⭳ Excel</button></div>`;
+    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-export" id="reg-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="reg-xlsx">⭳ Excel</button>${REPRO_BTN('reg-repro')}</div>`;
+  lastRepro.reg = reproSpecReg(ds, type, ycol, ycat, xs, names, refs, X, y, w, fit, T, weighted, title);
+  document.getElementById('reg-repro').onclick = ()=>downloadRepro(lastRepro.reg);
   lastRegression = {title, table, fitTxt, T, type};
   logEvent('modelos', `${title}, con ${xs.map(x=>x.slice(4)).join(', ')} (${fit.n} casos${weighted ? ', ponderado con errores de diseño' : ''}). ${htmlToText(fitTxt)}`);
   document.getElementById('reg-report').onclick = ()=>{ addToReport({type:'table', title, html: table + `<p>${esc(htmlToText(fitTxt))}</p>` + notes.map(n=>`<p style="font-size:.85rem;color:#555">${n}</p>`).join(''), citation: modelNote(ds) + ' Calculado con "'+APP_LABEL+'" el '+new Date().toLocaleString('es-AR')+'.'}); document.getElementById('reg-report').textContent = '✓ Agregado'; };
@@ -8698,6 +9515,7 @@ function renderCross(){
     return base ? propCI(x.s, x.s2, base.s, base.s2, cc.n) : null;
   };
   lastCross = {rowCol, colCol, mode, measure, rowCats, colCats, cellCI};
+  lastRepro.cross = {build: ()=>reproSpecCross(ds, rows, rowCol, colCol, mode, measure, rowCats, colCats, matrix, st)}; // se arma al descargar
   const showResid = st && !st.multi && st.df>0;
   let html = `<table><thead><tr><th>${esc(rowCol)} \\ ${esc(colCol)}</th>${colCats.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
   matrix.forEach((row,ri)=>{
