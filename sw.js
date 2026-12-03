@@ -1,6 +1,6 @@
 // Telar: funcionamiento sin conexión.
 // Al publicar una versión nueva, cambiar VERSION (y APP_VERSION en index.html): la app avisa que hay una actualización.
-const VERSION = '0.15.0';
+const VERSION = '0.15.1';
 // La guía de uso se guarda aparte (no se vuelve a descargar con cada versión de la app, solo cuando cambia GUIA_VERSION)
 const GUIA_VERSION = '0.14.8';
 const GUIA_CACHE = 'telar-guia';
@@ -8,7 +8,7 @@ const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const CACHE = 'telar-' + VERSION;
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './sample-project.js', './novedades.json',
-  './vendor/xlsx.full.min.js', './vendor/chart.umd.min.js',
+  './vendor/xlsx.full.min.js', './vendor/chart.umd.min.js', './lector-worker.js',
   './vendor/leaflet/leaflet.js',
   './vendor/leaflet/leaflet.css',
   './vendor/mapa/base.js', './vendor/mammoth.browser.min.js',
@@ -32,8 +32,6 @@ self.addEventListener('message', e=>{ if(e.data && e.data.type==='SKIP_WAITING')
 self.addEventListener('fetch', e=>{
   const url = new URL(e.request.url);
   if(e.request.method!=='GET' || url.origin!==self.location.origin) return; // lo externo (CrossRef) va directo a la red
-  // la página principal: primero internet (así se ve enseguida lo último que se publicó); sin conexión, la copia guardada
-  // la página principal y la lista de novedades: primero internet; sin conexión, la copia guardada
   // la guía de uso: la copia guardada; si no está, de internet (y se guarda, borrando las de guías anteriores)
   if(/\/guia-de-uso\.pdf$/.test(url.pathname)){
     e.respondWith(caches.open(GUIA_CACHE).then(c=>c.match(e.request).then(hit=>hit || fetch(e.request).then(res=>{
@@ -42,6 +40,7 @@ self.addEventListener('fetch', e=>{
     }))).catch(()=>new Response('<!doctype html><meta charset="utf-8"><title>Guía de uso</title><body style="font-family:system-ui,sans-serif;max-width:520px;margin:60px auto;padding:0 16px;line-height:1.5"><h1 style="font-size:1.2rem">La guía todavía no está disponible sin conexión</h1><p>Se guarda en esta computadora la primera vez que la abrís con internet. Conectate y volvé a abrirla desde «Cómo usarla».</p></body>', {headers:{'Content-Type':'text/html; charset=utf-8'}})));
     return;
   }
+  // la página principal y la lista de novedades: primero internet; sin conexión, la copia guardada
   const isPage = e.request.mode==='navigate' || /\/(index\.html)?$/.test(url.pathname);
   if(/\/novedades\.json$/.test(url.pathname)){ e.respondWith(fetch(e.request, {cache:'no-store'}).catch(()=>caches.match('./novedades.json', {ignoreSearch:true}))); return; }
   if(isPage){

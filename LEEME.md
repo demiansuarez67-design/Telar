@@ -1,4 +1,4 @@
-# Telar · Asistente de investigación — versión 0.15.0 (beta)
+# Telar · Asistente de investigación — versión 0.15.1 (beta)
 
 Telar integra el análisis de bases de datos y encuestas, relatos fechados, entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
 
@@ -13,6 +13,7 @@ Telar integra el análisis de bases de datos y encuestas, relatos fechados, entr
 | `vendor/leaflet/`, `vendor/mapa/` | Mapa interactivo (Leaflet) y cartografía incluida (Natural Earth), que funcionan sin conexión |
 | `vendor/tesseract/` | Motor de OCR (texto desde imágenes) y datos del idioma español. Se descarga solo la primera vez que se usa |
 | `sample-project.js` | El proyecto de ejemplo, con datos ficticios |
+| `lector-worker.js` | Lee las planillas grandes en segundo plano, para que la app no se congele mientras tanto |
 | `guia-de-uso.pdf` | La guía de uso, que se abre desde «Cómo usarla», en la parte inferior de la app |
 | `LICENCIAS-DE-TERCEROS.txt` | Licencias de las librerías y tipografías incluidas |
 
@@ -101,7 +102,7 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Telar · Asistente de investigación, versión 0.15.0 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
+Telar · Asistente de investigación, versión 0.15.1 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
 
 ## Licencias
 

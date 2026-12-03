@@ -705,7 +705,7 @@ tbody tr:hover{background:var(--accent-bg)}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.15.0';
+const APP_VERSION = '0.15.1';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -826,13 +826,86 @@ async function saveProjectsIndex(){
   projectsIndex.active = currentProjectId;
   await idbSet('projects', projectsIndex);
 }
-async function writeSessionNow(){
+// --- Filas de las bases, guardadas aparte ---
+// Las filas son lo más pesado de un proyecto: copiarlas al navegador lleva cerca de un segundo con 100.000 registros,
+// y el guardado automático corre después de casi cualquier cambio (una nota, un filtro guardado). Por eso cada base
+// guarda sus filas en un registro propio ("rows:<proyecto>:<n>") que se vuelve a escribir solo si cambiaron:
+// otra base u otras filas, otra cantidad de filas, o un cambio de ds.__ver (invalidateCats, que se llama al cambiar
+// tipos de columna, separar valores o sumar registros). IMPORTANTE: el código que modifique filas de una base ya
+// cargada tiene que llamar a invalidateCats(ds), como ya lo hacen applySchema y "Pasar relatos a una base".
+// El proyecto guardado nombra el registro de filas de cada base; los que quedan sin usar se borran después.
+const rowsSaved = new WeakMap(); // base -> {pid, rows, n, ver, orig, key}
+const rowsKeysAlive = new Set();  // registros de filas que existen en el navegador (al borrar uno, sus bases se vuelven a escribir)
+let rowsGen = 0;
+const rowsPrefix = pid=>'rows:'+pid+':';
+function rowsUnchanged(ds, prev, pid){
+  return !!prev && rowsKeysAlive.has(prev.key) && prev.pid===pid && prev.rows===ds.rows && prev.n===ds.rows.length && prev.ver===(ds.__ver||0) && prev.orig===ds.originals;
+}
+async function packSessionForIdb(bundle, pid){
+  const out = Object.assign({}, bundle, {datasets:{}}), keep = [];
+  for(const [k, ds] of Object.entries(bundle.datasets||{})){
+    if(!ds || !Array.isArray(ds.rows)){ out.datasets[k] = ds; continue; }
+    const prev = rowsSaved.get(ds);
+    let key;
+    if(rowsUnchanged(ds, prev, pid)) key = prev.key;
+    else{
+      key = rowsPrefix(pid) + Date.now().toString(36) + '_' + (++rowsGen);
+      const snap = {pid, rows: ds.rows, n: ds.rows.length, ver: ds.__ver||0, orig: ds.originals, key};
+      await idbSet(key, {rows: ds.rows, originals: ds.originals || {}});
+      rowsKeysAlive.add(key); rowsSaved.set(ds, snap);
+    }
+    const meta = Object.assign({}, ds); delete meta.rows; delete meta.originals; meta.__rowsKey = key;
+    out.datasets[k] = meta; keep.push(key);
+  }
+  return {packed: out, keep};
+}
+// Proyecto leído del navegador: vuelve a poner las filas de cada base (los proyectos guardados con versiones
+// anteriores traen las filas adentro y no cambian). Devuelve las bases para recordar que ya están guardadas.
+async function unpackSessionFromIdb(bundle, pid){
+  const restored = [];
+  if(!bundle || !bundle.datasets) return restored;
+  for(const [k, meta] of Object.entries(bundle.datasets)){
+    if(!meta || !meta.__rowsKey) continue;
+    const key = meta.__rowsKey; delete meta.__rowsKey;
+    let rec = null; try{ rec = await idbGet(key); }catch(e){ console.error('No se pudieron leer las filas de', k, e); }
+    meta.rows = (rec && Array.isArray(rec.rows)) ? rec.rows : [];
+    if(rec && rec.originals && Object.keys(rec.originals).length) meta.originals = rec.originals;
+    if(!rec) console.error('Faltan las filas guardadas de la base', k);
+    else restored.push({k, rows: meta.rows, key, pid});
+  }
+  return restored;
+}
+// después de applySession: las bases que conservan las filas leídas no se vuelven a escribir
+function rememberRestoredRows(restored){
+  restored.forEach(({k, rows, key, pid})=>{ const ds = datasets[k]; if(ds && ds.rows===rows){ rowsKeysAlive.add(key); rowsSaved.set(ds, {pid, rows, n: rows.length, ver: ds.__ver||0, orig: ds.originals, key}); } });
+}
+async function idbKeysWithPrefix(prefix){
+  const db = await idbOpen();
+  return new Promise((resolve, reject)=>{
+    const r = db.transaction(IDB_STORE,'readonly').objectStore(IDB_STORE).getAllKeys(IDBKeyRange.bound(prefix, prefix+'\uffff'));
+    r.onsuccess = ()=>resolve(r.result || []); r.onerror = ()=>reject(r.error);
+  });
+}
+async function dropUnusedRows(pid, keep){
+  try{ const ks = await idbKeysWithPrefix(rowsPrefix(pid)); for(const k of ks){ if(!keep.includes(k)){ rowsKeysAlive.delete(k); await idbDel(k); } } }
+  catch(e){ console.error('No se pudieron borrar filas viejas:', e); }
+}
+// los guardados van de a uno (si dos se cruzaran, uno podría borrar las filas que el otro acaba de nombrar)
+let writeChain = Promise.resolve();
+function writeSessionNow(){
   persistTimer = null;
+  writeChain = writeChain.then(writeSessionTask, writeSessionTask);
+  return writeChain;
+}
+async function writeSessionTask(){
   if(!sessionReady || sessionClearing) return;
   const bundle = buildSessionBundle();
   try{
     if(!currentProjectId) throw new Error('sin proyecto abierto');
-    await idbSet(sessKey(currentProjectId), isPrivate() ? storageBundle() : bundle);
+    const pid = currentProjectId;
+    const {packed, keep} = await packSessionForIdb(isPrivate() ? storageBundle() : bundle, pid);
+    await idbSet(sessKey(pid), packed);
+    await dropUnusedRows(pid, keep);
     await saveProjectsIndex();
     setStorageWarning('');
     if(!persistRequested && navigator.storage && navigator.storage.persist && Object.keys(datasets).length){
@@ -872,8 +945,10 @@ async function switchProject(id){
     sessionReady = false;
     wizardQueue = []; if(wizardOpenKey){ wizardOpenKey = null; closeModal(false); }
     const bundle = await idbGet(sessKey(id));
+    const restoredRows = await unpackSessionFromIdb(bundle, id);
     currentProjectId = id;
     applySession(bundle || emptyBundle(projectFromTemplate('vacio')), 'replace');
+    rememberRestoredRows(restoredRows);
     sessionReady = true;
     refreshAllAfterSession();
     setUploadCollapsed(Object.keys(datasets).length + Object.keys(qualDocs).length > 0);
@@ -898,11 +973,14 @@ async function deleteCurrentProject(){
   sessionReady = false; clearTimeout(persistTimer);
   projectsIndex.list = projectsIndex.list.filter(p=>p.id!==gone);
   try{ await idbDel(sessKey(gone)); }catch(e){}
+  await dropUnusedRows(gone, []); // las filas de sus bases, guardadas aparte
   currentProjectId = null;
   const next = projectsIndex.list.slice().sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt)))[0].id;
   const bundle = await idbGet(sessKey(next));
+  const restoredRows = await unpackSessionFromIdb(bundle, next);
   currentProjectId = next;
   applySession(bundle || emptyBundle(projectFromTemplate('vacio')), 'replace');
+  rememberRestoredRows(restoredRows);
   sessionReady = true;
   refreshAllAfterSession();
   await saveProjectsIndex();
@@ -1458,6 +1536,10 @@ function yearFromName(name){
   const m = String(name||'').match(/(?:^|\D)((?:18|19|20)\d{2})(?!\d)/);
   return m ? parseInt(m[1]) : null;
 }
+// Mínimo y máximo con un recorrido (sin "..."): con más de unos 120.000 valores, Math.min(...a) supera el límite
+// de argumentos del navegador y falla. Se usan con datos del tamaño de una base (filas, fechas).
+function arrMin(a){ let m = Infinity; for(let i=0;i<a.length;i++){ const v = a[i]; if(v<m) m = v; } return m; }
+function arrMax(a){ let m = -Infinity; for(let i=0;i<a.length;i++){ const v = a[i]; if(v>m) m = v; } return m; }
 // Convierte texto a número tolerando formatos argentinos e internacionales.
 // Devuelve null si la celda está vacía o indica "sin dato" (–, s/d, ...), y NaN si no es un número reconocible.
 function parseNumberLoose(raw){
@@ -1595,12 +1677,13 @@ function detectColumn(ds, c){
 }
 
 // Arma el esquema de una base: primero las columnas que el proyecto ya conoce, después detección automática
-function proposeSchema(ds){
+// detected (opcional): tipos ya detectados de antemano (detectColumnsGradually), para no repetir el trabajo
+function proposeSchema(ds, detected){
   const cols = {}; let allKnown = true;
   ds.allCols.forEach(c=>{
     const rule = project.rules[normColName(c)];
     if(rule && ROLES[rule.role]){ cols[c] = {role:rule.role, multi:!!rule.multi, labels:rule.labels, missing:rule.missing, order:rule.order, why:'configuración guardada en el proyecto'}; }
-    else { allKnown = false; cols[c] = detectColumn(ds, c); }
+    else { allKnown = false; cols[c] = (detected && detected[c]) || detectColumn(ds, c); }
   });
   // preguntas de respuesta múltiple guardadas en el proyecto: se arman si están todas sus columnas
   const sets = [];
@@ -1922,13 +2005,23 @@ function isSelected(v){
   return true;
 }
 function isBinaryLike(ds, c){
-  const src = (ds.originals && ds.originals[c]) ? ds.originals[c] : ds.rows.map(r=>r[c]);
-  const vals = src.filter(v=>v!=null && String(v).trim()!=='');
-  if(vals.length<2) return false;
-  const set = new Set(vals.map(normVal));
+  const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
   const vocab = ['0','1','si','no','s','n','x','true','false','verdadero','falso'];
+  // un recorrido; cada texto distinto se normaliza una sola vez, y se corta apenas la columna no puede ser binaria
+  // (más valores distintos que el vocabulario y más de uno): mismo resultado que revisar todas las celdas
+  const set = new Set(), norm = new Map(); let filled = 0;
+  for(let i=0;i<n;i++){
+    const v = orig ? orig[i] : rows[i][c];
+    if(v==null) continue;
+    const s = String(v); if(s.trim()==='') continue;
+    filled++;
+    let nv = norm.get(s); if(nv===undefined){ nv = normVal(v); norm.set(s, nv); }
+    set.add(nv);
+    if(set.size>vocab.length) return false;
+  }
+  if(filled<2) return false;
   if([...set].every(v=>vocab.includes(v))) return true;
-  return set.size===1 && vals.length<src.length; // estilo "nombre de la opción o vacío"
+  return set.size===1 && filled<n; // estilo "nombre de la opción o vacío"
 }
 // Propone grupos de respuesta múltiple: columnas binarias con un mismo prefijo ("Medios_Radio", "Medios_TV"...)
 function proposeSets(ds){
@@ -3053,7 +3146,7 @@ function openIndexDialog(){
     return {use, inv};
   };
   const matrix = (use, inv)=>{
-    const ranges = {}; use.forEach(i=>{ const vals = ds.rows.map(r=>indexItemValue(ds, r, cands[i].c)).filter(v=>v!=null); ranges[i] = [Math.min(...vals), Math.max(...vals)]; });
+    const ranges = {}; use.forEach(i=>{ const vals = ds.rows.map(r=>indexItemValue(ds, r, cands[i].c)).filter(v=>v!=null); ranges[i] = [arrMin(vals), arrMax(vals)]; });
     const M = [], rowIdx = [];
     ds.rows.forEach((r,ri)=>{ const v = use.map(i=>{ const x = indexItemValue(ds, r, cands[i].c); return x==null ? null : inv.has(i) ? ranges[i][0] + ranges[i][1] - x : x; }); if(v.every(x=>x!=null)){ M.push(v); rowIdx.push(ri); } });
     return {M, rowIdx};
@@ -3077,6 +3170,7 @@ function openIndexDialog(){
     const {M, rowIdx} = matrix(use, inv), a = cronbachAlpha(M);
     ds.rows.forEach(r=>{ r[name] = null; });
     rowIdx.forEach((ri,j)=>{ const s = M[j].reduce((t,v)=>t+v, 0); ds.rows[ri][name] = method==='mean' ? s/M[j].length : s; });
+    invalidateCats(ds); // filas modificadas: así el guardado automático las vuelve a escribir
     if(!ds.allCols.includes(name)) ds.allCols.push(name);
     const items = use.map(i=>cands[i].c + (inv.has(i) ? ' (invertida)' : ''));
     ds.schema.cols[name] = {role:'numero', varLabel: `${method==='mean' ? 'Promedio' : 'Suma'} de: ${items.join(', ')}`};
@@ -5898,7 +5992,7 @@ function daysPerYear(s, e){ const out = {}; for(let y = dayToDate(s).getFullYear
 // El porcentaje y el promedio se calculan sobre los días observados de cada año (el primero y el último pueden estar incompletos).
 function tempoYearStats(eps, obsStart, obsEnd){
   const iv = eps.map(e=>[Math.max(e.start, obsStart), Math.min(e.end!=null ? e.end : obsEnd, obsEnd)]).filter(([a,b])=>b>=a); if(!iv.length) return [];
-  const y0 = dayToDate(Math.min(...iv.map(x=>x[0]))).getFullYear(), y1 = dayToDate(Math.max(...iv.map(x=>x[1]))).getFullYear(), out = [];
+  const y0 = dayToDate(arrMin(iv.map(x=>x[0]))).getFullYear(), y1 = dayToDate(arrMax(iv.map(x=>x[1]))).getFullYear(), out = [];
   for(let y=y0; y<=y1; y++){
     const ys = dayNum(new Date(y,0,1)), ye = dayNum(new Date(y,11,31)), os = Math.max(ys, obsStart), oe = Math.min(ye, obsEnd), observed = Math.max(0, oe-os+1);
     const cl = iv.map(([a,b])=>[Math.max(a,ys), Math.min(b,ye)]).filter(([a,b])=>b>=a);
@@ -5925,7 +6019,7 @@ function tempoKeyOf(ds, r, cfg){
 }
 function tempoEpisodes(ds, rows, cfg){
   const dates = ds.rows.map(r=>r[ds.dateCol]).filter(d=>d instanceof Date).map(dayNum);
-  const obsEnd = cfg.obsEnd ? dayNum(new Date(cfg.obsEnd+'T00:00')) : Math.max(...dates);
+  const obsEnd = cfg.obsEnd ? dayNum(new Date(cfg.obsEnd+'T00:00')) : arrMax(dates);
   const groups = new Map();
   rows.forEach(r=>{ const d = r[ds.dateCol]; if(!(d instanceof Date)) return; const k = tempoKeyOf(ds, r, cfg); if(!k) return;
     if(!groups.has(k.key)) groups.set(k.key, {labels: new Map(), recs: []}); const g = groups.get(k.key); g.labels.set(k.label, (g.labels.get(k.label)||0)+1); g.recs.push({day: dayNum(d), r}); });
@@ -5960,7 +6054,7 @@ function tempoEpisodes(ds, rows, cfg){
     e.dur = until - e.start + 1; e.censored = e.end==null || (e.estado==='estimado' && cfg.estAsOpen);
     e.byYear = daysPerYear(e.start, Math.min(until, obsEnd));
   });
-  const obsStart = Math.min(...dates);
+  const obsStart = arrMin(dates);
   return {eps: eps.sort((a,b)=>a.start-b.start), obsEnd, obsStart};
 }
 // vínculo con otra base (por ejemplo, intervenciones estatales): coincidencia de nombres y fechas dentro del conflicto
@@ -6012,6 +6106,7 @@ function readTempoControls(){
   const lcc = document.getElementById('tp-linkclosecol').value || ''; if(lcc!==cfg.linkCloseCol){ cfg.linkCloseCol = lcc; cfg.linkCloseVals = []; } else cfg.linkCloseVals = [...document.querySelectorAll('.tp-lcv:checked')].map(c=>c.value);
   persistSession();
 }
+const TP_PAGE = 300, tempoShown = new WeakMap(); // cuántos conflictos se muestran en la lista, por base
 function renderTempo(){
   setupTempoControls();
   const ds = datasets[active], out = document.getElementById('tp-out'); if(!ds) return;
@@ -6030,6 +6125,8 @@ function renderTempo(){
   const ys = Object.keys(yearDays).sort();
   const YS = tempoYearStats(eps, obsStart, obsEnd).filter(x=>x.conflicts>0), ysMap = Object.fromEntries(YS.map(x=>[String(x.year), x]));
   const cnt = k=>eps.filter(e=>e.estado===k).length;
+  // la lista de conflictos se dibuja por partes: con miles de conflictos, dibujarla entera congela la página varios segundos
+  const tpLimit = tempoShown.get(ds) || TP_PAGE;
   let html = `<div class="adv-controls" style="margin:4px 0 8px">
       <div class="field"><label>Activos en el año</label><select id="tpf-year"><option value="">Todos</option>${years.map(y=>`<option ${F.year===y ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
       <div class="field"><label>Estado</label><select id="tpf-estado"><option value="">Todos</option>${Object.entries(TEMPO_EST).map(([k,l])=>`<option value="${k}" ${F.estado===k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -6044,11 +6141,12 @@ function renderTempo(){
       <p class="hint" style="margin:4px 0">Días de conflicto: suma de los días de cada conflicto en el año (pueden superar los días del año si hay conflictos simultáneos). Días con al menos un conflicto: días del calendario con algún conflicto en curso. El porcentaje y el promedio se calculan sobre los días observados del año. ${glLink('temporalidad','¿Cómo se calculan?')}</p></details>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 6px"><button type="button" class="mini-export" id="tp-merge">Unir los conflictos marcados</button><button type="button" class="mini-export" id="tp-reset">Deshacer las ediciones</button><button type="button" class="mini-export" id="tp-xlsx">⭳ Excel</button><button type="button" class="mini-export" id="tp-report">📌 Agregar al informe</button></div>
     <div class="tablewrap" style="max-height:460px;overflow:auto"><table class="tp-table"><thead><tr><th title="Marcá dos o más para unirlos">Unir</th><th>Conflicto</th><th>Inicio</th><th>Último registro</th><th>Fin</th><th>Estado</th><th>Duración</th><th>Registros</th><th>Días por año</th>${cfg.linkDs ? '<th>Intervenciones</th><th>Días hasta la primera</th>' : ''}</tr></thead><tbody>
-    ${eps.map(e=>`<tr data-id="${esc(e.id)}"><td><input type="checkbox" class="tp-sel"></td><td><input type="text" class="tp-name" value="${esc(e.name)}" title="${esc((e.mergedNames||[]).length ? 'Unido con: '+e.mergedNames.join(', ') : '')}"></td><td>${fmtDay(e.start)}</td><td>${fmtDay(e.last)}</td>
+    ${eps.slice(0, tpLimit).map(e=>`<tr data-id="${esc(e.id)}"><td><input type="checkbox" class="tp-sel"></td><td><input type="text" class="tp-name" value="${esc(e.name)}" title="${esc((e.mergedNames||[]).length ? 'Unido con: '+e.mergedNames.join(', ') : '')}"></td><td>${fmtDay(e.start)}</td><td>${fmtDay(e.last)}</td>
       <td><input type="date" class="tp-end" value="${e.end!=null ? isoDay(e.end) : ''}" title="Vacío: sin final conocido"></td>
       <td><select class="tp-st" title="${esc(e.why)}">${Object.entries(TEMPO_EST).map(([k,l])=>`<option value="${k}" ${e.estado===k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td>${e.censored ? '≥ ' : ''}${e.dur}</td><td>${e.n}</td><td style="font-size:.78rem">${Object.entries(e.byYear).map(([y,n])=>`${y}: ${n}`).join(' · ')}</td>
       ${cfg.linkDs ? `<td>${e.links||0}</td><td>${e.firstLink!=null ? e.firstLink : '—'}</td>` : ''}</tr>`).join('')}</tbody></table></div>
+    ${eps.length>tpLimit ? `<p style="margin:6px 0">Se muestran los primeros ${tpLimit.toLocaleString('es-AR')} de ${eps.length.toLocaleString('es-AR')} conflictos (el Excel los incluye a todos). <button type="button" class="mini-export" id="tp-more">Mostrar ${Math.min(TP_PAGE, eps.length-tpLimit).toLocaleString('es-AR')} más</button> <button type="button" class="mini-export" id="tp-all">Mostrar todos</button></p>` : ''}
     <p class="hint">Duración: días desde el primer registro hasta el fin (o hasta el fin del período observado, con "≥", si no se conoce el final). Podés cambiar el nombre, la fecha de fin y el estado de cada conflicto, y unir conflictos; las ediciones se guardan con el proyecto.</p>`;
   out.innerHTML = html;
   destroyChart('c-tp-year'); destroyChart('c-tp-km');
@@ -6059,9 +6157,16 @@ function renderTempo(){
     options:{maintainAspectRatio:false, parsing:true, plugins:{title:{display:true, text:'Curva de duración (Kaplan-Meier)'}, legend:{display:false}}, scales:{x:{type:'linear', min:0, title:{display:true, text:'Días desde el inicio'}}, y:{min:0, max:100, title:{display:true, text:'% que sigue abierto'}}}}});
   const save = ()=>{ persistSession(); renderTempo(); };
   const ovOf = id=>cfg.overrides[id] = cfg.overrides[id] || {};
-  out.querySelectorAll('.tp-name').forEach(i=>i.addEventListener('change', ()=>{ ovOf(i.closest('tr').dataset.id).name = i.value.trim(); save(); }));
-  out.querySelectorAll('.tp-end').forEach(i=>i.addEventListener('change', ()=>{ ovOf(i.closest('tr').dataset.id).end = i.value; save(); }));
-  out.querySelectorAll('.tp-st').forEach(i=>i.addEventListener('change', ()=>{ const o = ovOf(i.closest('tr').dataset.id); o.estado = i.value; if(i.value==='abierto') o.end = ''; save(); }));
+  // un solo manejador para toda la lista (en lugar de tres por fila)
+  out.onchange = ev=>{
+    const i = ev.target, tr = i.closest && i.closest('tr[data-id]'); if(!tr) return;
+    if(i.classList.contains('tp-name')){ ovOf(tr.dataset.id).name = i.value.trim(); save(); }
+    else if(i.classList.contains('tp-end')){ ovOf(tr.dataset.id).end = i.value; save(); }
+    else if(i.classList.contains('tp-st')){ const o = ovOf(tr.dataset.id); o.estado = i.value; if(i.value==='abierto') o.end = ''; save(); }
+  };
+  const moreBtn = document.getElementById('tp-more'), allBtn = document.getElementById('tp-all');
+  if(moreBtn) moreBtn.onclick = ()=>{ tempoShown.set(ds, tpLimit + TP_PAGE); renderTempo(); };
+  if(allBtn) allBtn.onclick = ()=>{ tempoShown.set(ds, Infinity); renderTempo(); };
   const fl = ()=>{ F.year = document.getElementById('tpf-year').value; F.estado = document.getElementById('tpf-estado').value; F.min = document.getElementById('tpf-min').value; F.q = document.getElementById('tpf-q').value; save(); };
   ['tpf-year','tpf-estado','tpf-min'].forEach(id=>document.getElementById(id).addEventListener('change', fl));
   document.getElementById('tpf-q').addEventListener('change', fl);
@@ -6407,9 +6512,10 @@ function nextWizard(){
   }
 }
 function colSamples(ds, c){
-  const src = (ds.originals && ds.originals[c]) ? ds.originals[c] : ds.rows.map(r=>r[c]);
+  const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
   const seen = []; const set = new Set();
-  for(const v of src){
+  for(let i=0;i<n;i++){ // sin armar antes la columna entera: se corta apenas hay cuatro ejemplos
+    const v = orig ? orig[i] : rows[i][c];
     if(v==null || String(v).trim()==='') continue;
     const t = v instanceof Date ? v.toLocaleDateString('es-AR') : String(v).trim();
     if(set.has(t)) continue;
@@ -6419,11 +6525,18 @@ function colSamples(ds, c){
   return seen;
 }
 function colStats(ds, c){
-  const src = (ds.originals && ds.originals[c]) ? ds.originals[c] : ds.rows.map(r=>r[c]);
-  const filled = src.filter(v=>v!=null && String(v).trim()!=='');
-  const distinct = new Set(filled.map(v=>v instanceof Date ? v.getTime() : String(v).trim().toLowerCase())).size;
-  const empty = src.length ? Math.round((src.length-filled.length)/src.length*100) : 0;
-  return {distinct, empty};
+  // un solo recorrido, sin listas intermedias (mismo resultado; en bases grandes es varias veces más rápido)
+  const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
+  const seen = new Set(); let filled = 0;
+  for(let i=0;i<n;i++){
+    const v = orig ? orig[i] : rows[i][c];
+    if(v==null) continue;
+    if(v instanceof Date){ filled++; seen.add(v.getTime()); continue; }
+    const t = String(v).trim(); if(t==='') continue;
+    filled++; seen.add(t.toLowerCase());
+  }
+  const empty = n ? Math.round((n-filled)/n*100) : 0;
+  return {distinct: seen.size, empty};
 }
 // Valor para mostrar: etiqueta del código si la hay, listas separadas por coma, fechas en formato local
 function displayValue(ds, c, v){
@@ -6916,11 +7029,11 @@ function refreshOpenAnalysis(){ clearTimeout(refreshOpenAnalysis.t); refreshOpen
   const vis = id=>{ const el = document.getElementById(id); return el && el.style.display==='block'; };
   if(!datasets[active]) return;
   if(vis('tempo-view')) renderTempo(); else if(vis('conf-view')) renderConf(); else if(vis('net-view')) renderNet(); }catch(e){} }, 60); }
-function registerDataset(key, label, rows, allCols, sourceFile, codebook, hints){
+function registerDataset(key, label, rows, allCols, sourceFile, codebook, hints, detected){
   if(datasets[key]) dropStatusFor(key);
   const ds = {rows, allCols, columns: [], dateCol: null, label, sourceFile, splitCols: new Set()};
   datasets[key] = ds;
-  let {cols, allKnown, sets} = proposeSchema(ds);
+  let {cols, allKnown, sets} = proposeSchema(ds, detected);
   // el libro de códigos completa etiquetas, perdidos y orden de las columnas que nombra (si el proyecto no las definió)
   let cbUsed = 0;
   if(codebook) allCols.forEach(c=>{
@@ -7597,7 +7710,7 @@ function loadWordFile(file, statusEl, opts={}){
               const r = {}; headers.forEach((h,i)=>r[h]=cells[i]??null);
               r.__AñoBase = fileYear; return r;
             }).filter(Boolean);
-            flatRows.push(...dataRows);
+            for(const r of dataRows) flatRows.push(r);
           }
         });
 
@@ -7810,6 +7923,39 @@ function findQualDocForYear(year){
   return Object.values(qualDocs).find(d=>d.year===year);
 }
 
+// --- Lectura de planillas en segundo plano (lector-worker.js) ---
+// Si no se puede usar (app abierta como archivo local, navegador sin soporte), se rechaza y se lee en la página.
+let readerWorker = null, readerSeq = 0;
+function readSheetsInWorker(buf, name, onStage){
+  return new Promise((resolve, reject)=>{
+    if(typeof Worker==='undefined' || !/^https?:$/.test(location.protocol)) return reject(new Error('sin lector en segundo plano'));
+    try{ if(!readerWorker) readerWorker = new Worker('lector-worker.js'); }catch(err){ return reject(err); }
+    const w = readerWorker, id = ++readerSeq;
+    const done = ()=>{ w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); };
+    const onMsg = ev=>{
+      const d = ev.data || {}; if(d.id!==id) return;
+      if(d.stage){ if(onStage) onStage(d.stage); return; }
+      done(); if(d.error) reject(new Error(d.error)); else resolve(d);
+    };
+    const onErr = ev=>{ done(); if(ev && ev.preventDefault) ev.preventDefault(); try{ w.terminate(); }catch(err){} if(readerWorker===w) readerWorker = null; reject(new Error('el lector en segundo plano falló')); };
+    w.addEventListener('message', onMsg); w.addEventListener('error', onErr);
+    w.postMessage({id, buf, name}); // se copia (no se transfiere): si falla, la página vuelve a leer el mismo archivo
+  });
+}
+// Detección de tipos de columna de una base grande, una columna por vez, mostrando el avance.
+// Da el mismo resultado que proposeSchema (usa detectColumn); solo reparte el trabajo para que la página no se congele.
+async function detectColumnsGradually(rows, allCols, fileName){
+  const tmp = {rows, allCols}, out = {};
+  const todo = allCols.filter(c=>{ const rule = project.rules[normColName(c)]; return !(rule && ROLES[rule.role]); });
+  for(let i=0;i<todo.length;i++){
+    setBusy(`Detectando los tipos de columna de "${fileName}": ${i+1} de ${todo.length}…`);
+    await nextPaint();
+    out[todo[i]] = detectColumn(tmp, todo[i]);
+  }
+  setBusy(`Preparando "${fileName}"…`); await nextPaint();
+  return out;
+}
+
 function loadFile(file){
   // imágenes, capturas y PDF escaneados: texto por OCR
   if(/\.(jpe?g|png|webp|gif|bmp|pdf)$/i.test(file.name) || /^image\//.test(file.type||'')){ openOcrFiles([file]); return; }
@@ -7826,14 +7972,24 @@ function loadFile(file){
     const heavy = file.size > 300000; // en archivos chicos todo es instantáneo y el indicador solo parpadearía
     if(heavy){ showBusy('Leyendo "'+file.name+'"…'); await nextPaint(); }
     try{
-      const wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name);
+      // los archivos grandes se leen en segundo plano (lector-worker.js), así la página no se congela;
+      // si no se puede (app abierta como archivo, sin servidor), se leen acá, como siempre
+      let wb = null, sheetsRaw = null;
+      if(heavy){
+        try{
+          const res = await readSheetsInWorker(e.target.result, file.name, st=>{ if(st==='filas') setBusy('Leyendo las filas de "'+file.name+'"…'); });
+          if(res.wide) wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name); else sheetsRaw = res.sheets;
+        }catch(errW){ wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name); }
+      } else wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name);
       if(heavy){ setBusy('Detectando los tipos de columna de "'+file.name+'"…'); await nextPaint(); }
-      if(isWideYearSheet(wb)){ loadContextSeriesFromWorkbook(wb, file, statusEl); return; }
+      if(wb){
+        if(isWideYearSheet(wb)){ loadContextSeriesFromWorkbook(wb, file, statusEl); return; }
+        sheetsRaw = wb.SheetNames.map(sn=>({sn, rows: XLSX.utils.sheet_to_json(wb.Sheets[sn], {defval:null})}));
+      }
 
       // Leer cada hoja por separado primero, para decidir si son "años de la misma tabla"
       // (mismas columnas, como BD_Conflictos) o "tablas distintas" (columnas distintas, como este caso)
-      const sheetsData = wb.SheetNames.map(sn=>{
-        const sheetRows = XLSX.utils.sheet_to_json(wb.Sheets[sn], {defval:null});
+      const sheetsData = sheetsRaw.map(({sn, rows: sheetRows})=>{
         // el año definitivo de cada fila se calcula al aplicar los tipos de columna; el de la hoja queda como respaldo
         const sheetYear = yearFromName(sn);
         sheetRows.forEach(r=>{ r.__AñoBase = sheetYear; });
@@ -7854,27 +8010,29 @@ function loadFile(file){
         ? [{sheets: sheetsData, suffix: ''}]  // todas las hojas comparten columnas -> un solo dataset (ej. un año por hoja)
         : sheetsData.map(s=>({sheets:[s], suffix: ' — '+s.sn})); // columnas distintas -> una hoja, un dataset
 
-      groups.forEach(group=>{
+      for(const group of groups){
         let rows = [];
-        group.sheets.forEach(s=>rows.push(...s.rows));
+        group.sheets.forEach(s=>{ for(const r of s.rows) rows.push(r); });
         const colHasData = {};
         rows.forEach(r=>Object.keys(r).forEach(k=>{
           if(k==='__Año' || k==='__AñoBase') return;
           if(r[k]!==null && r[k]!=='' && !colHasData[k]) colHasData[k]=true;
         }));
         const allCols = Object.keys(colHasData);
-        if(!allCols.length) return; // hoja sin datos (ej. una hoja de notas), se omite
+        if(!allCols.length) continue; // hoja sin datos (ej. una hoja de notas), se omite
         const {key: baseKey, label: baseLabel} = detectLabel(allCols, file.name);
         const srcId = file.name + group.suffix;
         const key = uniqueKey(datasets, baseKey + group.suffix.replace(/[^a-z0-9]+/gi,'_'), srcId);
         const renamed = key !== baseKey + group.suffix.replace(/[^a-z0-9]+/gi,'_');
         const label = baseLabel + group.suffix + (renamed ? ' ('+file.name.replace(/\.[^.]+$/,'')+')' : '');
-        registerDataset(key, label, rows, allCols, srcId, codebook);
+        // en bases grandes, la detección de tipos se hace columna por columna, dejando respirar a la página
+        const detected = heavy ? await detectColumnsGradually(rows, allCols, file.name) : null;
+        registerDataset(key, label, rows, allCols, srcId, codebook, null, detected);
         const st = group===groups[0] ? statusEl : addStatusLine('');
         st.dataset.key = key;
         st.innerHTML = `<span>✓ ${esc(label)}: ${rows.length} registros — "${esc(file.name)}"</span><button class="del-btn" title="Eliminar esta base">✕</button>`;
         st.querySelector('.del-btn').onclick = ()=>removeDataset(key, st);
-      });
+      }
       if(heavy){ setBusy('Armando gráficos y filtros…'); await nextPaint(); }
       buildUI();
     }catch(err){
@@ -7986,8 +8144,8 @@ function renderAll(){
   });
   const years = ds.rows.map(r=>r.__Año).filter(Boolean);
   const hasYears = years.length > 0;
-  const minY = hasYears ? Math.min(...years) : 0;
-  const maxY = hasYears ? Math.max(...years) : 0;
+  const minY = hasYears ? arrMin(years) : 0;
+  const maxY = hasYears ? arrMax(years) : 0;
 
   updateWeightsToggle(ds);
   setupModelControls(ds);
@@ -8002,9 +8160,12 @@ function renderAll(){
     ${ds.columns.map((c,i)=>{
       if(!CAT_ROLES.includes(colRole(ds,c))) return ''; // solo las categorías y lugares tienen lista de filtro
       const ordC = (ds.schema.cols[c]||{}).order;
-      const uniqueVals = [...new Set(ds.rows.flatMap(r=>getCategories(ds,r,c)))].filter(v=>v!=='(sin dato)')
+      // valores distintos en un recorrido (sin una lista por fila); si son más de 200 no se ordenan, porque no se listan
+      const uvSet = new Set(); for(const r of ds.rows){ for(const v of getCategories(ds,r,c)) uvSet.add(v); }
+      uvSet.delete('(sin dato)');
+      if(uvSet.size>200) return ''; // columnas de texto libre (ej. Prensa) no se listan como filtro
+      const uniqueVals = [...uvSet]
         .sort((a,b)=>{ if(ordC){ const ia = ordC.indexOf(a), ib = ordC.indexOf(b); if(ia!==ib) return (ia<0?1e6:ia)-(ib<0?1e6:ib); } return a.localeCompare(b,'es'); });
-      if(uniqueVals.length>200) return ''; // columnas de texto libre (ej. Prensa) no se listan como filtro
       return `<div class="field checkfield">
         <label style="display:flex;justify-content:space-between;align-items:center;gap:6px">
           <span>${esc(c)}</span>
@@ -8155,23 +8316,29 @@ function buildMaps(rows, columns){
   const splitMap = {}, wholeMap = {};
   const pick = freq => { const m={}; Object.entries(freq).forEach(([k,v])=>{ m[k]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0][0]; }); return m; };
   columns.forEach(col=>{
-    const wholeFreq = {}, known = {};
+    // cada valor distinto se procesa una vez, con la cantidad de filas que lo tienen (mismo resultado que fila por fila,
+    // mucho más rápido en bases grandes, donde los valores se repiten)
+    const distinct = new Map();
     rows.forEach(r=>{
       const raw = r[col];
       if(Array.isArray(raw)) return;
+      const k = raw===null ? '\u0000null' : raw===undefined ? '\u0000undef' : String(raw);
+      const d = distinct.get(k); if(d) d.n++; else distinct.set(k, {raw, n:1});
+    });
+    const wholeFreq = {}, known = {};
+    distinct.forEach(({raw, n})=>{
       if(raw!==null && raw!==''){
         const s = String(raw).trim().replace(/\s+/g,' ');
         const wk = s.toLowerCase();
-        wholeFreq[wk] = wholeFreq[wk] || {}; wholeFreq[wk][s] = (wholeFreq[wk][s]||0)+1;
+        wholeFreq[wk] = wholeFreq[wk] || {}; wholeFreq[wk][s] = (wholeFreq[wk][s]||0)+n;
       }
       splitRaw(raw).forEach(p=>{ known[p.toLowerCase()] = true; }); // primera pasada: valores sueltos (sin separar por "y")
     });
     const splitFreq = {};
-    rows.forEach(r=>{
-      if(Array.isArray(r[col])) return;
-      splitRaw(r[col], known).forEach(p=>{
+    distinct.forEach(({raw, n})=>{
+      splitRaw(raw, known).forEach(p=>{
         const sk = p.toLowerCase();
-        splitFreq[sk] = splitFreq[sk] || {}; splitFreq[sk][p] = (splitFreq[sk][p]||0)+1;
+        splitFreq[sk] = splitFreq[sk] || {}; splitFreq[sk][p] = (splitFreq[sk][p]||0)+n;
       });
     });
     splitMap[col] = pick(splitFreq);
@@ -8680,16 +8847,18 @@ function renderTimeline(){
       backgroundColor: palette[i%palette.length]
     }));
   }
+  // con muchos puntos: sin animación y sin reinterpretar los datos (ya vienen como {x, y}); el gráfico es el mismo
+  const bigTimeline = rows.length > 5000;
   charts['c-timeline'] = new Chart(wrap, {
     type:'scatter',
     data:{datasets:datasetsArr},
-    options:{
+    options:Object.assign(bigTimeline ? {animation:false, parsing:false} : {}, {
       plugins:{legend:{display:!!colorField}, tooltip:{callbacks:{label:ctx=>tooltipDate(ctx)+' — '+ctx.dataset.label}}},
       scales:{
         x:{ticks:{callback:v=>new Date(v).getFullYear()}},
         y:{display:false, min:0, max:1}
       }
-    }
+    })
   });
 }
 
@@ -8882,9 +9051,17 @@ function renderQuality(){
   const total = rows.length;
   let html = '<table><thead><tr><th>Columna</th><th>Tipo</th><th>% completado</th><th>Valores distintos</th><th>Aviso</th></tr></thead><tbody>';
   cols.forEach(c=>{
-    const missing = rows.filter(r=>r[c]==null || r[c]==='').length;
+    // un recorrido por columna; las fechas cuentan por día (antes cada fecha contaba como un valor distinto,
+    // y una columna de fechas repetidas podía aparecer como "posible texto libre")
+    let missing = 0; const seenV = new Set();
+    for(let i=0;i<total;i++){
+      const v = rows[i][c];
+      if(v==null || v===''){ missing++; continue; }
+      const k = Array.isArray(v) ? v.join('|') : v instanceof Date ? v.getTime() : v;
+      if(k!=='') seenV.add(k);
+    }
     const pct = total ? Math.round((total-missing)/total*1000)/10 : 0;
-    const uniq = new Set(rows.map(r=>Array.isArray(r[c]) ? r[c].join('|') : r[c]).filter(v=>v!=null&&v!=='')).size;
+    const uniq = seenV.size;
     let warn = '';
     if(pct<80) warn = '⚠ más del 20% vacío';
     else if(uniq===1 && total>1) warn = '⚠ un solo valor en toda la columna';
@@ -8897,19 +9074,20 @@ function renderQuality(){
   html += `</tbody></table><p class="hint" style="margin-top:10px">Total de registros en la base: ${total}.${noYearQ ? ` <span style="color:var(--rust)">⚠ ${noYearQ} registro(s) sin año identificable (sin fecha válida ni columna Año): no aparecen en los gráficos ni en los análisis filtrados por año.</span>` : ''}</p>`;
 
   // Detección de duplicados exactos (misma combinación de valores en todas las columnas)
-  const seen = {}; const dupGroups = {};
+  const seen = new Map(); const dupGroups = new Map();
   rows.forEach((r,i)=>{
     const key = cols.map(c=>{ const v=r[c]; return v instanceof Date ? v.getTime() : v; }).join('␟');
-    seen[key] = (seen[key]||0)+1;
-    if(seen[key]>1){ dupGroups[key] = (dupGroups[key]||[i]); dupGroups[key].push(i); }
+    const first = seen.get(key);
+    if(first===undefined){ seen.set(key, i); return; }
+    const g = dupGroups.get(key); if(g) g.push(i); else dupGroups.set(key, [first, i]);
   });
-  const dupKeys = Object.keys(dupGroups);
+  const dupKeys = [...dupGroups.keys()];
   if(dupKeys.length){
-    const totalDupRows = dupKeys.reduce((s,k)=>s+dupGroups[k].length,0);
+    const totalDupRows = dupKeys.reduce((s,k)=>s+dupGroups.get(k).length,0);
     html += `<details class="hint" style="margin-top:14px"><summary>⚠ ${dupKeys.length} combinación(es) de valores repetida(s) exactamente (${totalDupRows} filas en total) — revisar posible carga duplicada</summary>`;
     dupKeys.slice(0,20).forEach(k=>{
-      const r = rows[dupGroups[k][0]];
-      html += `<div style="margin-top:6px">${dupGroups[k].length}× — ${cols.slice(0,4).map(c=>{let v=r[c]; if(v instanceof Date) v=v.toLocaleDateString('es-AR'); return esc(c)+': '+esc(v==null?'':v);}).join(' | ')}</div>`;
+      const r = rows[dupGroups.get(k)[0]];
+      html += `<div style="margin-top:6px">${dupGroups.get(k).length}× — ${cols.slice(0,4).map(c=>{let v=r[c]; if(v instanceof Date) v=v.toLocaleDateString('es-AR'); return esc(c)+': '+esc(v==null?'':v);}).join(' | ')}</div>`;
     });
     if(dupKeys.length>20) html += `<div style="margin-top:6px">...y ${dupKeys.length-20} combinaciones más.</div>`;
     html += '</details>';
@@ -8980,7 +9158,10 @@ function cellIssues(ds){
   const seen = new Map();
   ds.rows.forEach(r=>{ const k = cols.map(c=>{ const v = r[c]; return v instanceof Date ? v.getTime() : Array.isArray(v) ? v.join('|') : v; }).join('␟');
     if(seen.has(k)) add(r, null, 'duplicado', 'Registro idéntico a otro en todas las columnas: posible carga duplicada.'); else seen.set(k, r); });
-  ds.__issues = out; ds.__issuesKey = key; return out;
+  // memoria de cálculo: no se guarda con el proyecto (guarda referencias a las filas)
+  Object.defineProperty(ds, '__issues', {value: out, writable:true, enumerable:false, configurable:true});
+  Object.defineProperty(ds, '__issuesKey', {value: key, writable:true, enumerable:false, configurable:true});
+  return out;
 }
 function marksSummaryHtml(issues, rows){
   const by = {}; let cells = 0, nrows = 0;
@@ -10815,7 +10996,7 @@ function readLegacySession(){
 }
 
 (async function restoreSession(){
-  let bundle = null, fromLegacy = false, idbOk = true;
+  let bundle = null, fromLegacy = false, idbOk = true, restoredRows = [];
   try{
     let idx = await idbGet('projects');
     if(!idx || !Array.isArray(idx.list) || !idx.list.length){
@@ -10833,6 +11014,7 @@ function readLegacySession(){
     } else {
       currentProjectId = idx.list.some(p=>p.id===idx.active) ? idx.active : idx.list[0].id;
       bundle = await idbGet(sessKey(currentProjectId));
+      restoredRows = await unpackSessionFromIdb(bundle, currentProjectId);
     }
     projectsIndex = idx;
   }catch(err){
@@ -10842,7 +11024,7 @@ function readLegacySession(){
     if(!bundle){ bundle = readLegacySession(); fromLegacy = !!bundle; }
   }
   try{
-    if(bundle) applySession(bundle, 'replace');
+    if(bundle){ applySession(bundle, 'replace'); rememberRestoredRows(restoredRows); }
   }catch(err){
     console.error('No se pudo restaurar la sesión guardada:', err);
     setStorageWarning('⚠ No se pudo restaurar la sesión anterior. Si tenés un respaldo (.json), importalo.');
@@ -10858,7 +11040,7 @@ function readLegacySession(){
   updateMainTabCounts();
   if(fromLegacy && idbOk){
     // migración: se guarda en el formato nuevo y recién después se borra el viejo
-    try{ await idbSet(sessKey(currentProjectId), buildSessionBundle()); LEGACY_KEYS.forEach(k=>localStorage.removeItem(k)); }
+    try{ const {packed} = await packSessionForIdb(buildSessionBundle(), currentProjectId); await idbSet(sessKey(currentProjectId), packed); LEGACY_KEYS.forEach(k=>localStorage.removeItem(k)); }
     catch(e){ console.error('Migración pendiente:', e); }
   }
 })();

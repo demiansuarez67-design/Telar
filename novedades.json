@@ -1,6 +1,18 @@
 {
  "versiones": [
   {
+   "version": "0.15.1",
+   "fecha": "03/12/2026",
+   "novedades": [
+    "Bases grandes: la app sigue respondiendo mientras lee un Excel o CSV grande (se lee en segundo plano) y muestra en qué etapa está. Con 100.000 registros, el tiempo en que la página queda congelada bajó de unos 13 segundos a 2.",
+    "El guardado automático ya no frena la app: las filas de cada base se guardan aparte y solo se vuelven a escribir cuando cambian. Con una base de 100.000 registros, cada guardado pasó de 1 o 2 segundos a casi nada.",
+    "Temporalidades: la lista de conflictos muestra los primeros 300, con «Mostrar más» y «Mostrar todos» (el Excel los sigue incluyendo a todos). Con miles de conflictos, la solapa abre varias veces más rápido.",
+    "Más rápidos con muchos registros: la línea de tiempo, la revisión de calidad, los filtros y la ventana de tipos de columna. Los resultados no cambian.",
+    "Corrección: en la revisión de calidad, las columnas de fecha cuentan los valores distintos por día. Antes cada fecha contaba como distinta y la columna podía aparecer, por error, como «posible texto libre».",
+    "Corrección preventiva: con bases de más de unos 120.000 registros, algunos cálculos (rango de años, Temporalidades, índices) podían fallar por un límite del navegador."
+   ]
+  },
+  {
    "version": "0.15.0",
    "fecha": "02/12/2026",
    "novedades": [
