@@ -1,6 +1,18 @@
 {
  "versiones": [
   {
+   "version": "0.16.1",
+   "fecha": "04/12/2026",
+   "novedades": [
+    "Revisión técnica completa: un recorrido automático por todas las solapas, modos, botones y selectores (más de 800 acciones, con el proyecto de ejemplo, un proyecto vacío y una base de 100.000 registros) termina sin errores.",
+    "Más fluidez con bases grandes: activar «separar» en un filtro, cambiar de base, abrir la ventana de columnas, la revisión de calidad y Temporalidades responden varias veces más rápido. Con 100.000 registros, la acción más lenta pasó de 4 segundos a 1, y las tareas pesadas muestran un indicador.",
+    "La detección de tipos de columna es tres veces más rápida, con los mismos resultados.",
+    "Corrección: un archivo vacío o con solo encabezados quedaba en «Procesando…»; ahora se avisa. Un archivo dañado con extensión .xlsx u .ods ya no se carga como datos: se avisa que no es una planilla válida.",
+    "Corrección: al cambiar de proyecto con una búsqueda pendiente podía aparecer un error; y el mapa dejaba un aviso de error en la consola aunque cargara bien.",
+    "Accesibilidad: todos los campos y selectores tienen un nombre para los lectores de pantalla, las tablas con desplazamiento se recorren con el teclado y la marca BETA tiene contraste suficiente (revisión con axe, sin problemas pendientes)."
+   ]
+  },
+  {
    "version": "0.16.0",
    "fecha": "04/12/2026",
    "novedades": [

@@ -22,19 +22,19 @@
 <style>
 :root{
   --bg:#E9EDEC; --panel:#F7F9F8; --ink:#16232E; --sub:#4C5B60;
-  --line:#C7D0CD; --teal:#2F6B6E; --teal-d:#1F4C4E; --rust:#B5533C; --accent-bg:#DCE6E3;
+  --line:#C7D0CD; --teal:#2F6B6E; --teal-d:#1F4C4E; --rust:#B5533C; --rust-text:#984430; --accent-bg:#DCE6E3;
   padding-top: env(safe-area-inset-top,0px); padding-bottom: env(safe-area-inset-bottom,0px);
   box-sizing:border-box;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#121A1F; --panel:#1B252B; --ink:#E8ECEA; --sub:#9AAAAE;
-    --line:#313D42; --teal:#5FA6A2; --teal-d:#3F7A78; --rust:#D97C63; --accent-bg:#233129;
+    --line:#313D42; --teal:#5FA6A2; --teal-d:#3F7A78; --rust:#D97C63; --accent-bg:#233129; --rust-text:#D97C63;
   }
 }
 :root[data-theme="dark"]{
   --bg:#121A1F; --panel:#1B252B; --ink:#E8ECEA; --sub:#9AAAAE;
-  --line:#313D42; --teal:#5FA6A2; --teal-d:#3F7A78; --rust:#D97C63; --accent-bg:#233129;
+  --line:#313D42; --teal:#5FA6A2; --teal-d:#3F7A78; --rust:#D97C63; --accent-bg:#233129; --rust-text:#D97C63;
 }
 *{box-sizing:border-box}
 #iv-code-mode.active,#qual-code-mode.active{background:var(--teal-d);color:#fff;border-color:var(--teal-d)}
@@ -114,7 +114,7 @@ header.top .brand svg{flex:none}
 header.top h1{font-size:2rem;letter-spacing:-.01em;line-height:1}
 header.top .brand-tag{margin:5px 0 0;color:var(--sub);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 header.top .top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.beta-badge{font:600 .62rem/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle;margin-left:6px;padding:4px 7px;border-radius:5px;border:1px solid var(--rust);background:none;color:var(--rust);cursor:pointer;position:relative;top:-3px}
+.beta-badge{font:600 .62rem/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle;margin-left:6px;padding:4px 7px;border-radius:5px;border:1px solid var(--rust);background:none;color:var(--rust-text, var(--rust));cursor:pointer;position:relative;top:-3px}
 .beta-badge:hover{background:var(--rust);color:#fff}
 .app-footer{margin:40px 0 10px;padding:14px 0 72px;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .app-footer button{background:none;border:none;color:var(--teal-d);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
@@ -705,7 +705,7 @@ tbody tr:hover{background:var(--accent-bg)}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.16.0';
+const APP_VERSION = '0.16.1';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -830,8 +830,8 @@ async function saveProjectsIndex(){
 // Las filas son lo más pesado de un proyecto: copiarlas al navegador lleva cerca de un segundo con 100.000 registros,
 // y el guardado automático corre después de casi cualquier cambio (una nota, un filtro guardado). Por eso cada base
 // guarda sus filas en un registro propio ("rows:<proyecto>:<n>") que se vuelve a escribir solo si cambiaron:
-// otra base u otras filas, otra cantidad de filas, o un cambio de ds.__ver (invalidateCats, que se llama al cambiar
-// tipos de columna, separar valores o sumar registros). IMPORTANTE: el código que modifique filas de una base ya
+// otra base u otras filas, otra cantidad de filas, o un cambio de ds.__rowsVer (invalidateCats, que se llama al cambiar
+// tipos de columna, crear un índice o sumar registros; "separar" usa invalidateCatsCol, que no toca las filas). IMPORTANTE: el código que modifique filas de una base ya
 // cargada tiene que llamar a invalidateCats(ds), como ya lo hacen applySchema y "Pasar relatos a una base".
 // El proyecto guardado nombra el registro de filas de cada base; los que quedan sin usar se borran después.
 const rowsSaved = new WeakMap(); // base -> {pid, rows, n, ver, orig, key}
@@ -839,7 +839,7 @@ const rowsKeysAlive = new Set();  // registros de filas que existen en el navega
 let rowsGen = 0;
 const rowsPrefix = pid=>'rows:'+pid+':';
 function rowsUnchanged(ds, prev, pid){
-  return !!prev && rowsKeysAlive.has(prev.key) && prev.pid===pid && prev.rows===ds.rows && prev.n===ds.rows.length && prev.ver===(ds.__ver||0) && prev.orig===ds.originals;
+  return !!prev && rowsKeysAlive.has(prev.key) && prev.pid===pid && prev.rows===ds.rows && prev.n===ds.rows.length && prev.ver===(ds.__rowsVer||0) && prev.orig===ds.originals;
 }
 async function packSessionForIdb(bundle, pid){
   const out = Object.assign({}, bundle, {datasets:{}}), keep = [];
@@ -850,7 +850,7 @@ async function packSessionForIdb(bundle, pid){
     if(rowsUnchanged(ds, prev, pid)) key = prev.key;
     else{
       key = rowsPrefix(pid) + Date.now().toString(36) + '_' + (++rowsGen);
-      const snap = {pid, rows: ds.rows, n: ds.rows.length, ver: ds.__ver||0, orig: ds.originals, key};
+      const snap = {pid, rows: ds.rows, n: ds.rows.length, ver: ds.__rowsVer||0, orig: ds.originals, key};
       await idbSet(key, {rows: ds.rows, originals: ds.originals || {}});
       rowsKeysAlive.add(key); rowsSaved.set(ds, snap);
     }
@@ -877,7 +877,7 @@ async function unpackSessionFromIdb(bundle, pid){
 }
 // después de applySession: las bases que conservan las filas leídas no se vuelven a escribir
 function rememberRestoredRows(restored){
-  restored.forEach(({k, rows, key, pid})=>{ const ds = datasets[k]; if(ds && ds.rows===rows){ rowsKeysAlive.add(key); rowsSaved.set(ds, {pid, rows, n: rows.length, ver: ds.__ver||0, orig: ds.originals, key}); } });
+  restored.forEach(({k, rows, key, pid})=>{ const ds = datasets[k]; if(ds && ds.rows===rows){ rowsKeysAlive.add(key); rowsSaved.set(ds, {pid, rows, n: rows.length, ver: ds.__rowsVer||0, orig: ds.originals, key}); } });
 }
 async function idbKeysWithPrefix(prefix){
   const db = await idbOpen();
@@ -1246,6 +1246,7 @@ function updateUploadToggle(){
 
 function getFilterSummary(){
   const ds = datasets[active];
+  if(!ds) return '';
   const parts = ['Base: '+ds.label];
   const elFrom = document.getElementById('f-yfrom'), elTo = document.getElementById('f-yto');
   if(elFrom && elTo) parts.push('Años: '+elFrom.value+'–'+elTo.value);
@@ -1528,7 +1529,19 @@ function decodeCsvBytes(u8){
   catch(e){ txt = new TextDecoder('windows-1252').decode(u8); }
   return txt.replace(/^\uFEFF/, '');
 }
+// ¿el contenido corresponde a una planilla? Evita mostrar como datos el contenido de un archivo dañado
+function checkSpreadsheetBytes(u8, filename){
+  const head = Array.from(u8.subarray(0, 8));
+  const isZip = head[0]===0x50 && head[1]===0x4B, isOle = head[0]===0xD0 && head[1]===0xCF && head[2]===0x11 && head[3]===0xE0;
+  if(/\.(xlsx|ods)$/i.test(filename) && !isZip) throw new Error('el archivo no es una planilla válida: puede estar dañado o tener otra extensión');
+  if(/\.xls$/i.test(filename) && !isZip && !isOle){
+    // algunos sistemas exportan tablas HTML o texto con extensión .xls: se aceptan si el comienzo es texto
+    const s = u8.subarray(0, 1024); let bad = 0; for(const b of s) if(b<9 || (b>13 && b<32)) bad++;
+    if(s.length && bad/s.length > 0.1) throw new Error('el archivo no es una planilla válida: puede estar dañado o tener otra extensión');
+  }
+}
 function readWorkbookBytes(u8, filename){
+  checkSpreadsheetBytes(u8, filename);
   if(/\.csv$/i.test(filename)) return typeof TextDecoder!=='undefined' ? XLSX.read(decodeCsvBytes(u8), {type:'string', raw:true}) : XLSX.read(u8, {type:'array', raw:true});
   return XLSX.read(u8, {type:'array', cellDates:true});
 }
@@ -1613,21 +1626,31 @@ function parseDateLoose(v){
 }
 
 // Propone el rol de una columna mirando su nombre y sus valores. Devuelve {role, multi, why}.
+// Trabaja sobre los valores distintos (en orden de aparición) con su cantidad de celdas: da lo mismo que revisar
+// celda por celda, pero en bases grandes, donde los valores se repiten, es mucho más rápido.
 function detectColumn(ds, c){
   const name = normColName(c);
   // si la columna ya fue convertida, se detecta sobre los valores originales
-  const source = (ds.originals && ds.originals[c]) ? ds.originals[c] : ds.rows.map(r=>r[c]);
-  const raw = source.filter(v=>v!=null && String(v).trim()!=='');
-  const n = raw.length;
+  const orig = ds.originals && ds.originals[c], rows = ds.rows, N0 = orig ? orig.length : rows.length;
+  const groups = new Map();
+  for(let i=0;i<N0;i++){
+    const v = orig ? orig[i] : rows[i][c];
+    if(v==null) continue;
+    const k = v instanceof Date ? 'D'+v.getTime() : (typeof v).charAt(0)+String(v);
+    const g = groups.get(k);
+    if(g) g.c++; else if(String(v).trim()!=='') groups.set(k, {v, c:1});
+  }
+  const G = [...groups.values()];
+  let n = 0; for(const g of G) n += g.c;
   if(!n) return {role:'ignorar', multi:false, why:'columna vacía'};
-  const distinct = new Set(raw.map(v=> v instanceof Date ? v.getTime() : String(v).trim().toLowerCase())).size;
+  const distinct = new Set(G.map(g=>g.v instanceof Date ? g.v.getTime() : String(g.v).trim().toLowerCase())).size;
   // fechas
-  const dateOk = raw.filter(v=>parseDateLoose(v)).length;
+  let dateOk = 0; for(const g of G) if(parseDateLoose(g.v)) dateOk += g.c;
   if(dateOk/n>=0.8 || (/^(fecha|date|dia)\b/.test(name) && dateOk/n>=0.5))
     return {role:'fecha', multi:false, why: dateOk===n ? 'todas las celdas son fechas' : Math.round(dateOk/n*100)+'% de las celdas son fechas'};
   // números
-  const nums = raw.map(v=>parseNumberLoose(v));
-  const numOk = nums.filter(x=>typeof x==='number' && !Number.isNaN(x)).length;
+  const nums = G.map(g=>parseNumberLoose(g.v));
+  let numOk = 0; nums.forEach((x,i)=>{ if(typeof x==='number' && !Number.isNaN(x)) numOk += G[i].c; });
   if(numOk/n>=0.9){
     const allInt = nums.every(x=>x==null || Number.isNaN(x) || Number.isInteger(x));
     if(/^(ano|anio|year|periodo)\b/.test(name) && allInt) return {role:'anio', multi:false, why:'nombre de columna de año'};
@@ -1636,12 +1659,12 @@ function detectColumn(ds, c){
     if(/^(id|nro|n|num|numero|cod|codigo)\b|(^|_)id$/.test(name) && distinct>=0.95*n) return {role:'id', multi:false, why:'un valor distinto por fila'};
     const quantityName = /(cant|total|monto|suma|valor|precio|edad|ingreso|tonel|kg|porcent|tasa|indice|horas|dias|salario|poblaci|peso|ponder|superficie|hectar|desembarq|captura|produc|export|import|gasto|costo)/.test(name);
     if(allInt && distinct<=7 && !quantityName){
-      const codes = [...new Set(raw.map(v=>String(v).trim()))].sort((a,b)=>parseFloat(a)-parseFloat(b));
+      const codes = [...new Set(G.map(g=>String(g.v).trim()))].sort((a,b)=>parseFloat(a)-parseFloat(b));
       return {role:'categoria', multi:false, order: codes, why:'pocos números enteros distintos: parecen códigos de categoría (revisar)'};
     }
     return {role:'numero', multi:false, why: numOk===n ? 'todas las celdas son números' : Math.round(numOk/n*100)+'% de las celdas son números'};
   }
-  const strs = raw.map(v=>String(v).trim());
+  const strs = G.map(g=>String(g.v).trim());
   if(/(^id$|^id[ _]|[ _]id$|^nro\b|^codigo\b)/.test(name) && distinct>=0.95*n) return {role:'id', multi:false, why:'un valor distinto por fila'};
   if(/^(cita|citas|fragmento|fragmentos|segmento|segmentos|segmento codificado|quotation|quotation content|quote|segment|contenido|content|texto citado|extracto|cita textual)\b/.test(name))
     return {role:'fragmento', multi:false, why:'nombre de columna de fragmento codificado'};
@@ -1649,11 +1672,14 @@ function detectColumn(ds, c){
     return {role:'codigo', multi:false, why:'nombre de columna de códigos'};
   if(/^(documento|documentos|document|document name|nombre del documento|doc|entrevista|entrevistas|archivo)$/.test(name))
     return {role:'documento', multi:false, why:'nombre de columna de documento'};
-  const avgLen = strs.reduce((s,v)=>s+v.length,0)/n;
+  let lenSum = 0; strs.forEach((s,i)=>{ lenSum += s.length*G[i].c; });
+  const avgLen = lenSum/n;
   if(avgLen<=60 && distinct>50 && distinct/n>0.6){
     // muchas combinaciones distintas, pero de una lista corta de valores ("STIA, SUPA", "SUPA, Municipio"…): categoría con varios valores por celda
-    const parts = strs.map(v=>splitRaw(v)), partSet = new Set(parts.flat().map(p=>p.toLowerCase()));
-    const withSep = parts.filter(p=>p.length>1).length, avgPart = parts.flat().reduce((s,p)=>s+p.length,0)/Math.max(1, parts.flat().length);
+    const parts = strs.map(v=>splitRaw(v)), partSet = new Set();
+    let withSep = 0, partLen = 0, partN = 0;
+    parts.forEach((p,i)=>{ p.forEach(x=>{ partSet.add(x.toLowerCase()); partLen += x.length*G[i].c; }); partN += p.length*G[i].c; if(p.length>1) withSep += G[i].c; });
+    const avgPart = partLen/Math.max(1, partN);
     if(partSet.size <= Math.max(40, n*0.15) && withSep >= 0.3*n && avgPart <= 35) return {role:'categoria', multi:true, why:'varios valores por celda, de una lista de '+partSet.size+' valores'};
   }
   if(avgLen>60 || (distinct>50 && distinct/n>0.6)) return {role:'texto', multi:false, why: avgLen>60 ? 'textos largos' : 'casi todos los valores son distintos'};
@@ -1663,9 +1689,9 @@ function detectColumn(ds, c){
   const whole = new Set(strs.map(v=>v.toLowerCase()));
   const known = {}; strs.forEach(v=>splitRaw(v).forEach(p=>{ known[p.toLowerCase()] = true; }));
   let multiCells = 0, multiSupported = 0;
-  strs.forEach(v=>{
+  strs.forEach((v,i)=>{
     const parts = splitRaw(v, known);
-    if(parts.length>1){ multiCells++; if(parts.some(p=>whole.has(p.toLowerCase()))) multiSupported++; }
+    if(parts.length>1){ multiCells += G[i].c; if(parts.some(p=>whole.has(p.toLowerCase()))) multiSupported += G[i].c; }
   });
   const multi = multiCells>=Math.max(2, 0.02*n) && multiSupported>=0.5*multiCells;
   const role = isPlace ? 'lugar' : 'categoria';
@@ -2005,7 +2031,8 @@ function isSelected(v){
   if(['0','no','n','false','falso','no marcado','no seleccionado'].includes(s)) return false;
   return true;
 }
-function isBinaryLike(ds, c){
+function isBinaryLike(ds, c){ return dsMemo(ds, 'binaria\u0000'+c, ()=>isBinaryLikeCalc(ds, c)); }
+function isBinaryLikeCalc(ds, c){
   const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
   const vocab = ['0','1','si','no','s','n','x','true','false','verdadero','falso'];
   // un recorrido; cada texto distinto se normaliza una sola vez, y se corta apenas la columna no puede ser binaria
@@ -6799,7 +6826,12 @@ const dayNum = d=>Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()
 const dayToDate = n=>{ const u = new Date(n*DAY_MS); return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate()); };
 const fmtDay = n=>n==null ? '' : dayToDate(n).toLocaleDateString('es-AR');
 const isoDay = n=>{ const d = dayToDate(n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
-function tempoKeyNorm(v){ return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ]+/g,''); }
+const tempoKeyMemo = new Map();
+function tempoKeyNorm(v){
+  const s = String(v||''); let k = tempoKeyMemo.get(s);
+  if(k===undefined){ k = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ]+/g,''); if(tempoKeyMemo.size>200000) tempoKeyMemo.clear(); tempoKeyMemo.set(s, k); }
+  return k;
+}
 function tempoCfg(ds){ project.tempo = project.tempo || {}; const t = project.tempo[ds.label] = project.tempo[ds.label] || {};
   return Object.assign(t, Object.assign({mode:'', keyCols:[], gap:90, closeCol:'', closeVals:[], estWindow:60, obsEnd:'', estAsOpen:false, linkDs:'', linkCol:'', linkCloseCol:'', linkCloseVals:[], overrides:{}}, t)); }
 // días de un intervalo [s, e] (inclusive) en cada año calendario
@@ -6834,15 +6866,27 @@ function tempoKeyOf(ds, r, cfg){
   const parts = (cfg.keyCols||[]).map(val).filter(Boolean); if(!parts.length) return null;
   return {key: parts.map(tempoKeyNorm).join('|'), label: parts.join(' · ')};
 }
-function tempoEpisodes(ds, rows, cfg){
-  const dates = ds.rows.map(r=>r[ds.dateCol]).filter(d=>d instanceof Date).map(dayNum);
-  const obsEnd = cfg.obsEnd ? dayNum(new Date(cfg.obsEnd+'T00:00')) : arrMax(dates);
+// registros agrupados por conflicto (con su nombre más frecuente y ordenados por fecha). Es lo más pesado de
+// Temporalidades y no depende de las ediciones ni del criterio de episodios: se calcula una vez para los mismos
+// registros filtrados, la misma identificación de conflictos y la misma versión de la base. Nadie modifica el resultado.
+const tempoGroupsMemo = new WeakMap();
+function tempoGroups(ds, rows, cfg){
+  const sig = JSON.stringify([cfg.mode, cfg.keyCols, ds.dateCol, ds.__ver||0, ds.__catVer||0]);
+  const hit = tempoGroupsMemo.get(rows); if(hit && hit.sig===sig) return hit.groups;
   const groups = new Map();
   rows.forEach(r=>{ const d = r[ds.dateCol]; if(!(d instanceof Date)) return; const k = tempoKeyOf(ds, r, cfg); if(!k) return;
     if(!groups.has(k.key)) groups.set(k.key, {labels: new Map(), recs: []}); const g = groups.get(k.key); g.labels.set(k.label, (g.labels.get(k.label)||0)+1); g.recs.push({day: dayNum(d), r}); });
+  groups.forEach(g=>{ g.name = [...g.labels.entries()].sort((a,b)=>b[1]-a[1])[0][0]; g.recs.sort((a,b)=>a.day-b.day); });
+  tempoGroupsMemo.set(rows, {sig, groups});
+  return groups;
+}
+function tempoEpisodes(ds, rows, cfg){
+  const dates = ds.rows.map(r=>r[ds.dateCol]).filter(d=>d instanceof Date).map(dayNum);
+  const obsEnd = cfg.obsEnd ? dayNum(new Date(cfg.obsEnd+'T00:00')) : arrMax(dates);
+  const groups = tempoGroups(ds, rows, cfg);
   let eps = [];
   groups.forEach((g, key)=>{
-    const name = [...g.labels.entries()].sort((a,b)=>b[1]-a[1])[0][0]; g.recs.sort((a,b)=>a.day-b.day); let cur = null;
+    const name = g.name; let cur = null;
     g.recs.forEach(x=>{ if(!cur || x.day - cur.last > cfg.gap){ cur = {key, name, start: x.day, last: x.day, recs: []}; eps.push(cur); } cur.last = x.day; cur.recs.push(x); }); });
   eps.forEach(e=>{ e.id = e.key+'|'+isoDay(e.start); });
   // uniones hechas a mano
@@ -7328,7 +7372,8 @@ function nextWizard(){
     if(datasets[key]){ openColumnWizard(key); return; }
   }
 }
-function colSamples(ds, c){
+function colSamples(ds, c){ return dsMemo(ds, 'muestras\u0000'+c, ()=>colSamplesCalc(ds, c)); }
+function colSamplesCalc(ds, c){
   const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
   const seen = []; const set = new Set();
   for(let i=0;i<n;i++){ // sin armar antes la columna entera: se corta apenas hay cuatro ejemplos
@@ -7341,7 +7386,8 @@ function colSamples(ds, c){
   }
   return seen;
 }
-function colStats(ds, c){
+function colStats(ds, c){ return dsMemo(ds, 'stats\u0000'+c, ()=>colStatsCalc(ds, c)); }
+function colStatsCalc(ds, c){
   // un solo recorrido, sin listas intermedias (mismo resultado; en bases grandes es varias veces más rápido)
   const orig = ds.originals && ds.originals[c], rows = ds.rows, n = orig ? orig.length : rows.length;
   const seen = new Set(); let filled = 0;
@@ -7530,7 +7576,7 @@ function openColumnWizard(key){
   };
   renderSets();
 
-  document.getElementById('wiz-reset').onclick = ()=>{
+  document.getElementById('wiz-reset').onclick = ()=>withBusy(ds, 'Detectando los tipos de columna…', ()=>{
     ds.allCols.forEach(c=>{ ds.schema.cols[c] = detectColumn(ds, c); });
     ds.schema.sets = []; renderSets();
     box.querySelectorAll('.wiz-detail').forEach(d=>d.remove());
@@ -7539,7 +7585,7 @@ function openColumnWizard(key){
       sel.value = sc.role; multiFor(sel.dataset.i).checked = !!sc.multi; syncRow(sel.dataset.i);
       box.querySelector(`.wiz-extras[data-i="${sel.dataset.i}"]`).textContent = extras(sc);
     });
-  };
+  });
   document.getElementById('wiz-ok').onclick = ()=>{
     if(box.dataset.confirmed) return; // evita aplicar dos veces si se hace doble clic
     box.dataset.confirmed = '1';
@@ -8713,6 +8759,12 @@ function showBusy(msg){
 }
 function setBusy(msg){ document.getElementById('busy-msg').textContent = msg; }
 function hideBusy(){ busyDepth = Math.max(0, busyDepth-1); if(!busyDepth) document.getElementById('busy').style.display = 'none'; }
+// tarea pesada con indicador, solo si la base es grande (en las chicas todo es instantáneo y solo parpadearía)
+async function withBusy(ds, msg, fn){
+  const heavy = !!(ds && ds.rows && ds.rows.length > 20000);
+  if(heavy){ showBusy(msg); await nextPaint(); }
+  try{ return fn(); } finally { if(heavy) hideBusy(); }
+}
 // deja que el navegador dibuje el indicador antes de una tarea pesada
 function nextPaint(){ return new Promise(res=>{ (window.requestAnimationFrame || setTimeout)(()=>setTimeout(res, 0)); }); }
 
@@ -8794,6 +8846,7 @@ function loadFile(file){
       let wb = null, sheetsRaw = null;
       if(heavy){
         try{
+          checkSpreadsheetBytes(new Uint8Array(e.target.result), file.name);
           const res = await readSheetsInWorker(e.target.result, file.name, st=>{ if(st==='filas') setBusy('Leyendo las filas de "'+file.name+'"…'); });
           if(res.wide) wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name); else sheetsRaw = res.sheets;
         }catch(errW){ wb = readWorkbookBytes(new Uint8Array(e.target.result), file.name); }
@@ -8827,6 +8880,7 @@ function loadFile(file){
         ? [{sheets: sheetsData, suffix: ''}]  // todas las hojas comparten columnas -> un solo dataset (ej. un año por hoja)
         : sheetsData.map(s=>({sheets:[s], suffix: ' — '+s.sn})); // columnas distintas -> una hoja, un dataset
 
+      let added = 0;
       for(const group of groups){
         let rows = [];
         group.sheets.forEach(s=>{ for(const r of s.rows) rows.push(r); });
@@ -8844,11 +8898,16 @@ function loadFile(file){
         const label = baseLabel + group.suffix + (renamed ? ' ('+file.name.replace(/\.[^.]+$/,'')+')' : '');
         // en bases grandes, la detección de tipos se hace columna por columna, dejando respirar a la página
         const detected = heavy ? await detectColumnsGradually(rows, allCols, file.name) : null;
-        registerDataset(key, label, rows, allCols, srcId, codebook, null, detected);
+        registerDataset(key, label, rows, allCols, srcId, codebook, null, detected); added++;
         const st = group===groups[0] ? statusEl : addStatusLine('');
         st.dataset.key = key;
         st.innerHTML = `<span>✓ ${esc(label)}: ${rows.length} registros — "${esc(file.name)}"</span><button class="del-btn" title="Eliminar esta base">✕</button>`;
         st.querySelector('.del-btn').onclick = ()=>removeDataset(key, st);
+      }
+      if(!added){ // archivo vacío o solo con encabezados: se avisa (antes quedaba en "Procesando…")
+        statusEl.innerHTML = `<span>✗ "${esc(file.name)}" no tiene registros: está vacío o tiene solo la fila de encabezados.</span><button class="del-btn" title="Descartar">✕</button>`;
+        statusEl.querySelector('.del-btn').onclick = ()=>{ statusEl.remove(); updateUploadToggle(); };
+        return;
       }
       if(heavy){ setBusy('Armando gráficos y filtros…'); await nextPaint(); }
       buildUI();
@@ -8882,7 +8941,7 @@ function buildUI(){
     b.className = 'tab' + (key===active?' active':'');
     b.dataset.key = key;
     b.textContent = datasets[key].label;
-    b.onclick = ()=>{ active = key; renderAll(); persistSession(); };
+    b.onclick = ()=>{ active = key; withBusy(datasets[key], 'Abriendo «'+datasets[key].label+'»…', ()=>{ renderAll(); persistSession(); }); };
     tabsEl.appendChild(b);
   });
   if(!active) active = Object.keys(datasets)[0];
@@ -8920,6 +8979,7 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').r
 
 function getFiltered(){
   const ds = datasets[active];
+  if(!ds) return [];
   const elFrom = document.getElementById('f-yfrom');
   const elTo = document.getElementById('f-yto');
   const yFrom = elFrom ? (parseInt(elFrom.value) || -Infinity) : -Infinity;
@@ -8933,7 +8993,7 @@ function getFiltered(){
     if(checked.length) selFilters[c] = checked;
   });
   // mismo estado de filtros que la última vez: se reutiliza el resultado (varias vistas lo piden en cada cambio)
-  const sig = [yFrom, yTo, searchTerm, JSON.stringify(selFilters), ds.__ver||0, ds.rows.length].join('\u241F');
+  const sig = [yFrom, yTo, searchTerm, JSON.stringify(selFilters), ds.__ver||0, ds.__catVer||0, ds.rows.length].join('\u241F');
   const memo = filteredMemo.get(ds);
   if(memo && memo.sig===sig) return memo.rows;
   const out = ds.rows.filter(r=>{
@@ -8969,8 +9029,8 @@ function renderAll(){
   const filt = document.getElementById('filters');
   filt.innerHTML = `
     ${hasYears ? `<div class="field"><label>Rango de años</label>
-      <div class="yr-range"><input type="number" id="f-yfrom" value="${minY}" min="${minY}" max="${maxY}"> a
-      <input type="number" id="f-yto" value="${maxY}" min="${minY}" max="${maxY}"></div>
+      <div class="yr-range"><input type="number" id="f-yfrom" value="${minY}" min="${minY}" max="${maxY}" aria-label="Desde el año"> a
+      <input type="number" id="f-yto" value="${maxY}" min="${minY}" max="${maxY}" aria-label="Hasta el año"></div>
       <div id="period-pills" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"></div>
       <button type="button" id="save-period-btn" style="margin-top:6px;font-size:.7rem;background:none;border:1px solid var(--line);border-radius:3px;padding:3px 8px;cursor:pointer;color:var(--teal-d)">+ Guardar este período</button>
     </div>` : ''}
@@ -8978,11 +9038,13 @@ function renderAll(){
       if(!CAT_ROLES.includes(colRole(ds,c))) return ''; // solo las categorías y lugares tienen lista de filtro
       const ordC = (ds.schema.cols[c]||{}).order;
       // valores distintos en un recorrido (sin una lista por fila); si son más de 200 no se ordenan, porque no se listan
-      const uvSet = new Set(); for(const r of ds.rows){ for(const v of getCategories(ds,r,c)) uvSet.add(v); }
-      uvSet.delete('(sin dato)');
-      if(uvSet.size>200) return ''; // columnas de texto libre (ej. Prensa) no se listan como filtro
-      const uniqueVals = [...uvSet]
-        .sort((a,b)=>{ if(ordC){ const ia = ordC.indexOf(a), ib = ordC.indexOf(b); if(ia!==ib) return (ia<0?1e6:ia)-(ib<0?1e6:ib); } return a.localeCompare(b,'es'); });
+      const uniqueVals = dsMemo(ds, 'filtro\u0000'+c+'\u0000'+colVer(ds, c), ()=>{
+        const uvSet = new Set(); for(const r of ds.rows){ for(const v of getCategories(ds,r,c)) uvSet.add(v); }
+        uvSet.delete('(sin dato)');
+        if(uvSet.size>200) return null; // columnas de texto libre (ej. Prensa) no se listan como filtro
+        return [...uvSet].sort((a,b)=>{ if(ordC){ const ia = ordC.indexOf(a), ib = ordC.indexOf(b); if(ia!==ib) return (ia<0?1e6:ia)-(ib<0?1e6:ib); } return a.localeCompare(b,'es'); });
+      });
+      if(!uniqueVals) return '';
       return `<div class="field checkfield">
         <label style="display:flex;justify-content:space-between;align-items:center;gap:6px">
           <span>${esc(c)}</span>
@@ -9042,12 +9104,12 @@ function renderAll(){
       e.stopPropagation();
       const col = e.target.dataset.col;
       if(e.target.checked) ds.splitCols.add(col); else ds.splitCols.delete(col);
-      invalidateCats(ds);
+      invalidateCatsCol(ds, col);
       if(ds.schema && ds.schema.cols[col]) ds.schema.cols[col].multi = e.target.checked;
       logEvent('separar', `«${col}» en «${ds.label}»: varios valores por celda ${e.target.checked ? 'activado' : 'desactivado'}.`);
       const rk = normColName(col); if(project.rules[rk]) project.rules[rk].multi = e.target.checked;
       persistSession();
-      renderAll();
+      withBusy(ds, 'Actualizando gráficos y filtros…', renderAll);
     });
   });
   filt.querySelectorAll('.chk-search').forEach(inp=>{
@@ -9064,11 +9126,11 @@ function renderAll(){
   filt.oninput = e=>{
     if(e.target.classList.contains('chk-search')) return;
     clearTimeout(filterTimer);
-    const run = ()=>{ renderQuick(); renderTable(); renderCross(); renderMap(); };
+    const run = ()=>{ if(!datasets[active]) return; renderQuick(); renderTable(); renderCross(); renderMap(); };
     // al escribir (búsqueda, años) se espera a que termine de tipear; las casillas responden al instante
     if(e.target.type==='text' || e.target.type==='number') filterTimer = setTimeout(run, 250); else run();
   };
-  filt.onchange = e=>{ if(e.target.classList.contains('chk-search') || e.target.type==='text' || e.target.type==='number') return; renderQuick(); renderTable(); renderCross(); renderMap(); };
+  filt.onchange = e=>{ if(e.target.classList.contains('chk-search') || e.target.type==='text' || e.target.type==='number') return; if(!datasets[active]) return; renderQuick(); renderTable(); renderCross(); renderMap(); };
   const qualOnlyChk = document.getElementById('chk-qual-only');
   if(qualOnlyChk) qualOnlyChk.onchange = renderTable;
 
@@ -9196,17 +9258,51 @@ function catCache(ds){
   if(!ds.__cc) Object.defineProperty(ds, '__cc', {value:{}, writable:true, enumerable:false, configurable:true});
   return ds.__cc;
 }
+// __ver: cambia cuando cambian el esquema o las filas (lo usan las memorias de cálculo); __catVer y __colVer[col]:
+// cambian también al cambiar las categorías de una sola columna ("separar");
+// __rowsVer: cambia solo cuando cambian las filas (lo usa el guardado automático para reescribirlas)
+// Memoria de cálculos de una base que dependen solo de sus datos y su esquema (listas de filtros, estadísticas
+// de la ventana de columnas, revisión de calidad): se descarta sola cuando cambian las categorías o las filas.
+function dsMemo(ds, name, fn){
+  const ver = (ds.__ver||0)+'|'+(ds.__rowsVer||0)+'|'+ds.rows.length;
+  let c = ds.__memo;
+  if(!c || c.ver!==ver){ c = {ver, m: new Map()}; Object.defineProperty(ds, '__memo', {value:c, writable:true, enumerable:false, configurable:true}); }
+  if(!c.m.has(name)) c.m.set(name, fn());
+  return c.m.get(name);
+}
+function bumpVer(ds, key){ Object.defineProperty(ds, key, {value:(ds[key]||0)+1, writable:true, enumerable:false, configurable:true}); }
 function invalidateCats(ds){
   if(!ds) return;
   Object.defineProperty(ds, '__cc', {value:{}, writable:true, enumerable:false, configurable:true});
-  Object.defineProperty(ds, '__ver', {value:(ds.__ver||0)+1, writable:true, enumerable:false, configurable:true});
+  bumpVer(ds, '__ver'); bumpVer(ds, '__rowsVer');
 }
+// una sola columna (por ejemplo, al activar o desactivar "separar"): las demás conservan sus categorías calculadas
+function invalidateCatsCol(ds, col){
+  if(!ds) return;
+  const cc = catCache(ds); delete cc[col]; delete cc['\u0000'+col];
+  bumpVer(ds, '__catVer');
+  if(!ds.__colVer) Object.defineProperty(ds, '__colVer', {value:{}, writable:true, enumerable:false, configurable:true});
+  ds.__colVer[col] = (ds.__colVer[col]||0) + 1;
+}
+const colVer = (ds, col)=>(ds.__colVer && ds.__colVer[col]) || 0;
+// Las categorías dependen solo del valor de la celda (o de la fecha, para mes y trimestre): cada valor distinto
+// se calcula una vez por columna y las filas con el mismo valor comparten el resultado (no se modifica en ningún lado).
 function getCategories(ds, r, col){
   if(col==='Año') return [r.__Año==null ? '(sin dato)' : String(r.__Año)];
   const cc = catCache(ds);
   const m = cc[col] || (cc[col] = new WeakMap());
   let v = m.get(r);
-  if(v===undefined){ v = computeCategories(ds, r, col); m.set(r, v); }
+  if(v===undefined){
+    const raw = (col===PERIOD_MONTH || col===PERIOD_QUARTER) ? (ds.dateCol ? r[ds.dateCol] : null) : r[col];
+    if(Array.isArray(raw)) v = computeCategories(ds, r, col);
+    else {
+      const dm = cc['\u0000'+col] || (cc['\u0000'+col] = new Map());
+      const k = raw===null ? '\u0000n' : raw===undefined ? '\u0000u' : raw instanceof Date ? 'D'+raw.getTime() : (typeof raw).charAt(0)+String(raw);
+      v = dm.get(k);
+      if(v===undefined){ v = computeCategories(ds, r, col); dm.set(k, v); }
+    }
+    m.set(r, v);
+  }
   return v;
 }
 function computeCategories(ds, r, col){
@@ -9329,6 +9425,7 @@ function countMissingYear(ds){ return ds.rows.filter(r=>r.__Año==null).length; 
 
 function renderQuick(){
   const ds = datasets[active];
+  if(!ds) return;
   const rows = getFiltered();
   document.getElementById('rowcount').textContent = `${rows.length} de ${ds.rows.length} registros` + (weightsOn(ds) ? ` (N ponderado = ${round2(sumWeights(ds, rows)).toLocaleString('es-AR')})` : '');
   updateCorrelation();
@@ -9400,6 +9497,7 @@ function renderQuick(){
 
 function renderAdv(){
   const ds = datasets[active];
+  if(!ds) return;
   const rows = getFiltered();
   const group = document.getElementById('adv-group').value;
   const split = document.getElementById('adv-split').value;
@@ -9466,6 +9564,7 @@ function renderAdv(){
 let lastCross = null;
 function renderCross(){
   const ds = datasets[active];
+  if(!ds) return;
   const rowSel = document.getElementById('cross-row');
   const colSel = document.getElementById('cross-col');
   if(!ds || !rowSel || !rowSel.value) return;
@@ -9636,6 +9735,7 @@ function cramerVLabel(v){
 
 function renderTimeline(){
   const ds = datasets[active];
+  if(!ds) return;
   const wrap = document.getElementById('c-timeline');
   destroyChart('c-timeline');
   if(!ds) return;
@@ -9687,9 +9787,15 @@ let leafletMap = null, osmLayer = null, lastMapPoints = null, mapRenderSeq = 0;
 function loadCssOnce(href){ if([...document.querySelectorAll('link[rel=stylesheet]')].some(l=>l.getAttribute('href')===href)) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
 async function loadMapLibs(){
   loadCssOnce('vendor/leaflet/leaflet.css');
-  const limit = new Promise((_, rej)=>setTimeout(()=>rej(new Error('la librería del mapa no cargó')), 5000)); // si no carga, queda el mapa esquemático
-  if(!window.L) await Promise.race([loadScriptOnce('vendor/leaflet/leaflet.js'), limit]);
-  if(!window.TELAR_BASE) await Promise.race([loadScriptOnce('vendor/mapa/base.js'), limit]);
+  // si no carga en 5 segundos, queda el mapa esquemático. El plazo se cancela al terminar: antes seguía corriendo
+  // y, aunque el mapa hubiera cargado bien, dejaba un error suelto en la consola
+  let timer = null;
+  const limit = new Promise((_, rej)=>{ timer = setTimeout(()=>rej(new Error('la librería del mapa no cargó')), 5000); });
+  limit.catch(()=>{});
+  try{
+    if(!window.L) await Promise.race([loadScriptOnce('vendor/leaflet/leaflet.js'), limit]);
+    if(!window.TELAR_BASE) await Promise.race([loadScriptOnce('vendor/mapa/base.js'), limit]);
+  } finally { clearTimeout(timer); }
 }
 function latLonCols(ds){
   const nums = numColumns(ds);
@@ -9861,9 +9967,13 @@ document.getElementById('similar-terms-btn').addEventListener('click', ()=>{
   }, 10);
 });
 
+// la revisión de calidad mira la base entera (sin filtros): se calcula una vez por versión de la base
 function renderQuality(){
   const ds = datasets[active];
   if(!ds) return;
+  document.getElementById('quality-table-wrap').innerHTML = dsMemo(ds, 'calidad\u0000'+[...ds.splitCols].join('\u0000'), ()=>qualityHtml(ds));
+}
+function qualityHtml(ds){
   const rows = ds.rows;
   const cols = [ds.dateCol, ...ds.columns].filter(Boolean);
   const total = rows.length;
@@ -9912,7 +10022,7 @@ function renderQuality(){
   } else {
     html += `<p class="hint" style="margin-top:14px">✓ No se encontraron filas exactamente duplicadas.</p>`;
   }
-  document.getElementById('quality-table-wrap').innerHTML = html;
+  return html;
 }
 
 /* ===== MARCAS DE POSIBLES ERRORES EN LAS CELDAS (inicio) ===== */
@@ -10011,6 +10121,7 @@ function buildCitation(ds, r, cols){
 
 function renderTable(){
   const ds = datasets[active];
+  if(!ds) return;
   let rows = getFiltered();
   const hasQual = rows.some(r=>findQualDocForYear(r.__Año));
   const qualOnlyWrap = document.getElementById('qual-only-wrap');
@@ -10084,6 +10195,38 @@ function renderTable(){
   }
 }
 
+/* ===== ACCESIBILIDAD: nombres de los controles (inicio) ===== */
+// Los lectores de pantalla necesitan que cada campo tenga un nombre. Muchos controles se arman al vuelo con un
+// texto al lado (".field > label" sin "for"): esto los vincula, y a los que no tienen etiqueta les da como nombre
+// su texto de ayuda o el texto que los precede. Las tablas con barra de desplazamiento se pueden recorrer con el teclado.
+let a11ySeq = 0, a11yTimer = null;
+function a11yTextBefore(c){
+  let t = '', n = c.previousSibling;
+  while(n && t.length<80){ const s = (n.nodeType===3 ? n.textContent : (n.nodeType===1 && !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(n.tagName) ? n.textContent : '')).trim(); if(s) t = s + (t ? ' '+t : ''); if(n.nodeType===1 && /^(INPUT|SELECT|TEXTAREA|BUTTON|BR)$/.test(n.tagName)) break; n = n.previousSibling; }
+  return t.replace(/\s+/g,' ').replace(/[:：]\s*$/,'').trim().slice(0, 80);
+}
+function a11yFix(root){
+  root.querySelectorAll('.field').forEach(f=>{
+    const lab = f.querySelector(':scope > label'); if(!lab || lab.htmlFor) return;
+    const ctl = f.querySelector('select, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea'); if(!ctl || lab.contains(ctl)) return;
+    if(!ctl.id) ctl.id = 'campo-' + (++a11ySeq);
+    lab.htmlFor = ctl.id;
+  });
+  root.querySelectorAll('select, input:not([type=hidden]):not([type=file]), textarea').forEach(c=>{
+    if((c.labels && c.labels.length) || c.getAttribute('aria-label') || c.getAttribute('aria-labelledby')) return;
+    const t = c.getAttribute('placeholder') || c.title || a11yTextBefore(c) || (c.parentElement && c.parentElement.tagName==='TD' && c.closest('table') && (c.closest('table').querySelectorAll('th')[c.parentElement.cellIndex]||{}).textContent) || '';
+    if(t) c.setAttribute('aria-label', t.trim());
+  });
+  root.querySelectorAll('.tablewrap').forEach(w=>{
+    if(w.hasAttribute('tabindex')) return;
+    w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Tabla (se puede desplazar con las flechas)');
+  });
+}
+function a11ySchedule(){ clearTimeout(a11yTimer); a11yTimer = setTimeout(()=>a11yFix(document), 250); }
+if(window.MutationObserver) new MutationObserver(a11ySchedule).observe(document.body, {childList:true, subtree:true});
+a11ySchedule();
+/* ===== ACCESIBILIDAD (fin) ===== */
+
 /* ===== AYUDA CONTEXTUAL Y GLOSARIO (inicio) ===== */
 // Los textos explicativos se ocultan detrás de un botón "?" (junto al título de la sección o en una línea breve)
 function setupHelp(){
@@ -10097,7 +10240,8 @@ function setupHelp(){
     btn.addEventListener('click', e=>{ e.stopPropagation(); p.hidden = !p.hidden; btn.setAttribute('aria-expanded', String(!p.hidden)); });
     btn.addEventListener('keydown', e=>e.stopPropagation()); // que Enter no contraiga la sección que lo contiene
     const target = p.dataset.helpFor && document.getElementById(p.dataset.helpFor);
-    if(target){ btn.textContent = '?'; btn.title = 'Cómo funciona esta sección'; target.appendChild(btn); }
+    if(target){ btn.textContent = '?'; btn.title = 'Cómo funciona esta sección'; btn.setAttribute('aria-label', 'Cómo funciona esta sección');
+      if(target.getAttribute('role')==='button' || target.tagName==='BUTTON') target.after(btn); else target.appendChild(btn); }
     else {
       btn.textContent = '?'; btn.title = 'Cómo funciona'; btn.setAttribute('aria-label', 'Cómo funciona');
       // el "?" va al final de la fila de controles vecina; si no hay, en una línea mínima alineada a la derecha
