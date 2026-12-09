@@ -1,6 +1,18 @@
 {
  "versiones": [
   {
+   "version": "0.17.0",
+   "fecha": "08/12/2026",
+   "novedades": [
+    "Nuevo diseño, más ordenado y con la misma estructura: nada cambió de lugar.",
+    "Inicio: cuando el proyecto está vacío, Telar muestra una bienvenida con tres caminos: cargar archivos, abrir un proyecto guardado o probar el proyecto de ejemplo.",
+    "Íconos de línea en lugar de emojis en los botones, que se ven igual en Windows, Mac y celular. Un solo botón principal por lugar (Guardar), los secundarios con borde y las acciones que borran, en óxido.",
+    "Tabla cruzada: cifras alineadas a la derecha, fila de totales separada, celdas resaltadas con ▲ (más casos de lo esperado) y ▼ (menos casos), con su leyenda, y χ², gl, p, n y V de Cramér en fichas.",
+    "Las secciones vacías (bases, relatos, entrevistas, códigos, bibliografía) explican qué se puede hacer ahí y tienen el botón para empezar.",
+    "Detalles: todos los campos y selectores con la misma altura, dos redondeos para toda la app y la solapa elegida marcada con el hilo del logo."
+   ]
+  },
+  {
    "version": "0.16.1",
    "fecha": "04/12/2026",
    "novedades": [
