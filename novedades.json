@@ -1,6 +1,15 @@
 {
  "versiones": [
   {
+   "version": "0.17.4",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Celulares: ninguna pantalla se sale del ancho. Las filas de botones (tabla cruzada, relatos, gráficos) y las opciones largas pasan a la línea siguiente, y los gráficos ya no ensanchan la página en pantallas chicas.",
+    "Celulares: la zona de carga dice «Tocá para elegir tus archivos» en lugar de «Arrastrá».",
+    "Un Word sin texto (vacío o solo con imágenes) ya no se agrega como un documento de 0 entradas: aparece un aviso que sugiere subir la imagen para leerla con OCR."
+   ]
+  },
+  {
    "version": "0.17.3",
    "fecha": "10/12/2026",
    "novedades": [

@@ -161,7 +161,7 @@ select,input[type=number],input[type=text]{font:inherit;font-size:.88rem;padding
 .yr-range{display:flex;gap:6px;align-items:center}
 .yr-range input{width:70px}
 .charts-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
-@media (max-width:900px){.charts-grid{grid-template-columns:1fr}}
+@media (max-width:900px){.charts-grid{grid-template-columns:minmax(0,1fr)}}
 .chart-box{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:14px}
 .chart-box h3{font-size:.85rem;color:var(--sub);font-weight:500;margin:0;font-family:'IBM Plex Sans',sans-serif}
 .cb-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
@@ -267,6 +267,8 @@ body.telar-welcome #empty-msg .acts{display:none}
 #bib-body.bib-empty #bib-actions > label.go,#bib-body.bib-empty #bib-actions > #bib-link-btn,#bib-body.bib-empty #bib-actions > #bib-new-btn{display:none !important}
 #cross-table-wrap{max-height:none}
 @media print{.empty-state .thread{display:none}}
+/* celular: las filas de botones y las opciones largas pasan a la línea siguiente en lugar de salirse de la pantalla */
+@media (max-width:640px){ div:has(> .mini-export), div:has(> button.go){flex-wrap:wrap} .chk-opt{white-space:normal} .field{max-width:100%;min-width:0} .field select{max-width:100%} #period-pills > span{white-space:normal} .yr-range{flex-wrap:wrap} .yr-range input{width:64px} .cb-head{flex-wrap:wrap} .mini-export,#similar-terms-btn{white-space:normal;text-align:left} }
 
 </style>
 </head>
@@ -797,7 +799,7 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.3';
+const APP_VERSION = '0.17.4';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8.2';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -8769,6 +8771,11 @@ function loadWordFile(file, statusEl, opts={}){
         // Word narrativo: se parsea por mes y por "El día N" (o por una fecha explícita al
         // inicio del párrafo, ej. "9/01/2014 - ...", que tiene prioridad absoluta por ser exacta)
         const paras = [...div.querySelectorAll('p')].map(p=>p.textContent.trim()).filter(t=>t.length);
+        if(!paras.length){ // un Word sin texto no se agrega como documento vacío
+          statusEl.innerHTML = `<span>✗ "${esc(file.name)}" no tiene texto: el documento está vacío o solo tiene imágenes (para leer una imagen, subila como foto o PDF y se transcribe con OCR).</span><button class="del-btn" title="Descartar">✕</button>`;
+          statusEl.querySelector('.del-btn').onclick = ()=>{ statusEl.remove(); updateUploadToggle(); };
+          return;
+        }
         // transcripción de entrevista (turnos "E: …", "RS: …") en lugar de relato fechado
         if(!opts.forceNarrative && looksLikeInterview(paras)){ loadInterviewDoc(file, paras, statusEl); return; }
         moveStatusLine(statusEl, 'quals');
@@ -9058,7 +9065,7 @@ const fileInput = document.getElementById('file-upload');
 // En Android y iPhone el selector de archivos solo deja elegir los tipos que el sistema conoce: un .telar
 // (o un .sav o .dta) aparece gris y no se puede tocar. Ahí se permite elegir cualquier archivo y Telar
 // reconoce el tipo al leerlo.
-if(isMobilePicker()){ fileInput.removeAttribute('accept'); document.getElementById('import-session-input').removeAttribute('accept'); }
+if(isMobilePicker()){ document.querySelectorAll('#dz-upload strong').forEach(el=>{ el.textContent = 'Tocá para elegir tus archivos'; }); fileInput.removeAttribute('accept'); document.getElementById('import-session-input').removeAttribute('accept'); }
 fileInput.addEventListener('change', e=>{ [...e.target.files].forEach(loadFile); e.target.value = ''; });
 dzUpload.addEventListener('dragover', e=>{ e.preventDefault(); dzUpload.classList.add('drag'); });
 dzUpload.addEventListener('dragleave', ()=>dzUpload.classList.remove('drag'));
