@@ -1,8 +1,8 @@
 // Telar: funcionamiento sin conexión.
 // Al publicar una versión nueva, cambiar VERSION (y APP_VERSION en index.html): la app avisa que hay una actualización.
-const VERSION = '0.17.4';
+const VERSION = '0.17.6';
 // La guía de uso se guarda aparte (no se vuelve a descargar con cada versión de la app, solo cuando cambia GUIA_VERSION)
-const GUIA_VERSION = '0.14.8.2';
+const GUIA_VERSION = '0.14.8.3';
 const GUIA_CACHE = 'telar-guia';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const CACHE = 'telar-' + VERSION;

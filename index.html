@@ -799,9 +799,9 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.4';
+const APP_VERSION = '0.17.6';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '0.14.8.2';
+const GUIA_VERSION = '0.14.8.3';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const APP_CHANNEL = 'beta';
 const APP_LABEL = 'Telar ' + APP_VERSION + ' ' + APP_CHANNEL;
@@ -6856,6 +6856,37 @@ function suggestDictFromCodebook(){
     const words = dictNorm(leaf).trim().split(' ').filter(w=>w.length>=4 && !['para','como','entre','sobre','desde'].includes(w));
     return words.length ? `${c.name}: ${words.map(w=>w.length>6 ? w.slice(0, w.length-2)+'*' : w).join(', ')}` : ''; }).filter(Boolean).join('\n');
 }
+// Lee reglas de diccionario desde un archivo: texto (una regla por línea), Word u ODT (un párrafo por regla)
+// o una planilla (código en la primera columna, palabras en las siguientes, o la regla entera en una celda).
+async function dictTextFromFile(file){
+  const name = file.name.toLowerCase(), u8 = new Uint8Array(await readFileAs(file, 'buffer'));
+  const cleanLines = t => String(t||'').split(/\r?\n/).map(l=>l.replace(/^\s*(?:[-•*]|\d+[.)])\s+/, '').trim()).filter(Boolean).join('\n');
+  if(/\.(xlsx|xls|ods|csv|tsv)$/.test(name)){
+    const wb = /\.tsv$/.test(name) ? XLSX.read(decodeCsvBytes(u8), {type:'string', raw:true, FS:'\t'}) : readWorkbookBytes(u8, file.name);
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''});
+    const quote = p => { p = String(p).trim(); return (/\s/.test(p) && !/^".*"$/.test(p)) ? '"'+p.replace(/"/g,'')+'"' : p; };
+    const out = [];
+    rows.forEach((r, i)=>{
+      const cells = r.map(c=>String(c==null?'':c).trim());
+      const first = cells[0]||'', rest = cells.slice(1).filter(Boolean);
+      if(!first) return;
+      if(i===0 && /^(c[oó]digo|code|categor[ií]a|variable)s?$/i.test(first)) return; // fila de encabezados
+      if(!rest.length){ if(first.includes(':')) out.push(first); return; }            // la regla entera en una celda
+      let code = first, lead = [];
+      if(first.includes(':')){ const k = first.indexOf(':'); code = first.slice(0, k); const t = first.slice(k+1).trim(); if(t) lead = [t]; } // una regla de texto partida por las comas del CSV
+      const pats = lead.concat(rest).flatMap(c=>(c.match(/"[^"]+"|[^,;]+/g)||[]).map(x=>x.trim()).filter(Boolean)).map(quote);
+      out.push(code.trim() + ': ' + pats.join(', '));
+    });
+    return out.join('\n');
+  }
+  if(/\.docx$/.test(name)){ const r = await mammoth.extractRawText({arrayBuffer: u8.buffer}); return cleanLines(r.value); }
+  if(/\.odt$/.test(name)){
+    const xml = zipEntryText(u8, 'content.xml'); if(!xml) throw new Error('no es un documento de LibreOffice válido');
+    const div = document.createElement('div'); div.innerHTML = odtXmlToHtml(xml);
+    return cleanLines([...div.querySelectorAll('p,li,h1,h2,h3')].map(p=>p.textContent).join('\n'));
+  }
+  return cleanLines(decodeCsvBytes(u8));
+}
 function openCodeDictDialog(){
   const hasRel = Object.values(qualDocs).some(d=>d.entries.length), hasIv = Object.keys(interviews).length>0;
   if(!hasRel && !hasIv){ showModal('Codificar con un diccionario', '<p class="empty">Hace falta cargar relatos o entrevistas.</p>'); return; }
@@ -6863,6 +6894,10 @@ function openCodeDictDialog(){
   showModal('Codificar con un diccionario', `
     <p class="hint">Una regla por línea: <code>Código: palabra, prefijo*, "frase exacta"</code>. Telar busca cada regla en las oraciones y propone codificar la oración completa; no distingue mayúsculas ni tildes. Las propuestas se revisan antes de aplicarlas. ${glLink('diccionario','¿Cómo usarlo bien?')}</p>
     <textarea id="cd-rules" rows="7" style="width:100%;font:inherit;font-size:.85rem">${esc(text)}</textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px">
+      <label class="mini-export" style="cursor:pointer">📄 Cargar desde archivo<input type="file" id="cd-file" accept=".txt,.md,.csv,.tsv,.xlsx,.xls,.ods,.docx,.odt" style="display:none"></label>
+      <span class="hint" id="cd-file-msg" style="margin:0">Texto, Word, LibreOffice, Excel o CSV: una regla por línea, o en una planilla el código en la primera columna y las palabras en las siguientes.</span>
+    </div>
     <div class="adv-controls" style="margin-top:6px">
       <div class="field"><label>Buscar en</label><select id="cd-src">${hasRel ? '<option value="rel">Relatos</option>' : ''}${hasIv ? '<option value="iv">Entrevistas (respuestas)</option>' : ''}${hasRel && hasIv ? '<option value="all">Relatos y entrevistas</option>' : ''}</select></div>
       <button class="go" id="cd-run" style="align-self:flex-end">Buscar coincidencias</button>
@@ -6871,6 +6906,22 @@ function openCodeDictDialog(){
     </div>
     <div id="cd-out" style="margin-top:10px"></div>`, {wide:true});
   const rules = ()=>{ project.codeDict = document.getElementById('cd-rules').value; persistSession(); return parseCodeDict(project.codeDict); };
+  const cdFile = document.getElementById('cd-file');
+  if(isMobilePicker()) cdFile.removeAttribute('accept');
+  cdFile.onchange = async e=>{
+    const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+    const msg = document.getElementById('cd-file-msg');
+    try{
+      const txt = await dictTextFromFile(f), R = parseCodeDict(txt);
+      if(!R.length) throw new Error('no se encontraron reglas con la forma «Código: palabra, prefijo*, "frase"»');
+      const box = document.getElementById('cd-rules');
+      if(box.value.trim() && !confirm(`"${f.name}" tiene ${R.length} regla${R.length===1?'':'s'}. ¿Reemplazar las reglas que hay en el cuadro? (Cancelar las agrega al final)`)) box.value = box.value.replace(/\s+$/,'') + '\n' + txt;
+      else box.value = txt;
+      rules();
+      msg.textContent = `✓ Se cargaron ${R.length} regla${R.length===1?'':'s'} de "${f.name}" (${new Set(R.map(r=>r.code)).size} código${new Set(R.map(r=>r.code)).size===1?'':'s'}).`;
+      logEvent('codigos', `Diccionario cargado desde «${f.name}»: ${R.length} reglas.`);
+    }catch(err){ msg.textContent = `✗ No se pudo leer "${f.name}": ${err.message}.`; }
+  };
   const sug = document.getElementById('cd-sug'); if(sug) sug.onclick = ()=>{ document.getElementById('cd-rules').value = suggestDictFromCodebook(); };
   document.getElementById('cd-cmp').onclick = ()=>{
     const R = rules(), out = document.getElementById('cd-out'); if(!R.length){ out.innerHTML = '<p class="empty">Escribí al menos una regla.</p>'; return; }
@@ -9464,15 +9515,19 @@ function computeCategories(ds, r, col){
     if(sc.labels && sc.labels[k]!=null) raw = sc.labels[k];
   }
   if(sc && sc.set && raw==null) return ['(sin dato)'];
+  // con varios valores por celda ("1, 3"), el libro de códigos se aplica a cada valor por separado
+  const partLabel = p => { const k = String(p).trim(); return (sc && sc.labels && sc.labels[k]!=null) ? sc.labels[k] : null; };
+  const partMissing = p => !!(sc && sc.missing && sc.missing.includes(String(p).trim()));
   if(sc && sc.role==='codigo'){
     if(raw==null || String(raw).trim()==='') return ['(sin dato)'];
-    const parts = splitCodes(raw, sc.codeSep);
+    const parts = splitCodes(raw, sc.codeSep).filter(p=>!partMissing(p)).map(p=>partLabel(p) ?? p);
     return parts.length ? parts : ['(sin dato)'];
   }
   if(ds.splitCols && ds.splitCols.has(col)){
     const map = ds.splitMap && ds.splitMap[col];
-    const parts = splitRaw(raw, map);
-    return parts.map(p => (map && map[p.toLowerCase()]) || p);
+    const parts = splitRaw(raw, map).filter(p=>!partMissing(p));
+    if(!parts.length && raw!=null && String(raw).trim()!=='') return ['(sin dato)'];
+    return parts.map(p => partLabel(p) ?? ((map && map[p.toLowerCase()]) || p));
   }
   if(raw==null || raw==='') return ['(sin dato)'];
   const s = String(raw).trim().replace(/\s+/g,' ');

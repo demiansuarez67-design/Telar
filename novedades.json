@@ -1,6 +1,21 @@
 {
  "versiones": [
   {
+   "version": "0.17.6",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Codificar con diccionario: nuevo botón «Cargar desde archivo» que trae las reglas de un archivo de texto, Word, LibreOffice, Excel o CSV. En un documento, una regla por línea; en una planilla, el código en la primera columna y las palabras en las siguientes. Si el cuadro ya tiene reglas, se puede reemplazarlas o agregar las nuevas al final.",
+    "Guía de uso: explica cómo cargar el diccionario desde un archivo."
+   ]
+  },
+  {
+   "version": "0.17.5",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Libro de códigos con varios valores por celda: si una celda tiene varios códigos (por ejemplo «1, 3») y se activa «separar», cada código se traduce a su etiqueta. Antes la etiqueta solo se aplicaba cuando la celda tenía un único código. Los códigos marcados como perdidos tampoco se cuentan dentro de esas celdas."
+   ]
+  },
+  {
    "version": "0.17.4",
    "fecha": "10/12/2026",
    "novedades": [
