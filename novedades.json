@@ -1,10 +1,19 @@
 {
  "versiones": [
   {
+   "version": "0.17.2",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Celulares y tabletas: ahora se puede elegir un proyecto .telar (y archivos de SPSS o Stata) desde Abrir o Cargar datos. Antes Android y iPhone los mostraban en gris y no dejaban seleccionarlos, porque el sistema no conoce esos tipos de archivo.",
+    "Si se elige un archivo que Telar no puede leer, aparece un aviso con los formatos que sí abre. Un proyecto que perdió la extensión .telar (por ejemplo, al bajarlo de una nube) se reconoce igual."
+   ]
+  },
+  {
    "version": "0.17.1",
    "fecha": "10/12/2026",
    "novedades": [
-    "Tabla cruzada: las flechas ▲ y ▼ y las fichas con χ², gl, p, n y V de Cramér se ven en la app, pero ya no pasan al informe. Ahí la tabla conserva los colores de las celdas y la nota explica qué indica cada color. También se limpian las tablas que ya estaban agregadas al informe."
+    "Tabla cruzada: las flechas ▲ y ▼ y las fichas con χ², gl, p, n y V de Cramér se ven en la app, pero ya no pasan al informe. Ahí la tabla conserva los colores de las celdas y la nota explica qué indica cada color. También se limpian las tablas que ya estaban agregadas al informe.",
+    "Guía de uso: el capítulo de instalación explica cómo instalar Telar en cada navegador y sistema (Chrome, Edge, Safari, Firefox; Windows, Mac, Linux, Android, iPhone) y aclara que cada navegador guarda sus propios proyectos, y cómo pasarlos de uno a otro con un archivo .telar."
    ]
   },
   {

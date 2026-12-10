@@ -797,9 +797,9 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.1';
+const APP_VERSION = '0.17.2';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '0.14.8';
+const GUIA_VERSION = '0.14.8.2';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const APP_CHANNEL = 'beta';
 const APP_LABEL = 'Telar ' + APP_VERSION + ' ' + APP_CHANNEL;
@@ -8942,7 +8942,20 @@ async function detectColumnsGradually(rows, allCols, fileName){
   return out;
 }
 
+function unsupportedFileLine(file, msg){
+  const st = addStatusLine('');
+  st.innerHTML = `<span>✗ Error al leer "${esc(file.name)}": ${esc(msg)}</span><button class="del-btn" title="Descartar">✕</button>`;
+  st.querySelector('.del-btn').onclick = ()=>{ st.remove(); updateUploadToggle(); };
+}
 function loadFile(file){
+  // sin una extensión conocida (en el celular se puede elegir cualquier archivo): si es un proyecto de Telar, se abre como tal
+  if(!/\.(xlsx|xlsm|xls|ods|csv|tsv|docx|odt|txt|sav|dta|telar|json|jpe?g|png|webp|gif|bmp|pdf)$/i.test(file.name) && !/^image\//.test(file.type||'')){
+    file.slice(0, 64).text().then(t=>{
+      if(/^\s*\{/.test(t)) openProjectFile(file, null);
+      else unsupportedFileLine(file, 'Telar no lee este tipo de archivo. Puede abrir planillas (.xlsx, .xls, .ods, .csv), SPSS (.sav), Stata (.dta), documentos (.docx, .odt, .txt), imágenes, PDF y proyectos (.telar).');
+    }).catch(()=>unsupportedFileLine(file, 'no se pudo leer el archivo.'));
+    return;
+  }
   // imágenes, capturas y PDF escaneados: texto por OCR
   if(/\.(jpe?g|png|webp|gif|bmp|pdf)$/i.test(file.name) || /^image\//.test(file.type||'')){ openOcrFiles([file]); return; }
   if(/\.telar$/i.test(file.name)){ openProjectFile(file, null); return; } // un proyecto guardado
@@ -9039,6 +9052,11 @@ function loadFile(file){
 
 const dzUpload = document.getElementById('dz-upload');
 const fileInput = document.getElementById('file-upload');
+// En Android y iPhone el selector de archivos solo deja elegir los tipos que el sistema conoce: un .telar
+// (o un .sav o .dta) aparece gris y no se puede tocar. Ahí se permite elegir cualquier archivo y Telar
+// reconoce el tipo al leerlo.
+const IS_MOBILE_PICKER = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+if(IS_MOBILE_PICKER){ fileInput.removeAttribute('accept'); document.getElementById('import-session-input').removeAttribute('accept'); }
 fileInput.addEventListener('change', e=>{ [...e.target.files].forEach(loadFile); e.target.value = ''; });
 dzUpload.addEventListener('dragover', e=>{ e.preventDefault(); dzUpload.classList.add('drag'); });
 dzUpload.addEventListener('dragleave', ()=>dzUpload.classList.remove('drag'));
