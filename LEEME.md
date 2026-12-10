@@ -1,6 +1,6 @@
-# Telar · Asistente de investigación — versión 0.17.6 (beta)
+# Telar · Asistente de investigación — versión 0.17.7 (beta)
 
-Telar integra el análisis de bases de datos y encuestas, relatos fechados, entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
+Telar integra el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
 
 ## Qué hay en esta carpeta
 
@@ -49,7 +49,7 @@ Planillas `.xlsx`, `.xls`, `.ods` y `.csv`; SPSS `.sav`; Stata `.dta` (versiones
 
 ## Texto desde imágenes (OCR)
 
-Las fotos, capturas de pantalla y PDF escaneados se leen con el motor Tesseract, incluido en `vendor/tesseract/`. Se suben desde "Cargar datos", se pegan con Ctrl+V o se abren con el botón **📷 Texto desde imagen (OCR)** de la solapa Relatos. Todo se procesa en la computadora. El OCR funciona con la app publicada o instalada; abriendo `index.html` con doble clic, el navegador no permite cargar el motor.
+Las fotos, capturas de pantalla y PDF escaneados se leen con el motor Tesseract, incluido en `vendor/tesseract/`. Se suben desde "Cargar datos", se pegan con Ctrl+V o se abren con el botón **📷 Texto desde imagen (OCR)** de la solapa Textos. Todo se procesa en la computadora. El OCR funciona con la app publicada o instalada; abriendo `index.html` con doble clic, el navegador no permite cargar el motor.
 
 ## Configurar el formulario de comentarios
 
@@ -102,7 +102,7 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Telar · Asistente de investigación, versión 0.17.6 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
+Telar · Asistente de investigación, versión 0.17.7 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
 
 ## Licencias
 

@@ -1,6 +1,15 @@
 {
  "versiones": [
   {
+   "version": "0.17.7",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "La solapa Relatos pasa a llamarse Textos: además de crónicas fechadas, lee cualquier documento de Word, LibreOffice o .txt párrafo por párrafo (notas, ideas, borradores, fichas de lectura). En los textos sin fecha cada entrada aparece como «Párrafo 1», «Párrafo 2»… en lugar de un guion.",
+    "Corrección: con un proyecto que tenía textos pero ninguna base, la tarjeta de carga mostraba también las opciones de la bienvenida.",
+    "Guía de uso: la solapa Textos explica cómo se leen los documentos con fecha y sin fecha."
+   ]
+  },
+  {
    "version": "0.17.6",
    "fecha": "10/12/2026",
    "novedades": [

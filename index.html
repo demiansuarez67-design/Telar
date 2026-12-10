@@ -234,6 +234,7 @@ table.xt td.res-neg{background:rgba(181,83,60,.17);color:var(--rust-text);font-w
 .stat b{font-weight:600}
 /* inicio: bienvenida cuando el proyecto está vacío */
 .welcome-only{display:none}
+body:not(.telar-welcome) .welcome-only{display:none !important}
 body.telar-welcome .welcome-only{display:block}
 body.telar-welcome .not-welcome,body.telar-welcome #upload-card-toggle,body.telar-welcome #upload-card-toggle ~ .help-btn{display:none !important}
 .hero-big{font-size:1.75rem !important;margin:0 0 6px !important;letter-spacing:-.01em}
@@ -302,7 +303,7 @@ body.telar-welcome #empty-msg .acts{display:none}
     <p id="storage-warning" role="alert" style="display:none;margin:10px 0 0;padding:8px 10px;border:1px solid var(--rust);border-radius:4px;color:var(--rust);font-size:.85rem"></p>
     <div id="upload-body" style="margin-top:6px">
     <div class="up-grid"><div class="up-main">
-    <div class="welcome-only"><h2 class="hero-big">Empezá tu proyecto</h2><p class="hero-lede">Reuní bases de datos, relatos, entrevistas y bibliografía en un mismo lugar, y analizalos juntos.</p></div>
+    <div class="welcome-only"><h2 class="hero-big">Empezá tu proyecto</h2><p class="hero-lede">Reuní bases de datos, textos, entrevistas y bibliografía en un mismo lugar, y analizalos juntos.</p></div>
     <p class="hint not-welcome">Subí uno o varios archivos: planillas (.xlsx, .xls, .ods, .csv), SPSS (.sav), Stata (.dta) o documentos (.docx, .odt, .txt). Después de cargar una tabla vas a poder revisar cómo se leyó cada columna y corregirlo. Las fotos, capturas de pantalla y PDF escaneados se leen con OCR (también podés pegar una captura con Ctrl+V).</p>
     <label class="dz" id="dz-upload" style="display:block">
       <svg class="ico dz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V8M7 13l5-5 5 5M4 4h16"/></svg>
@@ -325,7 +326,7 @@ body.telar-welcome #empty-msg .acts{display:none}
     </div>
     <div id="upload-status" style="margin-top:8px;display:flex;flex-direction:column;gap:14px">
       <div class="upload-group" id="ug-datasets" style="display:none"><div class="upload-group-title">Bases de datos (Excel / CSV / Word con tablas)</div><div class="upload-group-list"></div></div>
-      <div class="upload-group" id="ug-quals" style="display:none"><div class="upload-group-title">Documentos cualitativos (Word narrativo)</div><div class="upload-group-list"></div></div>
+      <div class="upload-group" id="ug-quals" style="display:none"><div class="upload-group-title">Textos</div><div class="upload-group-list"></div></div>
       <div class="upload-group" id="ug-interviews" style="display:none"><div class="upload-group-title">Entrevistas (Word con turnos de habla)</div><div class="upload-group-list"></div></div>
       <div class="upload-group" id="ug-context" style="display:none"><div class="upload-group-title">Series de contexto (año en columnas)</div><div class="upload-group-list"></div></div>
     </div>
@@ -341,7 +342,7 @@ body.telar-welcome #empty-msg .acts{display:none}
   <div id="main-tabs-anchor"></div>
   <nav class="main-tabs" role="tablist" aria-label="Secciones de la app">
     <button type="button" class="main-tab" role="tab" id="tab-graficos" data-panel="graficos" aria-controls="panel-graficos" aria-selected="true">Gráficos</button>
-    <button type="button" class="main-tab" role="tab" id="tab-texto" data-panel="texto" aria-controls="panel-texto" aria-selected="false" tabindex="-1">Relatos<span class="tab-count" id="tab-count-texto"></span></button>
+    <button type="button" class="main-tab" role="tab" id="tab-texto" data-panel="texto" aria-controls="panel-texto" aria-selected="false" tabindex="-1">Textos<span class="tab-count" id="tab-count-texto"></span></button>
     <button type="button" class="main-tab" role="tab" id="tab-entrevistas" data-panel="entrevistas" aria-controls="panel-entrevistas" aria-selected="false" tabindex="-1">Entrevistas<span class="tab-count" id="tab-count-entrevistas"></span></button>
     <button type="button" class="main-tab" role="tab" id="tab-codigos" data-panel="codigos" aria-controls="panel-codigos" aria-selected="false" tabindex="-1">Códigos<span class="tab-count" id="tab-count-codigos"></span></button>
     <button type="button" class="main-tab" role="tab" id="tab-biblio" data-panel="biblio" aria-controls="panel-biblio" aria-selected="false" tabindex="-1">Bibliografía<span class="tab-count" id="tab-count-biblio"></span></button>
@@ -561,13 +562,13 @@ body.telar-welcome #empty-msg .acts{display:none}
   </div>
 
   <div class="main-panel" id="panel-texto" role="tabpanel" aria-labelledby="tab-texto" hidden>
-  <div class="empty-state" id="texto-empty"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay relatos</h3><p>Subí un Word con relatos fechados (por ejemplo, «09/01/2014 – CONFLICTO texto…») para leerlos por fecha, tópico y palabra clave. También podés subir recortes de diarios, fotos o capturas de pantalla, o pegar una captura con Ctrl+V.</p><div class="acts"><button type="button" class="go" data-act="upload">Cargar archivos</button></div></div>
+  <div class="empty-state" id="texto-empty"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay textos</h3><p>Subí un Word, un documento de LibreOffice o un .txt: Telar lo lee párrafo por párrafo. Sirve para crónicas fechadas (por ejemplo, «09/01/2014 – CONFLICTO texto…»), que se ordenan por fecha, tópico y palabra clave, y también para notas, ideas, ensayos o fichas sin fecha. Además podés subir recortes de diarios, fotos o capturas de pantalla, o pegar una captura con Ctrl+V.</p><div class="acts"><button type="button" class="go" data-act="upload">Cargar archivos</button></div></div>
   <section class="card" id="qual-section" style="display:none">
     <h2 id="qual-toggle" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none">
-      <span id="qual-caret">▾</span> Documentos cualitativos (Word)
+      <span id="qual-caret">▾</span> Textos (Word, LibreOffice o .txt)
     </h2>
     <div id="qual-body">
-    <p class="hint helptext" data-help-for="qual-toggle">Relatos narrativos cargados para triangulación. En la tabla de registros (solapa Gráficos), las filas de un año con documento cargado muestran un botón "Contexto" con el fragmento del relato de esa fecha.</p>
+    <p class="hint helptext" data-help-for="qual-toggle">Textos cargados desde Word, LibreOffice o .txt, leídos párrafo por párrafo. Si un párrafo empieza con una fecha, se ordena por fecha, tópico y palabra clave; los textos sin fecha (notas, ideas, ensayos) se leen igual y se pueden buscar, codificar y llevar al informe. En la tabla de registros (solapa Gráficos), las filas de un año con documento cargado muestran un botón "Contexto" con el fragmento del relato de esa fecha.</p>
     <div class="adv-controls">
       <div class="field"><label>Documento</label><select id="qual-doc"></select></div>
       <div class="field"><label>Mes</label><select id="qual-month"><option value="">Todos</option>
@@ -638,7 +639,7 @@ body.telar-welcome #empty-msg .acts{display:none}
   <div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="go" id="cd-btn">📖 Codificar con diccionario</button><span class="hint" style="margin:0">Reglas de palabras que proponen códigos en relatos y entrevistas, para revisar y aplicar.</span></div>
   <section class="card" id="cb-section" style="display:none">
     <h2 id="cb-title">Sistema de códigos</h2>
-    <p class="hint helptext" data-help-for="cb-title">Los códigos que asignás en las solapas Relatos y Entrevistas (con "✎ Codificar"). Podés ordenarlos en jerarquía (un código dentro de otro), cambiarles el color, escribir su definición —que va al anexo como libro de códigos— o fusionar dos códigos en uno. Los cambios se aplican a todas las codificaciones. El sistema de códigos se guarda en el proyecto y viaja con el perfil, para que un equipo use los mismos códigos.</p>
+    <p class="hint helptext" data-help-for="cb-title">Los códigos que asignás en las solapas Textos y Entrevistas (con "✎ Codificar"). Podés ordenarlos en jerarquía (un código dentro de otro), cambiarles el color, escribir su definición —que va al anexo como libro de códigos— o fusionar dos códigos en uno. Los cambios se aplican a todas las codificaciones. El sistema de códigos se guarda en el proyecto y viaja con el perfil, para que un equipo use los mismos códigos.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" class="go" id="cb-new">+ Nuevo código</button>
       <button type="button" class="mini-export" id="cb-xlsx">⭳ Libro de códigos (Excel)</button>
@@ -799,9 +800,9 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.6';
+const APP_VERSION = '0.17.7';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '0.14.8.3';
+const GUIA_VERSION = '0.14.8.4';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 const APP_CHANNEL = 'beta';
 const APP_LABEL = 'Telar ' + APP_VERSION + ' ' + APP_CHANNEL;
@@ -4419,7 +4420,7 @@ function buildAnnexHtml(){
       const noTopic = doc.entries.filter(e=>e.exact && !entryTopics(e).length).length;
       h += `<p><strong>${esc(doc.label)}</strong> (archivo: ${esc(doc.sourceFile||doc.label)}): ${doc.entries.length} párrafos, ${dated} con fecha explícita.${Object.keys(counts).length ? ' Tópicos: '+Object.entries(counts).map(([k,v])=>esc(k)+' ('+v+')').join(', ')+(noTopic ? `; ${noTopic} párrafo(s) con fecha sin tópico` : '')+'.' : ''}${Object.keys(kwc).length ? ' Palabras clave: '+Object.entries(kwc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+' ('+v+')').join(', ')+'.' : ''}${doc.entries.some(e=>e.yearTypo) ? ` ${doc.entries.filter(e=>e.yearTypo).length} fecha(s) con el año mal escrito se tomaron con el año del documento.` : ''}</p>`;
     });
-    h += project.noTopics ? '<p>El proyecto no usa tópicos: los relatos se leen solo por fecha.</p>' : ((project.topics||[]).length ? `<p>Tópicos definidos en el proyecto: ${project.topics.map(esc).join(', ')}. Las etiquetas en mayúsculas del encabezado de cada relato se clasifican como tópicos o palabras clave según esta lista; un relato puede tener varios de cada uno. Se reconocen sin distinguir tildes.${Object.keys(project.topicAliases||{}).length ? ' Variantes unificadas por error de tipeo: '+Object.entries(project.topicAliases).map(([a,t])=>esc(a)+' → '+esc(t)).join(', ')+'.' : ''}</p>` : '');
+    h += project.noTopics ? '<p>El proyecto no usa tópicos: los textos se leen por fecha (si la tienen) o párrafo por párrafo.</p>' : ((project.topics||[]).length ? `<p>Tópicos definidos en el proyecto: ${project.topics.map(esc).join(', ')}. Las etiquetas en mayúsculas del encabezado de cada relato se clasifican como tópicos o palabras clave según esta lista; un relato puede tener varios de cada uno. Se reconocen sin distinguir tildes.${Object.keys(project.topicAliases||{}).length ? ' Variantes unificadas por error de tipeo: '+Object.entries(project.topicAliases).map(([a,t])=>esc(a)+' → '+esc(t)).join(', ')+'.' : ''}</p>` : '');
   }
   const ivs = Object.values(interviews);
   if(ivs.length){
@@ -4531,8 +4532,8 @@ function qualSegments(sourceKey){
         if(en.mes) attrs['Mes'] = MESES[en.mes-1];
         if(entryKeywords(en).length) attrs['Palabra clave'] = entryKeywords(en);
         const qk = docKeyOf(doc), qi = doc.entries.indexOf(en);
-        (en.sel||[]).forEach(c=>segs.push({ref:'q:'+qk+':'+qi+':'+c.s+':'+c.e, source:'Relatos de Word', doc: doc.label, text: en.texto.slice(c.s, c.e), codes: c.codes.slice(), attrs: Object.assign({}, attrs), when: [en.dia, en.mes, en.anio || doc.year].filter(Boolean).join('/')}));
-        segs.push({ref:'q:'+qk+':'+qi, source:'Relatos de Word', doc: doc.label, text: en.cuerpo || en.texto, codes: [...new Set(entryTopics(en).concat(en.codes||[]))], attrs,
+        (en.sel||[]).forEach(c=>segs.push({ref:'q:'+qk+':'+qi+':'+c.s+':'+c.e, source:'Textos', doc: doc.label, text: en.texto.slice(c.s, c.e), codes: c.codes.slice(), attrs: Object.assign({}, attrs), when: [en.dia, en.mes, en.anio || doc.year].filter(Boolean).join('/')}));
+        segs.push({ref:'q:'+qk+':'+qi, source:'Textos', doc: doc.label, text: en.cuerpo || en.texto, codes: [...new Set(entryTopics(en).concat(en.codes||[]))], attrs,
           when: [en.dia, en.mes, en.anio || doc.year].filter(Boolean).join('/')});
       });
     });
@@ -5369,7 +5370,7 @@ function renderCodebookPanel(){
       <td>${own}${tot!==own ? ` <span style="color:var(--sub);font-size:.75rem">(${tot} con subcódigos)</span>` : ''}</td>
       <td style="white-space:normal;max-width:340px;font-size:.8rem;color:var(--sub)">${esc((c.memo||'').slice(0,160))}${(c.memo||'').length>160 ? '…' : ''}</td>
       <td style="white-space:nowrap"><button type="button" class="mini-export cb-edit" data-n="${esc(n)}" title="Renombrar, mover, color, definición o fusionar">✎</button> <button type="button" class="mini-export cb-frag" data-n="${esc(n)}" title="Ver sus fragmentos" ${tot?'':'disabled'}>⇢</button> <button type="button" class="mini-export cb-del" data-n="${esc(n)}" title="Eliminar" style="color:var(--rust)">🗑</button></td></tr>`;
-  }).join('')}</tbody></table>` : '<p class="empty" style="padding:14px 0">Todavía no hay códigos. Creá uno con "+ Nuevo código", o activá "✎ Codificar" en las solapas Relatos o Entrevistas y seleccioná un fragmento.</p>';
+  }).join('')}</tbody></table>` : '<p class="empty" style="padding:14px 0">Todavía no hay códigos. Creá uno con "+ Nuevo código", o activá "✎ Codificar" en las solapas Textos o Entrevistas y seleccioná un fragmento.</p>';
   wrap.querySelectorAll('.cb-edit').forEach(b=>b.onclick = ()=>openCodeEditor(b.dataset.n));
   wrap.querySelectorAll('.cb-frag').forEach(b=>b.onclick = ()=>{
     codesMode = 'frag'; document.getElementById('codes-source').value = '__all__'; renderCodesUI();
@@ -6144,7 +6145,7 @@ function renderWordsUI(){
   const hasRel = Object.values(qualDocs).some(d=>d.entries.length), hasIv = Object.keys(interviews).length>0;
   sec.style.display = hasRel || hasIv ? '' : 'none'; if(!hasRel && !hasIv) return;
   const src = document.getElementById('wa-source'), prev = src.value;
-  src.innerHTML = (hasRel ? '<option value="rel">Relatos</option>' : '') + (hasIv ? '<option value="ivr">Entrevistas: respuestas</option><option value="iva">Entrevistas: todas las intervenciones</option>' : '');
+  src.innerHTML = (hasRel ? '<option value="rel">Textos</option>' : '') + (hasIv ? '<option value="ivr">Entrevistas: respuestas</option><option value="iva">Entrevistas: todas las intervenciones</option>' : '');
   if([...src.options].some(o=>o.value===prev)) src.value = prev;
   waControls();
 }
@@ -6341,7 +6342,7 @@ function mindFromCodes(){
 function mindFromTopics(){
   const t = new Map();
   Object.values(qualDocs).forEach(d=>d.entries.forEach(e=>(e.topicos||[]).forEach(tp=>{ if(!t.has(tp)) t.set(tp, {n:0, kw:new Map()}); const x = t.get(tp); x.n++; (e.keywords||[]).forEach(k=>x.kw.set(k, (x.kw.get(k)||0)+1)); })));
-  return {label: 'Relatos', children: [...t.entries()].sort((a,b)=>b[1].n-a[1].n).map(([tp, x])=>({label: tp, n: x.n, children: [...x.kw.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 7).map(([k,n])=>({label: k, n, children: []}))}))};
+  return {label: 'Textos', children: [...t.entries()].sort((a,b)=>b[1].n-a[1].n).map(([tp, x])=>({label: tp, n: x.n, children: [...x.kw.entries()].sort((a,b)=>b[1]-a[1]).slice(0, 7).map(([k,n])=>({label: k, n, children: []}))}))};
 }
 function mindFromWord(term){
   const t = term.trim().toLowerCase(), pre = t.endsWith('*'), base = pre ? t.slice(0,-1) : t;
@@ -6398,7 +6399,7 @@ function renderMindUI(){
   const sec = document.getElementById('mind-section'); if(!sec) return;
   const opts = [];
   if(Object.keys(mindCodeCounts()).length) opts.push(['codes','Sistema de códigos']);
-  if(Object.values(qualDocs).some(d=>d.entries.some(e=>(e.topicos||[]).length))) opts.push(['topics','Relatos: tópicos y sus actores']);
+  if(Object.values(qualDocs).some(d=>d.entries.some(e=>(e.topicos||[]).length))) opts.push(['topics','Textos: tópicos y sus actores']);
   if(Object.values(qualDocs).some(d=>d.entries.length) || Object.keys(interviews).length) opts.push(['word','Una palabra y lo que la rodea']);
   if(mindBases().length) opts.push(['base','Base de datos: dos columnas']);
   sec.style.display = opts.length ? '' : 'none'; if(!opts.length) return;
@@ -6410,7 +6411,7 @@ function runMind(keepCollapsed){
   if(!keepCollapsed) mindCollapsed = new Set();
   let root, desc;
   if(src==='codes'){ root = mindFromCodes(); desc = 'Sistema de códigos: cada rama es un código padre y sus subcódigos; entre paréntesis, la cantidad de veces que se usó.'; }
-  else if(src==='topics'){ root = mindFromTopics(); desc = 'Relatos: cada rama es un tópico (entre paréntesis, la cantidad de relatos) con las palabras clave (actores) que más aparecen en sus relatos.'; }
+  else if(src==='topics'){ root = mindFromTopics(); desc = 'Textos: cada rama es un tópico (entre paréntesis, la cantidad de relatos) con las palabras clave (actores) que más aparecen en sus relatos.'; }
   else if(src==='word'){ const term = document.getElementById('mm-term').value.trim(); if(!term){ out.innerHTML = '<p class="empty">Escribí una palabra (con * para incluir variantes: "despid*").</p>'; return; }
     root = mindFromWord(term); desc = `"${term}" en ${root.sentences} oraciones de relatos y entrevistas: cada rama es una palabra que aparece en las mismas oraciones (entre paréntesis, en cuántas), y sus hojas, las palabras que acompañan a ambas.`; }
   else { const a = document.getElementById('mm-colA').value, b = document.getElementById('mm-colB').value; if(!a || !b || a===b){ out.innerHTML = '<p class="empty">Elegí dos columnas distintas.</p>'; return; }
@@ -6889,7 +6890,7 @@ async function dictTextFromFile(file){
 }
 function openCodeDictDialog(){
   const hasRel = Object.values(qualDocs).some(d=>d.entries.length), hasIv = Object.keys(interviews).length>0;
-  if(!hasRel && !hasIv){ showModal('Codificar con un diccionario', '<p class="empty">Hace falta cargar relatos o entrevistas.</p>'); return; }
+  if(!hasRel && !hasIv){ showModal('Codificar con un diccionario', '<p class="empty">Hace falta cargar textos o entrevistas.</p>'); return; }
   const text = project.codeDict || suggestDictFromCodebook() || 'Despidos: despid*, cesant*, telegrama\nAtraso salarial: atraso, "falta de pago", adeud*, aguinaldo';
   showModal('Codificar con un diccionario', `
     <p class="hint">Una regla por línea: <code>Código: palabra, prefijo*, "frase exacta"</code>. Telar busca cada regla en las oraciones y propone codificar la oración completa; no distingue mayúsculas ni tildes. Las propuestas se revisan antes de aplicarlas. ${glLink('diccionario','¿Cómo usarlo bien?')}</p>
@@ -6899,7 +6900,7 @@ function openCodeDictDialog(){
       <span class="hint" id="cd-file-msg" style="margin:0">Texto, Word, LibreOffice, Excel o CSV: una regla por línea, o en una planilla el código en la primera columna y las palabras en las siguientes.</span>
     </div>
     <div class="adv-controls" style="margin-top:6px">
-      <div class="field"><label>Buscar en</label><select id="cd-src">${hasRel ? '<option value="rel">Relatos</option>' : ''}${hasIv ? '<option value="iv">Entrevistas (respuestas)</option>' : ''}${hasRel && hasIv ? '<option value="all">Relatos y entrevistas</option>' : ''}</select></div>
+      <div class="field"><label>Buscar en</label><select id="cd-src">${hasRel ? '<option value="rel">Textos</option>' : ''}${hasIv ? '<option value="iv">Entrevistas (respuestas)</option>' : ''}${hasRel && hasIv ? '<option value="all">Relatos y entrevistas</option>' : ''}</select></div>
       <button class="go" id="cd-run" style="align-self:flex-end">Buscar coincidencias</button>
       <button class="mini-export" id="cd-cmp" style="align-self:flex-end" title="Si ya codificaste a mano con estos códigos, mide cuánto coinciden las reglas con tu criterio">Comparar con lo ya codificado</button>
       ${codebook().length ? '<button class="mini-export" id="cd-sug" style="align-self:flex-end">Proponer reglas desde el libro de códigos</button>' : ''}
@@ -7337,7 +7338,7 @@ function ocrSaveAsRelato(o){
     key = uniqueKey(qualDocs, 'qual_recortes_ocr', 'Recortes (OCR)');
     qualDocs[key] = {label: 'Recortes (OCR)', year: o.y || null, entries: [], sourceFile: 'Recortes (OCR)'};
     const st = addStatusLine('', 'quals'); st.dataset.key = key;
-    st.innerHTML = `<span>✓ Relatos: "Recortes (OCR)" — textos obtenidos de imágenes</span><button class="del-btn" title="Quitar">✕</button>`;
+    st.innerHTML = `<span>✓ Textos: "Recortes (OCR)" — obtenidos de imágenes</span><button class="del-btn" title="Quitar">✕</button>`;
     st.querySelector('.del-btn').onclick = ()=>{ delete qualDocs[key]; st.remove(); updateUploadToggle(); renderQualUI(); updateMainTabCounts(); persistSession(); };
   }
   const doc = qualDocs[key];
@@ -7802,7 +7803,7 @@ function renderQualTopicChecks(){
   if(project.noTopics && !list.length){
     wrap.innerHTML = `<span class="hint" style="margin:0">Este proyecto no usa tópicos.</span> ${actions}`;
   } else if(!list.length){
-    wrap.innerHTML = `<span class="hint" style="margin:0">Sin tópicos definidos: los relatos se leen solo por fecha.</span> ${actions}`;
+    wrap.innerHTML = `<span class="hint" style="margin:0">Sin tópicos definidos: los textos se leen por fecha (si la tienen) o párrafo por párrafo.</span> ${actions}`;
   } else {
     wrap.innerHTML = list.map(t=>`<label class="chk-opt"><input type="checkbox" class="qual-topic-chk" value="${esc(t)}" ${prev.has(t)?'checked':''}>${esc(t)} <span class="tp-count" data-topic="${esc(t)}" style="color:var(--sub)"></span></label>`).join('')
       + `<label class="chk-opt" title="Párrafos con fecha que no tienen ningún tópico"><input type="checkbox" class="qual-topic-chk" value="__none__" ${prev.has('__none__')?'checked':''}><em>(sin tópico)</em> <span class="tp-count" data-topic="__none__" style="color:var(--sub)"></span></label> ${actions}`;
@@ -7884,7 +7885,7 @@ function applyProfile(p, sources, keepCodebook){
 
 /* ===== MÓDULOS DEL PROYECTO (inicio) ===== */
 // Cada proyecto elige qué partes usa; las que no, se ocultan para simplificar la pantalla
-const MODULES = [['relatos','Relatos (crónicas fechadas)','tab-texto'], ['entrevistas','Entrevistas','tab-entrevistas'], ['codigos','Códigos, análisis de palabras y mapas mentales','tab-codigos'], ['biblio','Bibliografía','tab-biblio'], ['conflicto','Indicadores y red de actores (en Gráficos)',null], ['encuesta','Comparar grupos y regresión (en Gráficos)',null]];
+const MODULES = [['relatos','Textos (crónicas, notas y documentos)','tab-texto'], ['entrevistas','Entrevistas','tab-entrevistas'], ['codigos','Códigos, análisis de palabras y mapas mentales','tab-codigos'], ['biblio','Bibliografía','tab-biblio'], ['conflicto','Indicadores y red de actores (en Gráficos)',null], ['encuesta','Comparar grupos y regresión (en Gráficos)',null]];
 function moduleOn(k){ return !(project.modules && project.modules[k]===false); }
 function applyModules(){
   MODULES.forEach(([k,,tab])=>{ if(tab){ const b = document.getElementById(tab); if(b) b.hidden = !moduleOn(k); } });
@@ -8403,11 +8404,11 @@ document.getElementById('qual-report-btn').addEventListener('click', ()=>{
   const critHtml = `<p style="font-size:.85rem;color:#555;font-style:italic">Documento: ${esc(docLabel)}${monthF?' — Mes: '+MESES[parseInt(monthF)-1]:''}${search?' — Búsqueda: "'+esc(search)+'"':''}${topics.length?' — Tópico(s): '+esc(topics.join(', ')):''}. ${lastQualList.length} entrada(s).</p>`;
   const entriesHtml = lastQualList.map(en=>`
     <div style="border-left:3px solid #2F6B6E;background:#f4f4f2;padding:8px 12px;margin-bottom:8px">
-      <strong>${en._doc?esc(en._doc)+' — ':''}${en.mes?MESES[en.mes-1]:'—'}${en.dia?' · día '+en.dia:''}</strong>
+      <strong>${en._doc?esc(en._doc)+' — ':''}${en.mes?MESES[en.mes-1]:(en._i!=null?'Párrafo '+(en._i+1):'')}${en.dia?' · día '+en.dia:''}</strong>
       ${entryTopics(en).length||entryKeywords(en).length?` <em style="font-size:.8rem">(${entryTopics(en).concat(entryKeywords(en)).map(esc).join(' — ')})</em>`:''}
       <p style="margin:4px 0 0">${esc(en.cuerpo||en.texto)}</p>
     </div>`).join('');
-  const title = 'Relatos cualitativos'+(topics.length?' — '+topics.join(', '):'')+(search?' — "'+search+'"':'');
+  const title = 'Textos'+(topics.length?' — '+topics.join(', '):'')+(search?' — "'+search+'"':'');
   addToReport({type:'qual', title, html: critHtml+entriesHtml, citation: `Extraído con "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}. Filtros: documento=${docLabel}${monthF?', mes='+MESES[parseInt(monthF)-1]:''}${search?', búsqueda="'+search+'"':''}${topics.length?', tópicos='+topics.join('/'):''}. n=${lastQualList.length} entradas.`});
   const btn = document.getElementById('qual-report-btn'); const orig = btn.textContent;
   btn.textContent = '✓ Agregado ('+lastQualList.length+' entradas)';
@@ -8417,7 +8418,7 @@ document.getElementById('qual-report-btn').addEventListener('click', ()=>{
 document.getElementById('report-fab-btn').addEventListener('click', ()=>{
   const body = (reportItems.length ? reportItems.map((item,i)=>
     `<div style="border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <span>${esc(item.title)} <span style="color:var(--sub);font-size:.8rem">(${item.type==='chart'?'gráfico':item.type==='qual'?'relatos cualitativos':item.type==='refs'?(item.refIds.length+' referencia'+(item.refIds.length===1?'':'s')):'tabla cruzada'})</span></span>
+      <span>${esc(item.title)} <span style="color:var(--sub);font-size:.8rem">(${item.type==='chart'?'gráfico':item.type==='qual'?'textos':item.type==='refs'?(item.refIds.length+' referencia'+(item.refIds.length===1?'':'s')):'tabla cruzada'})</span></span>
       <button class="del-btn" data-rm="${i}">✕</button>
     </div>`).join('') : '<p class="empty">Todavía no agregaste nada — usá el botón "📌 Agregar al informe" en cualquier gráfico o tabla cruzada.</p>')
     + (reportItems.length ? `<div id="src-editor-wrap" style="margin-top:12px"></div><p class="hint" style="margin:6px 0 0">La fuente aparece arriba y al pie del informe. Si no marcás nada, no se muestra.</p>` : '')
@@ -8856,7 +8857,7 @@ function loadWordFile(file, statusEl, opts={}){
         qualDocs[key] = {label: file.name.replace(/\.docx$/i,''), year: fileYear, entries, sourceFile: file.name};
         logEvent('carga', `Se cargó el documento de texto «${file.name}»: ${entries.length} párrafos, ${exactDates} con fecha explícita.`);
         const conTopicoCount = entries.filter(e=>e.topico).length;
-        statusEl.innerHTML = `<span>✓ Documento cualitativo (${entries.length} entradas${exactDates?`, ${exactDates} con fecha exacta`:''}${conTopicoCount?`, ${conTopicoCount} con tópico/palabra clave`:''}${fileYear?', año '+fileYear:''}) — "${file.name}"</span><button class="del-btn">✕</button>`;
+        statusEl.innerHTML = `<span>✓ Texto (${entries.length} párrafos${exactDates?`, ${exactDates} con fecha exacta`:''}${conTopicoCount?`, ${conTopicoCount} con tópico/palabra clave`:''}${fileYear?', año '+fileYear:''}) — "${file.name}"</span><button class="del-btn">✕</button>`;
         statusEl.querySelector('.del-btn').onclick = ()=>{ delete qualDocs[key]; statusEl.remove();updateUploadToggle(); renderQualUI(); };
         renderQualUI();
         setCollapsibleState('qual-body','qual-caret','block',true);
@@ -8908,7 +8909,7 @@ function renderQualUI(){
     document.getElementById('qual-list').innerHTML = list.length ? list.map(en=>
       `<div style="padding:10px 0;border-bottom:1px solid var(--line)">
         ${pinButton('q:'+en._k+':'+en._i)}
-        <strong style="color:var(--teal-text)">${sel.value==='__all__'?esc(en._doc)+' — ':''}${en.mes?MESES[en.mes-1]:'—'}${en.dia?' · día '+en.dia:''}${en.exact?' <span style="color:var(--sub);font-weight:400;font-size:.72rem">(fecha exacta)</span>':''}</strong>
+        <strong style="color:var(--teal-text)">${sel.value==='__all__'?esc(en._doc)+' — ':''}${en.mes?MESES[en.mes-1]:'Párrafo '+(en._i+1)}${en.dia?' · día '+en.dia:''}${en.exact?' <span style="color:var(--sub);font-weight:400;font-size:.72rem">(fecha exacta)</span>':''}</strong>
         ${entryChips(en, null)}${en.ocr ? `<div style="margin-top:3px;font-size:.72rem;color:var(--sub)">OCR${en.ocr.medio ? ' · '+esc(en.ocr.medio) : ''} · ${esc(en.ocr.archivo)} <button type="button" class="gl-link ocr-src" data-k="${esc(en._k)}" data-i="${en._i}">📷 ver original</button></div>` : ''}
         <p style="margin:6px 0 0;font-size:.87rem">${renderCodableText('q:'+en._k+':'+en._i, (document.getElementById('qual-search').value||'').trim())}</p>${itemCodeChips('q:'+en._k+':'+en._i)}
       </div>`).join('') : '<p class="empty">Sin resultados para ese filtro.</p>';
@@ -10668,7 +10669,7 @@ function renderCodesUI(){
   const sel = document.getElementById('codes-source');
   const prev = sel.value;
   const opts = ['<option value="__all__">Todas las fuentes</option>'];
-  if(Object.keys(qualDocs).length) opts.push('<option value="__word__">Relatos de Word (tópicos como códigos)</option>');
+  if(Object.keys(qualDocs).length) opts.push('<option value="__word__">Textos (tópicos como códigos)</option>');
   if(Object.keys(interviews).length) opts.push('<option value="__int__">Entrevistas</option>');
   Object.entries(datasets).forEach(([k,ds])=>{ if(isCodingMatrix(ds)) opts.push(`<option value="${esc(k)}">${esc(ds.label)}</option>`); });
   sel.innerHTML = opts.join('');
@@ -11865,7 +11866,7 @@ async function buildDiagnostic(withColumns){
     L.push(`Base ${i+1}: archivo .${ext}, ${ds.rows.length} filas, ${(ds.allCols||ds.columns||[]).length} columnas; tipos: `+Object.entries(roles).map(([r,n])=>r+' '+n).join(', ')+(weightColumn(ds)?'; con ponderador':'')+((ds.schema&&ds.schema.sets||[]).length?'; preguntas de respuesta múltiple: '+ds.schema.sets.length:''));
     if(withColumns) L.push('   columnas: '+(ds.allCols||[]).map(c=>c+' ('+((ds.schema.cols[c]||{}).role||'?')+')').join(', '));
   });
-  Object.values(qualDocs).forEach((d,i)=>L.push(`Relatos ${i+1}: ${d.entries.length} párrafos, ${d.entries.filter(e=>e.exact).length} con fecha, ${d.entries.filter(e=>e.yearTypo).length} con año mal escrito`));
+  Object.values(qualDocs).forEach((d,i)=>L.push(`Textos ${i+1}: ${d.entries.length} párrafos, ${d.entries.filter(e=>e.exact).length} con fecha, ${d.entries.filter(e=>e.yearTypo).length} con año mal escrito`));
   Object.values(interviews).forEach((iv,i)=>L.push(`Entrevista ${i+1}: ${iv.turns.length} intervenciones, ${Object.keys(iv.speakers).length} hablantes, ${iv.implicitCount} sin etiqueta, ${(iv.pseudo||[]).length} seudónimos`));
   L.push(`Códigos: ${codebook().length} · Referencias: ${references.length} · Elementos en el informe: ${reportItems.length} · Tópicos: ${(project.topics||[]).length}`);
   L.push(''); L.push('Errores recientes: '+(recentErrors.length ? '' : 'ninguno'));
@@ -11895,7 +11896,7 @@ function openFeedback(){
   document.getElementById('fb-to-problem').onclick = ()=>openProblemReport();
 }
 async function openProblemReport(){
-  showModal('Informe de problema', `<p class="hint">Este resumen sirve para encontrar la causa de un problema. <strong>No incluye tus datos</strong>: solo la versión, el navegador, cuántas bases, relatos y entrevistas hay cargadas, qué tipos de columna tienen y los últimos errores técnicos. Revisalo antes de enviarlo.</p>
+  showModal('Informe de problema', `<p class="hint">Este resumen sirve para encontrar la causa de un problema. <strong>No incluye tus datos</strong>: solo la versión, el navegador, cuántas bases, textos y entrevistas hay cargadas, qué tipos de columna tienen y los últimos errores técnicos. Revisalo antes de enviarlo.</p>
     <div class="field" style="max-width:100%;margin-bottom:8px"><label>¿Qué estabas haciendo y qué pasó? (opcional)</label><textarea id="pr-desc" class="bib-ta" rows="3"></textarea></div>
     <label class="chk-opt" style="white-space:normal;margin-bottom:8px"><input type="checkbox" id="pr-cols"> Incluir los nombres de las columnas (ayuda si el problema es al leer un archivo; no incluye valores)</label>
     <textarea id="pr-text" class="bib-ta" rows="12" readonly style="font-family:monospace;font-size:.78rem"></textarea>
@@ -11912,7 +11913,7 @@ async function openProblemReport(){
 }
 function openAbout(){
   showModal('Telar '+APP_VERSION+' — versión beta', `
-    <p><strong>Telar · Asistente de investigación</strong> integra en una sola herramienta el análisis de bases de datos y encuestas, relatos fechados, entrevistas y codificación cualitativa, con trazabilidad metodológica.</p>
+    <p><strong>Telar · Asistente de investigación</strong> integra en una sola herramienta el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas y codificación cualitativa, con trazabilidad metodológica.</p>
     <p><strong>Qué significa "beta".</strong> La app ya se puede usar para trabajar: sus cálculos están verificados contra software estadístico de referencia (SciPy, statsmodels, samplics, scikit-learn). Pero todavía es una versión de prueba: puede tener errores, algunas funciones pueden cambiar y la forma de guardar los proyectos puede evolucionar. Por eso conviene guardar el proyecto en un archivo cada tanto (💾 Guardar) como respaldo.</p>
     <p><strong>Privacidad.</strong> Todo se procesa en tu computadora: los archivos no se suben a ningún servidor. Lo que hacés queda guardado solo en este navegador (salvo en modo privado). La única consulta externa es la búsqueda opcional de datos bibliográficos en CrossRef.</p>
     <p><strong>Cómo citarla.</strong> ${esc(APP_LABEL)} — la versión figura también en cada informe, anexo y archivo exportado.</p>
