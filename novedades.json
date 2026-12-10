@@ -1,6 +1,13 @@
 {
  "versiones": [
   {
+   "version": "0.17.3",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Celulares y tabletas: el botón Abrir usaba un selector de archivos que, en Android, solo mostraba archivos con tipo reconocido, y un .telar aparecía como «archivo BIN» en gris. Ahora usa el selector común y el proyecto se puede elegir. Guardar descarga una copia del proyecto."
+   ]
+  },
+  {
    "version": "0.17.2",
    "fecha": "10/12/2026",
    "novedades": [

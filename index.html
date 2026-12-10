@@ -797,7 +797,7 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.2';
+const APP_VERSION = '0.17.3';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8.2';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -5719,7 +5719,10 @@ function loadTxtFile(file, statusEl){
 const TELAR_EXT = '.telar';
 const BACKUP_DAYS = 7;
 const fileState = {handle:null, name:'', auto:false, protected:false, password:null, savedAt:null, dirty:false, writing:false, lastAuto:0, timer:null, needsPermission:false, quiet:false};
-function canUseFilePicker(){ return typeof window.showSaveFilePicker==='function' && typeof window.showOpenFilePicker==='function'; }
+// En Android, Chrome también ofrece estos selectores, pero filtran por tipo MIME: un .telar (que el sistema
+// ve como "archivo BIN") queda en gris y no se puede elegir. En celulares y tabletas se usa el selector común.
+function isMobilePicker(){ return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1); }
+function canUseFilePicker(){ return !isMobilePicker() && typeof window.showSaveFilePicker==='function' && typeof window.showOpenFilePicker==='function'; }
 function projectSlug(){ return (normColName(project.name||'proyecto').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')) || 'proyecto'; }
 function projectHasContent(){ return Object.keys(datasets).length + Object.keys(qualDocs).length + Object.keys(interviews).length + references.length > 0; }
 async function projectFileText(password){
@@ -5828,7 +5831,7 @@ function openSaveDialog(opts){
   showModal(opts.as ? 'Guardar el proyecto como…' : 'Guardar el proyecto', `
     <p class="hint">Guarda todo el proyecto (datos, configuración, códigos, notas, informe y referencias) en un archivo <strong>.telar</strong>. Sirve como respaldo, para pasarlo a otra computadora o para compartirlo. Se abre con <strong>📂 Abrir</strong>.</p>
     ${picker ? `<label class="chk-opt" style="white-space:normal;margin-bottom:8px"><input type="checkbox" id="exp-auto" ${fileState.auto || !fileState.name ? 'checked' : ''}> Guardar automáticamente en este archivo mientras trabajo</label>`
-      : `<p class="hint">Este navegador descarga una copia nueva cada vez que guardás. En Chrome o Edge se puede guardar siempre sobre el mismo archivo, y automáticamente.</p>`}
+      : `<p class="hint">Este navegador descarga una copia nueva cada vez que guardás. En Chrome o Edge de computadora se puede guardar siempre sobre el mismo archivo, y automáticamente.</p>`}
     <label class="chk-opt" style="white-space:normal;margin-bottom:8px"><input type="checkbox" id="exp-protect" ${can?'':'disabled'} ${fileState.protected?'checked':''}> Proteger con contraseña (recomendado si contiene entrevistas o datos personales)</label>
     <div id="exp-pass-wrap" style="display:${fileState.protected?'block':'none'};margin-bottom:10px">
       <div class="field" style="max-width:100%;margin-bottom:6px"><label>Contraseña (mínimo 8 caracteres)</label><input type="password" id="exp-pass" autocomplete="new-password"></div>
@@ -9055,8 +9058,7 @@ const fileInput = document.getElementById('file-upload');
 // En Android y iPhone el selector de archivos solo deja elegir los tipos que el sistema conoce: un .telar
 // (o un .sav o .dta) aparece gris y no se puede tocar. Ahí se permite elegir cualquier archivo y Telar
 // reconoce el tipo al leerlo.
-const IS_MOBILE_PICKER = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || !!(navigator.userAgentData && navigator.userAgentData.mobile) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-if(IS_MOBILE_PICKER){ fileInput.removeAttribute('accept'); document.getElementById('import-session-input').removeAttribute('accept'); }
+if(isMobilePicker()){ fileInput.removeAttribute('accept'); document.getElementById('import-session-input').removeAttribute('accept'); }
 fileInput.addEventListener('change', e=>{ [...e.target.files].forEach(loadFile); e.target.value = ''; });
 dzUpload.addEventListener('dragover', e=>{ e.preventDefault(); dzUpload.classList.add('drag'); });
 dzUpload.addEventListener('dragleave', ()=>dzUpload.classList.remove('drag'));
