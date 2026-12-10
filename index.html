@@ -797,7 +797,7 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.0';
+const APP_VERSION = '0.17.1';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
@@ -1564,7 +1564,7 @@ function buildChartCitation(chartId, title){
     const mode = document.getElementById('cross-mode').value;
     const modeLabel = {count:'cantidad', row:'% de fila', col:'% de columna', total:'% del total'}[mode];
     const statsP = document.querySelector('#cross-table-wrap > p.hint');
-    details = `Tabla cruzada mostrando ${modeLabel}. ${statsP ? statsP.textContent : ''} `;
+    details = `Tabla cruzada mostrando ${modeLabel}. ${statsP ? statsP.textContent.replace('por encima (▲) o por debajo (▼)', 'por encima (fondo petróleo) o por debajo (fondo óxido)') : ''} `;
   }
   return `"${title}" — ${ds.label}. ${details}${getFilterSummary()}. Generado con "${APP_LABEL}", ${new Date().toLocaleDateString('es-AR')}.`;
 }
@@ -8270,6 +8270,15 @@ function addToReport(item){
   updateReportFab(); persistSession();
 }
 
+// Las flechas ▲▼ y las fichas de la tabla cruzada ayudan a leer en pantalla; en el informe quedan
+// solo los colores de las celdas y la nota completa (que nombra los colores en lugar de las flechas).
+function reportTableHtml(html){
+  if(!html || html.indexOf('res-mark')<0 && html.indexOf('xt-summary')<0 && html.indexOf('(▲)')<0) return html;
+  const t = document.createElement('template'); t.innerHTML = html;
+  t.content.querySelectorAll('.res-mark, .xt-summary').forEach(el=>el.remove());
+  t.content.querySelectorAll('p').forEach(el=>{ if(el.innerHTML.indexOf('(▲)')>=0) el.innerHTML = el.innerHTML.replace('por encima (▲) o por debajo (▼)', 'por encima (fondo petróleo) o por debajo (fondo óxido)'); });
+  return t.innerHTML;
+}
 function buildReportHtml(fmt='html'){ // fmt: 'html' | 'docx' | 'pdf'
   // el anexo metodológico, si está, va al final
   const ax = reportItems.filter(it=>it.ref==='annex'); if(ax.length){ reportItems = reportItems.filter(it=>it.ref!=='annex').concat(ax); }
@@ -8279,7 +8288,7 @@ function buildReportHtml(fmt='html'){ // fmt: 'html' | 'docx' | 'pdf'
     const body = item.type==='chart'
       ? `<img src="${item.imageDataURL}" alt="${esc(item.title)}" style="max-width:100%;border:1px solid #ccc;border-radius:4px">${item.dataTable ? `<details open style="margin-top:8px"><summary style="font-size:.85rem;color:#555;cursor:pointer">Datos del gráfico</summary>${item.dataTable}</details>` : ''}`
       : item.type==='refs' ? bibRefsListHtml(item.refIds)
-      : item.html;
+      : reportTableHtml(item.html);
     return `<section style="margin-bottom:44px">
       <h2>${esc(item.title)}</h2>
       ${body}
@@ -8317,7 +8326,7 @@ document.querySelectorAll('.mini-export[data-report]').forEach(btn=>{
     if(chartId==='cross'){
       const wrapEl = document.getElementById('cross-table-wrap');
       if(!wrapEl.innerHTML.trim()){ alert('Generá la tabla cruzada primero.'); return; }
-      addToReport({type:'table', title, html: wrapEl.innerHTML, citation: buildChartCitation('cross', title)});
+      addToReport({type:'table', title, html: reportTableHtml(wrapEl.innerHTML), citation: buildChartCitation('cross', title)});
     } else {
       const canvas = await buildExportCanvas(chartId, title, '');
       if(!canvas){ alert('Generá el gráfico primero.'); return; }

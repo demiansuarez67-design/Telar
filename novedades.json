@@ -1,6 +1,13 @@
 {
  "versiones": [
   {
+   "version": "0.17.1",
+   "fecha": "10/12/2026",
+   "novedades": [
+    "Tabla cruzada: las flechas ▲ y ▼ y las fichas con χ², gl, p, n y V de Cramér se ven en la app, pero ya no pasan al informe. Ahí la tabla conserva los colores de las celdas y la nota explica qué indica cada color. También se limpian las tablas que ya estaban agregadas al informe."
+   ]
+  },
+  {
    "version": "0.17.0",
    "fecha": "08/12/2026",
    "novedades": [
