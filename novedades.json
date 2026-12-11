@@ -1,6 +1,15 @@
 {
  "versiones": [
   {
+   "version": "1.0.0-rc1",
+   "fecha": "11/12/2026",
+   "novedades": [
+    "Telar 1.0: termina la etapa beta. Se quitan la marca y el aviso de versión beta.",
+    "Nueva pantalla «Acerca de Telar» (al pie de la app): autoría (un desarrollo de Demián Suárez, CONICET – SCyT Chubut – UNPSJB – INSHIS), cómo citarla con un botón para copiar la cita, licencia, privacidad y contacto.",
+    "La cita de Telar figura al final de cada informe (Word, PDF y HTML), del anexo metodológico y de los paquetes para reproducir en R, SPSS y Stata."
+   ]
+  },
+  {
    "version": "0.17.7",
    "fecha": "10/12/2026",
    "novedades": [

@@ -114,11 +114,8 @@ header.top .brand svg{flex:none}
 header.top h1{font-size:2rem;letter-spacing:-.01em;line-height:1}
 header.top .brand-tag{margin:5px 0 0;color:var(--sub);font-size:.78rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
 header.top .top-actions{display:flex;gap:8px;flex-wrap:wrap}
-.beta-badge{font:600 .62rem/1 'IBM Plex Sans',system-ui,sans-serif;letter-spacing:.12em;vertical-align:middle;margin-left:6px;padding:4px 7px;border-radius:5px;border:1px solid var(--rust);background:none;color:var(--rust-text, var(--rust));cursor:pointer;position:relative;top:-3px}
-.beta-badge:hover{background:var(--rust);color:#fff}
 .app-footer{margin:40px 0 10px;padding:14px 0 72px;border-top:1px solid var(--line);font-size:.8rem;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .app-footer button{background:none;border:none;color:var(--teal-text);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
-.beta-banner{margin:0 0 18px;padding:12px 14px;border:1px solid var(--rust);border-radius:6px;background:var(--panel);font-size:.88rem;display:flex;gap:12px;align-items:flex-start}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:55;background:var(--teal-d);color:#fff;padding:12px 16px;border-radius:8px;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:.9rem;max-width:92vw}
 .toast button{background:#fff;color:var(--teal-text);border:none;border-radius:4px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px 22px;margin-bottom:20px}
@@ -190,7 +187,7 @@ tbody tr:hover{background:var(--accent-bg)}
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --field:#141D22; --line-2:#3A474D; --teal-text:#7FC0BB; } }
 :root[data-theme="dark"]{ --field:#141D22; --line-2:#3A474D; --teal-text:#7FC0BB; }
 .card{border-radius:var(--r-l);padding:24px;box-shadow:0 1px 2px rgba(22,35,46,.05)}
-.chart-box,.tablewrap,.dz,.checklist,.beta-banner,.ocr-stage,.ocr-text,#busy .box,.chart-menu{border-radius:var(--r-l)}
+.chart-box,.tablewrap,.dz,.checklist,.ocr-stage,.ocr-text,#busy .box,.chart-menu{border-radius:var(--r-l)}
 select,input[type=number],input[type=text],input[type=search],input[type=date],.mini-export,button.go,label.go,.upload-line,.bib-ta,.task-row .task-text,.ex-val{border-radius:var(--r-s)}
 select,input[type=number],input[type=text]{min-height:var(--h-ctl);background:var(--field);border-color:var(--line-2)}
 .checklist{background:var(--field);border-color:var(--line-2);padding:8px 10px;gap:5px}
@@ -278,7 +275,7 @@ body.telar-welcome #empty-msg .acts{display:none}
   <header class="top">
     <div class="brand">
       <svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 120 120" role="img" aria-label="Telar"><defs><clipPath id="telar-logo-clip"><rect x="13" y="0" width="18" height="120"/><rect x="53" y="0" width="18" height="120"/><rect x="93" y="0" width="18" height="120"/></clipPath><clipPath id="telar-logo-clipt"><rect x="10" y="0" width="24" height="120"/><rect x="50" y="0" width="24" height="120"/><rect x="90" y="0" width="24" height="120"/></clipPath></defs><path d="M8 70 C 16 66, 18 61, 22 62 S 34 73, 42 72 S 56 59, 62 60 S 76 71, 82 70 S 96 59, 102 60 S 112 64, 114 66" fill="none" stroke="var(--rust)" stroke-width="7" stroke-linecap="round"/><rect x="16" y="60" width="12" height="44" rx="3" fill="var(--teal)"/><rect x="36" y="34" width="12" height="70" rx="3" fill="var(--teal)"/><rect x="56" y="48" width="12" height="56" rx="3" fill="var(--teal)"/><rect x="76" y="16" width="12" height="88" rx="3" fill="var(--teal)"/><rect x="96" y="40" width="12" height="64" rx="3" fill="var(--teal)"/><path d="M8 70 C 16 66, 18 61, 22 62 S 34 73, 42 72 S 56 59, 62 60 S 76 71, 82 70 S 96 59, 102 60 S 112 64, 114 66" fill="none" stroke="var(--bg)" stroke-width="13" stroke-linecap="round" clip-path="url(#telar-logo-clip)"/><path d="M8 70 C 16 66, 18 61, 22 62 S 34 73, 42 72 S 56 59, 62 60 S 76 71, 82 70 S 96 59, 102 60 S 112 64, 114 66" fill="none" stroke="var(--rust)" stroke-width="7" stroke-linecap="round" clip-path="url(#telar-logo-clipt)"/></svg>
-      <div><h1>Telar <button type="button" id="beta-badge" class="beta-badge" title="Versión beta: ver qué significa">BETA</button></h1><p class="brand-tag">Asistente de investigación</p></div>
+      <div><h1>Telar</h1><p class="brand-tag">Asistente de investigación</p></div>
     </div>
     <div class="top-actions">
       <button type="button" class="mini-export" id="install-btn" style="display:none;padding:8px 12px" title="Instalar Telar como aplicación en esta computadora o celular">📲 Instalar</button>
@@ -286,11 +283,6 @@ body.telar-welcome #empty-msg .acts{display:none}
       <button type="button" class="go btn-sec" id="open-project-btn" title="Abrir un proyecto guardado (.telar) o una sesión exportada (.json)">📂 Abrir</button><input type="file" id="import-session-input" accept=".telar,.json" style="display:none">
     </div>
   </header>
-
-  <div class="beta-banner" id="beta-banner" style="display:none" role="note">
-    <div style="flex:1"><strong>Estás usando una versión beta de Telar.</strong> Ya se puede usar para trabajar, pero todavía puede tener errores y algunas funciones pueden cambiar. Tus datos se procesan en tu computadora y no se envían a ningún servidor; aun así, guardá el proyecto en un archivo cada tanto (💾 Guardar) como respaldo. Tus comentarios ayudan a mejorarla: <button type="button" class="gl-link" id="beta-banner-fb">dejar un comentario</button> · <button type="button" class="gl-link" id="beta-banner-sample">probar con un proyecto de ejemplo</button>.</div>
-    <button type="button" class="mini-export" id="beta-banner-close" aria-label="Cerrar el aviso">Entendido</button>
-  </div>
 
   <section class="card" id="upload-card">
     <div style="display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap">
@@ -781,7 +773,7 @@ body.telar-welcome #empty-msg .acts{display:none}
     <button type="button" id="footer-guide">Cómo usarla</button>
     <button type="button" id="footer-feedback">Comentarios</button>
     <button type="button" id="footer-problem">Informe de problema</button>
-    <button type="button" id="footer-about">Acerca de esta versión</button>
+    <button type="button" id="footer-about">Acerca de Telar</button>
   </footer>
 
   <div id="busy" role="status" aria-live="polite"><div class="box"><span class="spin" aria-hidden="true"></span><span id="busy-msg">Procesando…</span></div></div>
@@ -800,12 +792,22 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '0.17.7';
+const APP_VERSION = '1.0.0-rc1';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
 const GUIA_VERSION = '0.14.8.4';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
-const APP_CHANNEL = 'beta';
-const APP_LABEL = 'Telar ' + APP_VERSION + ' ' + APP_CHANNEL;
+// Canal: 'candidata' mientras se prueba la versión candidata; vacío en la versión publicada
+const APP_CHANNEL = 'candidata';
+const APP_LABEL = 'Telar ' + APP_VERSION;
+// ===== Autoría, cita y licencia (se muestran en "Acerca de", los informes, el anexo y los paquetes de Reproducir) =====
+const APP_AUTHOR = 'Demián Suárez';
+const APP_AFFIL = 'CONICET – SCyT Chubut – UNPSJB – INSHIS';
+const APP_YEAR = '2026';
+const APP_URL = 'https://demiansuarez67-design.github.io/Telar/';
+const APP_CITATION = `Suárez, D. (${APP_YEAR}). Telar · Asistente de investigación (versión ${APP_VERSION}) [Software]. ${APP_AFFIL}. ${APP_URL}`;
+const APP_LICENSE = `© ${APP_YEAR} ${APP_AUTHOR}. Todos los derechos reservados. El uso de Telar es gratuito; no se permite copiar, modificar ni redistribuir su código sin autorización.`;
+// Aviso de patente: vacío = no se muestra. Cuando CONICET indique el texto exacto, ponerlo acá.
+const APP_PATENT = '';
 // Dirección del formulario de comentarios (ej. un Formulario de Google). Vacía: se explica cómo configurarla.
 const FEEDBACK_URL = 'https://forms.gle/Ucxm5SPJUaG3uZPx7';
 const datasets = {}; // key -> {rows, columns, dateCol}
@@ -3177,6 +3179,7 @@ function reproHeader(spec, prog){
   const ds = spec.ds;
   const lines = [
     `Telar · Asistente de investigación ${APP_VERSION} — paquete para reproducir el análisis en ${prog}`,
+    `Cómo citar Telar: ${APP_CITATION}`,
     `Análisis: ${spec.title}`,
     `Generado el ${spec.when}. Base: «${ds.label}»${ds.sourceFile ? ' (archivo «'+ds.sourceFile+'»)' : ''}.`,
     `Filtros y casos: ${spec.filters}`,
@@ -3218,7 +3221,12 @@ function reproLeeme(spec, parts){
     `DIFERENCIAS CONOCIDAS ENTRE PROGRAMAS`,
     ...parts.diffs.map(x=>'- '+x),
     ``,
-    `Telar procesa todo en tu computadora. Este paquete incluye solo los casos y las variables del análisis.`
+    `Telar procesa todo en tu computadora. Este paquete incluye solo los casos y las variables del análisis.`,
+    ``,
+    `CÓMO CITAR TELAR`,
+    APP_CITATION,
+    ``,
+    APP_LICENSE
   ].join('\r\n');
 }
 // arma el .zip y lo descarga
@@ -4462,6 +4470,7 @@ function buildAnnexHtml(){
     h += H('Registro cronológico de decisiones') + '<table><tr><th>Fecha</th><th>Tipo</th><th>Detalle</th></tr>' +
       methodLog.map(e=>`<tr><td style="white-space:nowrap">${esc(new Date(e.t).toLocaleString('es-AR'))}</td><td>${esc(LOG_KIND[e.kind]||e.kind)}</td><td>${esc(scrubForSharing(e.text))}</td></tr>`).join('') + '</table>';
   }
+  h += `<p style="font-size:.85rem;color:#555;margin-top:18px">Cómo citar Telar: ${esc(APP_CITATION)}</p>`;
   return h;
 }
 function downloadAnnex(html){
@@ -8367,10 +8376,11 @@ th{background:#eee}
 @media print{ section{page-break-inside:avoid} }
 </style></head><body>
 <h1>Informe de análisis</h1>
-<p class="meta">Generado con "Telar" el ${generatedAt}. Incluye ${ordered.filter(i=>i.type!=='refs').length} elemento(s)${ordered.some(i=>i.type==='refs')?' y la lista de referencias':''}.${fmt==='html' ? ' Podés abrir este archivo en el navegador e imprimirlo o guardarlo como PDF (Ctrl/Cmd+P).' : ''}</p>
+<p class="meta">Generado con ${esc(APP_LABEL)} el ${generatedAt}. Incluye ${ordered.filter(i=>i.type!=='refs').length} elemento(s)${ordered.some(i=>i.type==='refs')?' y la lista de referencias':''}.${fmt==='html' ? ' Podés abrir este archivo en el navegador e imprimirlo o guardarlo como PDF (Ctrl/Cmd+P).' : ''}</p>
 ${sourceHtml}
 ${itemsHtml || '<p>Sin elementos.</p>'}
 ${sourceHtml ? '<hr style="margin-top:30px;border:none;border-top:1px solid #ccc">'+sourceHtml : ''}
+${ordered.some(i=>i.ref==='annex') ? '' : `<p class="meta" style="margin-top:36px">Cómo citar Telar: ${esc(APP_CITATION)}</p>`}
 </body></html>`;
   return html;
 }
@@ -11843,9 +11853,9 @@ renderBibliography();
 
 document.getElementById('project-settings-btn').addEventListener('click', openProjectSettings);
 
-/* ===== BETA: versión, comentarios, informe de problema, instalación y actualización (inicio) ===== */
+/* ===== Versión, comentarios, informe de problema, instalación y actualización (inicio) ===== */
 document.getElementById('empty-sample').addEventListener('click', ()=>openSampleProject());
-document.getElementById('footer-version').textContent = APP_VERSION + ' (' + APP_CHANNEL + ')';
+document.getElementById('footer-version').textContent = APP_VERSION + (APP_CHANNEL ? ' (' + APP_CHANNEL + ')' : '');
 // errores recientes, para el informe de problema (solo el tipo de error, sin datos)
 const recentErrors = [];
 function noteError(msg){ recentErrors.push({t:new Date().toISOString(), m: scrubDiag(String(msg||'')).slice(0,300)}); if(recentErrors.length>20) recentErrors.shift(); }
@@ -11856,7 +11866,7 @@ function scrubDiag(t){ return t.replace(/«[^»]*»|"[^"]*"|“[^”]*”/g, '[�
 function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone===true; }
 async function buildDiagnostic(withColumns){
   const L = [];
-  L.push('Telar — informe de problema'); L.push('Versión: '+APP_VERSION+' ('+APP_CHANNEL+')'); L.push('Fecha: '+new Date().toISOString());
+  L.push('Telar — informe de problema'); L.push('Versión: '+APP_VERSION+(APP_CHANNEL ? ' ('+APP_CHANNEL+')' : '')); L.push('Fecha: '+new Date().toISOString());
   L.push('Navegador: '+navigator.userAgent); L.push('Idioma: '+navigator.language+' · Pantalla: '+screen.width+'×'+screen.height+' · Instalada: '+(isStandalone()?'sí':'no')+' · Sin conexión: '+(navigator.onLine?'no':'sí'));
   try{ if(navigator.storage && navigator.storage.estimate){ const e = await navigator.storage.estimate(); L.push('Almacenamiento usado: '+Math.round((e.usage||0)/1e6)+' MB de '+Math.round((e.quota||0)/1e6)+' MB'); } }catch(e){}
   L.push(''); L.push('Proyecto: '+projectsIndex.list.length+' proyecto(s) en este navegador; modo privado: '+(isPrivate()?'sí':'no'));
@@ -11892,7 +11902,7 @@ async function openGuide(){
 }
 function openFeedback(){
   if(FEEDBACK_URL){ window.open(FEEDBACK_URL, '_blank', 'noopener'); return; }
-  showModal('Comentarios', `<p>Gracias por querer dejar un comentario sobre Telar ${esc(APP_VERSION)} (beta).</p><p class="hint">El formulario de comentarios todavía no está configurado en esta copia de la app. Si sos quien la publica, poné la dirección del formulario en <code>FEEDBACK_URL</code>, al comienzo del código de <code>index.html</code> (las instrucciones están en el archivo LEEME.md).</p><p class="hint">Si encontraste un error, el <button type="button" class="gl-link" id="fb-to-problem">informe de problema</button> arma un resumen técnico sin tus datos para adjuntar.</p>`);
+  showModal('Comentarios', `<p>Gracias por querer dejar un comentario sobre Telar ${esc(APP_VERSION)}.</p><p class="hint">El formulario de comentarios todavía no está configurado en esta copia de la app. Si sos quien la publica, poné la dirección del formulario en <code>FEEDBACK_URL</code>, al comienzo del código de <code>index.html</code> (las instrucciones están en el archivo LEEME.md).</p><p class="hint">Si encontraste un error, el <button type="button" class="gl-link" id="fb-to-problem">informe de problema</button> arma un resumen técnico sin tus datos para adjuntar.</p>`);
   document.getElementById('fb-to-problem').onclick = ()=>openProblemReport();
 }
 async function openProblemReport(){
@@ -11912,33 +11922,33 @@ async function openProblemReport(){
   document.getElementById('pr-fb').onclick = ()=>openFeedback();
 }
 function openAbout(){
-  showModal('Telar '+APP_VERSION+' — versión beta', `
-    <p><strong>Telar · Asistente de investigación</strong> integra en una sola herramienta el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas y codificación cualitativa, con trazabilidad metodológica.</p>
-    <p><strong>Qué significa "beta".</strong> La app ya se puede usar para trabajar: sus cálculos están verificados contra software estadístico de referencia (SciPy, statsmodels, samplics, scikit-learn). Pero todavía es una versión de prueba: puede tener errores, algunas funciones pueden cambiar y la forma de guardar los proyectos puede evolucionar. Por eso conviene guardar el proyecto en un archivo cada tanto (💾 Guardar) como respaldo.</p>
-    <p><strong>Privacidad.</strong> Todo se procesa en tu computadora: los archivos no se suben a ningún servidor. Lo que hacés queda guardado solo en este navegador (salvo en modo privado). La única consulta externa es la búsqueda opcional de datos bibliográficos en CrossRef.</p>
-    <p><strong>Cómo citarla.</strong> ${esc(APP_LABEL)} — la versión figura también en cada informe, anexo y archivo exportado.</p>
+  showModal('Acerca de Telar', `
+    <p style="margin-top:0"><strong>Telar · Asistente de investigación</strong> · versión ${esc(APP_VERSION)}${APP_CHANNEL ? ' ('+esc(APP_CHANNEL)+')' : ''}</p>
+    <p>Integra en una sola herramienta el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas, codificación cualitativa y bibliografía, con trazabilidad metodológica.</p>
+    <p><strong>Un desarrollo de ${esc(APP_AUTHOR)}</strong><br><span class="hint">${esc(APP_AFFIL)}</span></p>
+    <p style="margin-bottom:4px"><strong>Cómo citarla</strong></p>
+    <div style="display:flex;gap:8px;align-items:flex-start"><p id="ab-cite" style="margin:0;flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--field)">${esc(APP_CITATION)}</p><button type="button" class="mini-export" id="ab-cite-copy" style="padding:6px 10px">Copiar</button></div>
+    <p class="hint" style="margin-top:6px">La versión y la cita figuran también en cada informe, anexo metodológico y paquete para reproducir.</p>
+    <p><strong>Resultados verificados.</strong> Los cálculos se comparan con software estadístico de referencia (SciPy, statsmodels, samplics, scikit-learn) en más de 500 pruebas automáticas, y 30 análisis se verificaron contra R con los mismos resultados.</p>
+    <p><strong>Privacidad.</strong> Todo se procesa en tu equipo: los archivos no se suben a ningún servidor. Lo que hacés queda guardado solo en este navegador (salvo en modo privado). La única consulta externa es la búsqueda opcional de datos bibliográficos en CrossRef.</p>
+    <p><strong>Licencia.</strong> ${esc(APP_LICENSE)} Telar incluye bibliotecas de terceros con sus propias licencias (detalladas en LICENCIAS-DE-TERCEROS.txt).</p>
+    ${APP_PATENT ? `<p><strong>Patente.</strong> ${esc(APP_PATENT)}</p>` : ''}
+    <p><strong>Contacto.</strong> Comentarios, sugerencias y errores, por el formulario de comentarios.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button type="button" class="go" id="ab-fb">Dejar un comentario</button>
       <button type="button" class="mini-export" id="ab-pr" style="padding:8px 12px">Informe de problema</button>
       <button type="button" class="mini-export" id="ab-sample" style="padding:8px 12px">Abrir el proyecto de ejemplo</button>
     </div>
     ${!isStandalone() ? `<p class="hint" style="margin-top:12px">Instalarla como aplicación: en Chrome o Edge, con el botón "📲 Instalar" del encabezado (o el ícono de instalar en la barra de direcciones). En iPhone o iPad: Compartir → "Agregar a inicio".</p>` : ''}`);
+  document.getElementById('ab-cite-copy').onclick = async ()=>{ const b = document.getElementById('ab-cite-copy'); try{ await navigator.clipboard.writeText(APP_CITATION); b.textContent = '✓ Copiada'; }catch(e){ const r = document.createRange(); r.selectNodeContents(document.getElementById('ab-cite')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Seleccionada: Ctrl+C'; } };
   document.getElementById('ab-fb').onclick = openFeedback;
   document.getElementById('ab-pr').onclick = openProblemReport;
   document.getElementById('ab-sample').onclick = ()=>{ closeModal(false); openSampleProject(); };
 }
-document.getElementById('beta-badge').addEventListener('click', openAbout);
 document.getElementById('footer-about').addEventListener('click', openAbout);
 document.getElementById('footer-feedback').addEventListener('click', openFeedback);
 document.getElementById('footer-guide').addEventListener('click', openGuide);
 document.getElementById('footer-problem').addEventListener('click', openProblemReport);
-(()=>{ // aviso de bienvenida a la beta: una sola vez por navegador
-  let seen = false; try{ seen = localStorage.getItem('telar_beta_seen')===APP_VERSION; }catch(e){}
-  const b = document.getElementById('beta-banner'); if(!seen) b.style.display = 'flex';
-  document.getElementById('beta-banner-close').onclick = ()=>{ b.style.display = 'none'; try{ localStorage.setItem('telar_beta_seen', APP_VERSION); }catch(e){} };
-  document.getElementById('beta-banner-fb').onclick = openFeedback;
-  document.getElementById('beta-banner-sample').onclick = openSampleProject;
-})();
 
 // --- Proyecto de ejemplo (datos ficticios), en un archivo aparte que se carga solo si se pide ---
 function openSampleProject(){
@@ -11971,8 +11981,11 @@ document.getElementById('install-btn').addEventListener('click', async ()=>{ if(
 if('launchQueue' in window){ window.launchQueue.setConsumer(async params=>{ if(!params.files || !params.files.length) return; for(const h of params.files){ try{ const f = await h.getFile(); if(/\.(telar|json)$/i.test(f.name)) openProjectFile(f, h); else loadFile(f); }catch(e){ noteError(e.message); } } }); }
 // --- Funcionamiento sin conexión y aviso de versión nueva (solo publicada por https o en localhost) ---
 // --- Aviso de versión nueva: franja arriba, con la lista de novedades desplegable ---
-function versionCmp(a, b){ const pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
-  for(let i=0;i<Math.max(pa.length, pb.length);i++){ const d = (pa[i]||0) - (pb[i]||0); if(d) return d; } return 0; }
+function versionCmp(a, b){ // admite versiones candidatas: 1.0.0-rc1 < 1.0.0-rc2 < 1.0.0
+  const sp = v=>{ const m = String(v).match(/^([\d.]+)(?:-rc(\d+))?/) || [, '0']; return [m[1].split('.').map(Number), m[2]==null ? Infinity : Number(m[2])]; };
+  const [pa, ra] = sp(a), [pb, rb] = sp(b);
+  for(let i=0;i<Math.max(pa.length, pb.length);i++){ const d = (pa[i]||0) - (pb[i]||0); if(d) return d; }
+  return ra===rb ? 0 : (ra < rb ? -1 : 1); }
 async function loadNovedades(){
   // 1) la copia que ya descargó la versión nueva mientras espera (funciona también sin conexión)
   try{ if(window.caches){
@@ -12013,7 +12026,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     navigator.serviceWorker.addEventListener('controllerchange', ()=>{ if(reloading) return; reloading = true; location.reload(); });
   });
 }
-/* ===== BETA (fin) ===== */
+/* ===== Versión, comentarios… (fin) ===== */
 document.getElementById('project-new-btn').addEventListener('click', openNewProjectDialog);
 document.getElementById('private-mode').addEventListener('change', async e=>{
   const entry = projectsIndex.list.find(p=>p.id===currentProjectId);

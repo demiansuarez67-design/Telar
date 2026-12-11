@@ -1,4 +1,6 @@
-# Telar · Asistente de investigación — versión 0.17.7 (beta)
+# Telar · Asistente de investigación — versión 1.0.0-rc1 (candidata)
+
+Un desarrollo de Demián Suárez · CONICET – SCyT Chubut – UNPSJB – INSHIS
 
 Telar integra el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
 
@@ -29,7 +31,7 @@ Hacé doble clic en `index.html`. Funciona todo, salvo la instalación como apli
 2. Creá un repositorio nuevo (botón **New**), por ejemplo `telar`. Puede ser público. *Con una cuenta gratuita, GitHub Pages solo funciona con repositorios públicos: el código de la app queda visible, pero los datos de quienes la usan nunca pasan por ahí.*
 3. En el repositorio, **Add file → Upload files** y arrastrá **todo el contenido** de esta carpeta (no la carpeta en sí: `index.html` tiene que quedar en la raíz). Confirmá con **Commit changes**.
 4. Andá a **Settings → Pages**. En *Source* elegí **Deploy from a branch**, rama `main` y carpeta `/ (root)`. Guardá.
-5. En uno o dos minutos la app queda publicada en `https://TU-USUARIO.github.io/telar/`. Esa es la dirección para compartir con quienes prueben la beta.
+5. En uno o dos minutos la app queda publicada en `https://TU-USUARIO.github.io/telar/`. Esa es la dirección para compartir.
 
 Con la app publicada:
 
@@ -102,9 +104,13 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Telar · Asistente de investigación, versión 0.17.7 (beta). La versión figura también en cada informe, anexo metodológico y archivo exportado.
+Suárez, D. (2026). Telar · Asistente de investigación (versión 1.0.0-rc1) [Software]. CONICET – SCyT Chubut – UNPSJB – INSHIS. https://demiansuarez67-design.github.io/Telar/
+
+La cita figura también en la pantalla "Acerca de Telar" (con un botón para copiarla), al final de cada informe y del anexo metodológico, y en los paquetes para reproducir en R, SPSS y Stata. Los datos de autoría, cita y licencia están al comienzo del código de `index.html` (`APP_AUTHOR`, `APP_AFFIL`, `APP_CITATION`, `APP_LICENSE`, `APP_PATENT`).
 
 ## Licencias
+
+© 2026 Demián Suárez. Todos los derechos reservados. El uso de Telar es gratuito; no se permite copiar, modificar ni redistribuir su código sin autorización.
 
 Las librerías y tipografías incluidas tienen licencias libres (Apache 2.0, MIT, BSD y SIL Open Font License); el detalle está en `LICENCIAS-DE-TERCEROS.txt`.
 
