@@ -1,4 +1,4 @@
-# Telar · Asistente de investigación — versión 1.0.0-rc2 (candidata)
+# Telar · Asistente de investigación — versión 1.0.0
 
 Un desarrollo de Demián Suárez · CONICET – SCyT Chubut – UNPSJB – INSHIS
 
@@ -71,7 +71,7 @@ Las fotos, capturas de pantalla y PDF escaneados se leen con el motor Tesseract,
 
 4. Volvé a subir `index.html` al repositorio.
 
-Mientras esa línea esté vacía, el botón "Comentarios" explica que el formulario todavía no está configurado.
+Mientras esa línea esté vacía, el botón "Abrir el formulario" de "Informe de problema" explica que el formulario todavía no está configurado.
 
 ### Preguntas sugeridas para el formulario
 
@@ -104,7 +104,7 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Suárez, D. (2026). Telar · Asistente de investigación (versión 1.0.0-rc2) [Software]. CONICET – SCyT Chubut – UNPSJB – INSHIS. https://demiansuarez67-design.github.io/Telar/
+Suárez, D. (2026). Telar · Asistente de investigación (versión 1.0.0) [Software]. CONICET – SCyT Chubut – UNPSJB – INSHIS. https://demiansuarez67-design.github.io/Telar/
 
 La cita figura también en la pantalla "Acerca de Telar" (con un botón para copiarla), al final de cada informe y del anexo metodológico, y en los paquetes para reproducir en R, SPSS y Stata. Los datos de autoría, cita y licencia están al comienzo del código de `index.html` (`APP_AUTHOR`, `APP_AFFIL`, `APP_CITATION`, `APP_LICENSE`, `APP_PATENT`).
 

@@ -538,11 +538,11 @@ body.telar-welcome #empty-msg .acts{display:none}
       <span id="context-caret">▾</span> Comparar con otra serie
     </h2>
     <div id="context-body">
-      <p class="hint helptext" data-help-for="context-toggle">Elegí cualquier columna numérica de otra base cargada (o de una serie de contexto, con años en columnas) para superponerla al gráfico "Evolución por año" de la base activa y ver su correlación.</p>
+      <p class="hint helptext" data-help-for="context-toggle">Elegí cualquier columna numérica de otra base cargada (o de una serie de contexto, con años en columnas) para superponerla al gráfico de evolución de la base activa y ver su correlación. Se compara por año, trimestre o mes, según lo que esté elegido en ese gráfico; por trimestre o mes, la otra base necesita una columna de fecha (las series de contexto son anuales).</p>
       <div class="adv-controls">
         <div class="field"><label>Comparar con</label><select id="context-region"></select></div>
         <label style="display:flex;align-items:center;gap:6px;font-size:.85rem;cursor:pointer;padding-bottom:8px">
-          <input type="checkbox" id="context-overlay"> Superponer en "Evolución por año" (vista rápida)
+          <input type="checkbox" id="context-overlay"> Superponer en el gráfico de evolución (vista rápida)
         </label>
       </div>
       <div id="context-corr" class="hint"></div>
@@ -771,7 +771,6 @@ body.telar-welcome #empty-msg .acts{display:none}
     <span><strong>Telar</strong> <span id="footer-version"></span></span>
     <span>Tus datos se procesan en tu computadora: no se envían a ningún servidor.</span>
     <button type="button" id="footer-guide">Cómo usarla</button>
-    <button type="button" id="footer-feedback">Comentarios</button>
     <button type="button" id="footer-problem">Informe de problema</button>
     <button type="button" id="footer-about">Acerca de Telar</button>
   </footer>
@@ -792,12 +791,12 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '1.0.0-rc2';
+const APP_VERSION = '1.0.0';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '1.0.0';
+const GUIA_VERSION = '1.0.0.1';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 // Canal: 'candidata' mientras se prueba la versión candidata; vacío en la versión publicada
-const APP_CHANNEL = 'candidata';
+const APP_CHANNEL = '';
 const APP_LABEL = 'Telar ' + APP_VERSION;
 // ===== Autoría, cita y licencia (se muestran en "Acerca de", los informes, el anexo y los paquetes de Reproducir) =====
 const APP_AUTHOR = 'Demián Suárez';
@@ -8569,13 +8568,23 @@ function loadContextSeriesFromWorkbook(wb, file, statusEl){
   }
 }
 
-function resolveSeriesMap(value){
+function resolveSeriesMap(value, gran){
   if(!value) return null;
   if(value.startsWith('ds::')){
     const [, dsKey, col] = value.split('::');
     const targetDs = datasets[dsKey];
     if(!targetDs) return null;
     const map = {};
+    if(gran && gran!=='anio'){ // por trimestre o por mes: hace falta una columna de fecha en la otra base
+      if(!targetDs.dateCol) return null;
+      const g = gran==='mes' ? 'mes' : 'trimestre';
+      targetDs.rows.forEach(r=>{ const d = r[targetDs.dateCol]; if(!(d instanceof Date) || isNaN(d)) return;
+        if(col==='__count__'){ const k = periodKey(d, g); map[k] = (map[k]||0) + 1; }
+        else if(typeof r[col]==='number'){ const k = periodKey(d, g); map[k] = (map[k]||0) + r[col]; } });
+      const ks = Object.keys(map); // los períodos sin registros, dentro del rango de la otra base, valen 0
+      if(ks.length) fillPeriods(ks, gran).forEach(k=>{ if(map[k]==null) map[k] = 0; });
+      return map;
+    }
     if(col==='__count__'){
       targetDs.rows.forEach(r=>{ if(r.__Año) map[r.__Año] = (map[r.__Año]||0) + 1; });
     } else {
@@ -8589,6 +8598,12 @@ function resolveSeriesMap(value){
     return cs ? cs.series[cat] : null;
   }
   return null;
+}
+function seriesPeriodProblem(value, gran){ // texto si la serie elegida no se puede mostrar por trimestre o por mes
+  if(!value || !gran || gran==='anio') return '';
+  if(value.startsWith('cx::')) return 'Esta serie de contexto es anual: para superponerla y correlacionarla, elegí «Año» en el gráfico de evolución.';
+  if(value.startsWith('ds::')){ const t = datasets[value.split('::')[1]]; if(t && !t.dateCol) return `«${t.label}» no tiene una columna de fecha: se puede comparar solo por año. Elegí «Año» en el gráfico de evolución.`; }
+  return '';
 }
 function resolveSeriesLabel(value){
   if(!value) return '';
@@ -8613,7 +8628,7 @@ function buildComparisonOptions(){
   Object.keys(datasets).forEach(dsKey=>{
     const d = datasets[dsKey];
     const numCols = numColumns(d);
-    const opts = [`<option value="ds::${dsKey}::__count__">Cantidad de registros por año</option>`]
+    const opts = [`<option value="ds::${dsKey}::__count__">Cantidad de registros</option>`]
       .concat(numCols.map(c=>`<option value="ds::${dsKey}::${esc(c)}">${esc(c)}</option>`));
     html += `<optgroup label="${esc(d.label)}">${opts.join('')}</optgroup>`;
   });
@@ -8647,35 +8662,44 @@ function pearson(pairs){
   pairs.forEach(([x,y])=>{ num+=(x-mx)*(y-my); dx+=(x-mx)**2; dy+=(y-my)**2; });
   return (dx&&dy) ? num/Math.sqrt(dx*dy) : 0;
 }
+function quickGran(ds){ return (ds && ds.dateCol && ds.periodGran) ? ds.periodGran : 'anio'; }
 function updateCorrelation(){
   const box = document.getElementById('context-corr');
   const ds = datasets[active];
   const sel = document.getElementById('context-region');
   if(!ds || !sel || !sel.value){ box.textContent=''; return; }
-  const seriesMap = resolveSeriesMap(sel.value);
+  const gran = quickGran(ds);
+  const problem = seriesPeriodProblem(sel.value, gran);
+  if(problem){ box.innerHTML = `<span style="color:var(--rust)">${esc(problem)}</span>`; return; }
+  const seriesMap = resolveSeriesMap(sel.value, gran);
   if(!seriesMap){ box.textContent=''; return; }
-  const {byYear, measureCol} = yearAggregate(ds, getFiltered());
-  const years = Object.keys(byYear).map(Number).filter(y=>seriesMap[y]!=null).sort((a,b)=>a-b);
-  if(years.length<4){ box.textContent = 'Faltan años en común para calcular una correlación (mínimo 4).'; return; }
-  const r = pearson(years.map(y=>[byYear[y], seriesMap[y]]));
-  // variaciones interanuales: solo entre años consecutivos presentes en ambas series
+  const rows = getFiltered();
+  let own, measureCol = null;
+  if(gran==='anio'){ const ya = yearAggregate(ds, rows); own = ya.byYear; measureCol = ya.measureCol; }
+  else { const counts = Object.fromEntries(countBy(rows, gran==='mes' ? PERIOD_MONTH : PERIOD_QUARTER, 1e9)); own = {}; fillPeriods(Object.keys(counts).filter(k=>k!=='(sin dato)'), gran).forEach(k=>{ own[k] = counts[k]||0; }); }
+  const unit = gran==='mes' ? ['mes','meses'] : gran==='anio' ? ['año','años'] : ['trimestre','trimestres'];
+  const keys = Object.keys(own).filter(k=>seriesMap[k]!=null).sort((a,b)=>gran==='anio' ? a-b : (a<b?-1:1));
+  if(keys.length<4){ box.textContent = `Faltan ${unit[1]} en común para calcular una correlación (mínimo 4).`; return; }
+  const r = pearson(keys.map(k=>[own[k], seriesMap[k]]));
+  // variaciones: solo entre períodos consecutivos presentes en ambas series
+  const allP = gran==='anio' ? null : fillPeriods(keys, gran);
+  const isNext = (p, k)=> gran==='anio' ? (k-p===1) : (allP.indexOf(k)-allP.indexOf(p)===1);
   const diffs = [];
-  for(let i=1;i<years.length;i++){
-    const y = years[i], p = years[i-1];
-    if(y-p===1) diffs.push([byYear[y]-byYear[p], seriesMap[y]-seriesMap[p]]);
-  }
+  for(let i=1;i<keys.length;i++){ const k = keys[i], p = keys[i-1]; if(isNext(p, k)) diffs.push([own[k]-own[p], seriesMap[k]-seriesMap[p]]); }
   const rd = diffs.length>=4 ? pearson(diffs) : null;
-  const rs = spearman(years.map(y=>byYear[y]), years.map(y=>seriesMap[y]));
+  const rs = spearman(keys.map(k=>own[k]), keys.map(k=>seriesMap[k]));
   const strength = v=>Math.abs(v)<0.3?'débil':Math.abs(v)<0.6?'moderada':'fuerte';
   const dir = v=>v<0 ? 'negativa' : 'positiva';
   const fmtR = v=>v.toFixed(2).replace('.',',');
   const what = measureCol ? `suma de "${esc(measureCol)}"` : 'cantidad de registros';
-  let html = `Correlación entre "${esc(ds.label)}" (${what}) y "${esc(resolveSeriesLabel(sel.value))}", n = ${years.length} años: <strong>r = ${fmtR(r)}</strong> (${strength(r)}, ${dir(r)}). Por rangos (Spearman): ρ = ${fmtR(rs.rho)}.`;
+  const varWord = gran==='anio' ? 'las variaciones interanuales' : `las variaciones de un ${unit[0]} al siguiente`;
+  let html = `Correlación entre "${esc(ds.label)}" (${what}) y "${esc(resolveSeriesLabel(sel.value))}", n = ${keys.length} ${unit[1]}: <strong>r = ${fmtR(r)}</strong> (${strength(r)}, ${dir(r)}). Por rangos (Spearman): ρ = ${fmtR(rs.rho)}.`;
   if(rd!=null){
-    html += ` Sobre las variaciones interanuales (n = ${diffs.length}): <strong>r = ${fmtR(rd)}</strong> (${strength(rd)}, ${dir(rd)}).`;
-    if(Math.abs(r)>=0.5 && Math.abs(rd)<0.3) html += ` <span style="color:var(--rust)">La correlación de los niveles es alta pero la de las variaciones es débil: probablemente ambas series solo comparten una tendencia de largo plazo, no un vínculo año a año.</span>`;
+    html += ` Sobre ${varWord} (n = ${diffs.length}): <strong>r = ${fmtR(rd)}</strong> (${strength(rd)}, ${dir(rd)}).`;
+    if(Math.abs(r)>=0.5 && Math.abs(rd)<0.3) html += ` <span style="color:var(--rust)">La correlación de los niveles es alta pero la de las variaciones es débil: probablemente ambas series solo comparten una tendencia de largo plazo, no un vínculo ${gran==='anio' ? 'año a año' : unit[0]+' a '+unit[0]}.</span>`;
   }
-  html += ` <span style="color:var(--sub)">Con series anuales, dos variables con tendencia suelen correlacionar aunque no estén relacionadas; la r de las variaciones es una prueba más exigente. Correlación no implica causalidad. ${glLink('r','Más sobre la correlación')}</span>`;
+  const extra = gran==='anio' ? 'Con series anuales, dos variables con tendencia suelen correlacionar aunque no estén relacionadas' : `Con series por ${unit[0]}, la tendencia y la estacionalidad (meses o trimestres que siempre suben o bajan) pueden hacer que dos variables correlacionen aunque no estén relacionadas`;
+  html += ` <span style="color:var(--sub)">${extra}; la r de las variaciones es una prueba más exigente. Correlación no implica causalidad. ${glLink('r','Más sobre la correlación')}</span>`;
   box.innerHTML = html;
 }
 const MESES = ['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'];
@@ -9650,7 +9674,7 @@ function renderQuick(){
   if(!ds.dateCol) ds.periodGran = 'anio';
   granSel.value = ds.periodGran || 'anio';
   const gran = granSel.value;
-  let yearPairs, granWord = 'año', noDate = 0;
+  let yearPairs, granWord = 'año', noDate = 0, periodKeys = null;
   if(gran==='anio'){
     const yrs = Object.keys(byYear).sort();
     yearPairs = toDisplay(yrs.map(y=>[y, byYear[y]]));
@@ -9659,7 +9683,8 @@ function renderQuick(){
     granWord = gran;
     const counts = Object.fromEntries(yearMeasureCol ? [] : countBy(rows, col, 1e9));
     noDate = rows.filter(r=>!(r[ds.dateCol] instanceof Date)).length;
-    yearPairs = toDisplay(fillPeriods(Object.keys(counts), gran).map(k=>[k, counts[k]||0])).map(([k,v])=>[periodLabel(k), v]);
+    periodKeys = fillPeriods(Object.keys(counts), gran);
+    yearPairs = toDisplay(periodKeys.map(k=>[k, counts[k]||0])).map(([k,v])=>[periodLabel(k), v]);
   }
   destroyChart('c-year');
   // sin años ni fechas (ej. una encuesta de un solo momento) no hay evolución que mostrar
@@ -9677,10 +9702,11 @@ function renderQuick(){
   }
   const yearScales = {y:{beginAtZero:true, title:{display:true, text:yearLabel}, ticks:{callback:v=>showPercent?v+'%':v}}};
   const regionSel = document.getElementById('context-region');
-  if(gran==='anio' && contextOverlayOn && regionSel && regionSel.value){ // las series de contexto son anuales
-    const seriesMap = resolveSeriesMap(regionSel.value);
+  if(contextOverlayOn && regionSel && regionSel.value && !seriesPeriodProblem(regionSel.value, gran)){ // por año, trimestre o mes (las series de contexto, solo por año)
+    const seriesMap = resolveSeriesMap(regionSel.value, gran);
     if(seriesMap){
-      yearDatasets.push({label:resolveSeriesLabel(regionSel.value), data:yearPairs.map(d=> seriesMap[d[0]] ?? null), borderColor:'#B5533C', backgroundColor:'transparent', tension:0, yAxisID:'y2'});
+      const keysForX = gran==='anio' ? yearPairs.map(d=>d[0]) : (periodKeys && periodKeys.length===yearPairs.length ? periodKeys : null);
+      if(keysForX) yearDatasets.push({label:resolveSeriesLabel(regionSel.value), data:keysForX.map(k=> seriesMap[k] ?? null), borderColor:'#B5533C', backgroundColor:'transparent', tension:0, spanGaps:false, yAxisID:'y2'});
       yearScales.y2 = {position:'right', beginAtZero:true, grid:{drawOnChartArea:false}};
     }
   }
@@ -11906,18 +11932,18 @@ function openFeedback(){
   document.getElementById('fb-to-problem').onclick = ()=>openProblemReport();
 }
 async function openProblemReport(){
-  showModal('Informe de problema', `<p class="hint">Este resumen sirve para encontrar la causa de un problema. <strong>No incluye tus datos</strong>: solo la versión, el navegador, cuántas bases, textos y entrevistas hay cargadas, qué tipos de columna tienen y los últimos errores técnicos. Revisalo antes de enviarlo.</p>
+  showModal('Informe de problema', `<p>Para enviar un comentario, una sugerencia o avisar de un error, usá el <strong>formulario</strong>. Si es un error, copiá antes este resumen y pegalo en el formulario: ayuda a encontrar la causa.</p><p class="hint">Este resumen <strong>no incluye tus datos</strong> (ni nombres, ni valores, ni textos): solo la versión, el navegador, cuántas bases, textos y entrevistas hay cargadas, qué tipos de columna tienen y los últimos errores técnicos. Revisalo antes de enviarlo.</p>
     <div class="field" style="max-width:100%;margin-bottom:8px"><label>¿Qué estabas haciendo y qué pasó? (opcional)</label><textarea id="pr-desc" class="bib-ta" rows="3"></textarea></div>
     <label class="chk-opt" style="white-space:normal;margin-bottom:8px"><input type="checkbox" id="pr-cols"> Incluir los nombres de las columnas (ayuda si el problema es al leer un archivo; no incluye valores)</label>
     <textarea id="pr-text" class="bib-ta" rows="12" readonly style="font-family:monospace;font-size:.78rem"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-      <button type="button" class="go" id="pr-copy">Copiar</button>
+      <button type="button" class="go" id="pr-fb">Abrir el formulario</button>
+      <button type="button" class="mini-export btn-sec" id="pr-copy" style="padding:8px 12px">Copiar el resumen</button>
       <button type="button" class="mini-export" id="pr-dl" style="padding:8px 12px">⭳ Descargar (.txt)</button>
-      <button type="button" class="mini-export" id="pr-fb" style="padding:8px 12px">Abrir el formulario de comentarios</button>
     </div>`, {wide:true});
   const refresh = async ()=>{ const d = document.getElementById('pr-desc').value.trim(); document.getElementById('pr-text').value = (d ? 'Descripción: '+d+'\n\n' : '') + await buildDiagnostic(document.getElementById('pr-cols').checked); };
   document.getElementById('pr-cols').onchange = refresh; document.getElementById('pr-desc').oninput = refresh; await refresh();
-  document.getElementById('pr-copy').onclick = async ()=>{ const t = document.getElementById('pr-text'); try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand && document.execCommand('copy'); } document.getElementById('pr-copy').textContent = '✓ Copiado'; };
+  document.getElementById('pr-copy').onclick = async ()=>{ const t = document.getElementById('pr-text'); try{ await navigator.clipboard.writeText(t.value); }catch(e){ t.select(); document.execCommand && document.execCommand('copy'); } document.getElementById('pr-copy').textContent = '✓ Copiado: pegalo en el formulario'; };
   document.getElementById('pr-dl').onclick = ()=>universalDownload('telar_informe_de_problema_'+new Date().toISOString().slice(0,10)+'.txt', document.getElementById('pr-text').value);
   document.getElementById('pr-fb').onclick = ()=>openFeedback();
 }
@@ -11933,20 +11959,17 @@ function openAbout(){
     <p><strong>Privacidad.</strong> Todo se procesa en tu equipo: los archivos no se suben a ningún servidor. Lo que hacés queda guardado solo en este navegador (salvo en modo privado). La única consulta externa es la búsqueda opcional de datos bibliográficos en CrossRef.</p>
     <p><strong>Licencia.</strong> ${esc(APP_LICENSE)} Telar incluye bibliotecas de terceros con sus propias licencias (detalladas en LICENCIAS-DE-TERCEROS.txt).</p>
     ${APP_PATENT ? `<p><strong>Patente.</strong> ${esc(APP_PATENT)}</p>` : ''}
-    <p><strong>Contacto.</strong> Comentarios, sugerencias y errores, por el formulario de comentarios.</p>
+    <p><strong>Contacto.</strong> Comentarios, sugerencias y errores, desde «Informe de problema», al pie de la pantalla, que lleva al formulario.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button type="button" class="go" id="ab-fb">Dejar un comentario</button>
-      <button type="button" class="mini-export" id="ab-pr" style="padding:8px 12px">Informe de problema</button>
+      <button type="button" class="go" id="ab-pr">Informe de problema</button>
       <button type="button" class="mini-export" id="ab-sample" style="padding:8px 12px">Abrir el proyecto de ejemplo</button>
     </div>
     ${!isStandalone() ? `<p class="hint" style="margin-top:12px">Instalarla como aplicación: en Chrome o Edge, con el botón "📲 Instalar" del encabezado (o el ícono de instalar en la barra de direcciones). En iPhone o iPad: Compartir → "Agregar a inicio".</p>` : ''}`);
   document.getElementById('ab-cite-copy').onclick = async ()=>{ const b = document.getElementById('ab-cite-copy'); try{ await navigator.clipboard.writeText(APP_CITATION); b.textContent = '✓ Copiada'; }catch(e){ const r = document.createRange(); r.selectNodeContents(document.getElementById('ab-cite')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Seleccionada: Ctrl+C'; } };
-  document.getElementById('ab-fb').onclick = openFeedback;
   document.getElementById('ab-pr').onclick = openProblemReport;
   document.getElementById('ab-sample').onclick = ()=>{ closeModal(false); openSampleProject(); };
 }
 document.getElementById('footer-about').addEventListener('click', openAbout);
-document.getElementById('footer-feedback').addEventListener('click', openFeedback);
 document.getElementById('footer-guide').addEventListener('click', openGuide);
 document.getElementById('footer-problem').addEventListener('click', openProblemReport);
 

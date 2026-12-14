@@ -1,12 +1,14 @@
 {
  "versiones": [
   {
-   "version": "1.0.0-rc2",
-   "fecha": "11/12/2026",
+   "version": "1.0.0",
+   "fecha": "14/12/2026",
    "novedades": [
     "Telar 1.0: termina la etapa beta. Se quitan la marca y el aviso de versión beta.",
     "Nueva pantalla «Acerca de Telar» (al pie de la app): autoría (un desarrollo de Demián Suárez, CONICET – SCyT Chubut – UNPSJB – INSHIS), cómo citarla con un botón para copiar la cita, licencia, privacidad y contacto.",
     "La cita de Telar figura al final de cada informe (Word, PDF y HTML), del anexo metodológico y de los paquetes para reproducir en R, SPSS y Stata.",
+    "«Comparar con otra serie» se superpone y se correlaciona también por trimestre y por mes, según lo elegido en el gráfico de evolución (la otra base necesita una columna de fecha; las series de contexto siguen siendo anuales).",
+    "«Comentarios» e «Informe de problema» quedan en un solo botón, «Informe de problema», que lleva al formulario y permite copiar el resumen técnico para pegarlo ahí.",
     "Guía de uso 1.0: todas las capturas con el diseño nuevo y secciones nuevas sobre la pantalla de bienvenida, la solapa Textos con documentos sin fecha, Reproducir en R, SPSS y Stata, bases grandes, uso en el celular, Cómo usarla y Acerca de Telar. Se abre desde «Cómo usarla», al pie de la app."
    ]
   },
