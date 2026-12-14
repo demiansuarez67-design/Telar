@@ -1,4 +1,4 @@
-# Telar · Asistente de investigación — versión 1.0.0-rc1 (candidata)
+# Telar · Asistente de investigación — versión 1.0.0-rc2 (candidata)
 
 Un desarrollo de Demián Suárez · CONICET – SCyT Chubut – UNPSJB – INSHIS
 
@@ -104,7 +104,7 @@ Quienes ya tengan la app abierta o instalada ven el aviso **"Hay una versión nu
 
 ## Cómo citarla
 
-Suárez, D. (2026). Telar · Asistente de investigación (versión 1.0.0-rc1) [Software]. CONICET – SCyT Chubut – UNPSJB – INSHIS. https://demiansuarez67-design.github.io/Telar/
+Suárez, D. (2026). Telar · Asistente de investigación (versión 1.0.0-rc2) [Software]. CONICET – SCyT Chubut – UNPSJB – INSHIS. https://demiansuarez67-design.github.io/Telar/
 
 La cita figura también en la pantalla "Acerca de Telar" (con un botón para copiarla), al final de cada informe y del anexo metodológico, y en los paquetes para reproducir en R, SPSS y Stata. Los datos de autoría, cita y licencia están al comienzo del código de `index.html` (`APP_AUTHOR`, `APP_AFFIL`, `APP_CITATION`, `APP_LICENSE`, `APP_PATENT`).
 
