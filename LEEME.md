@@ -2,6 +2,8 @@
 
 Un desarrollo de Demián Suárez · CONICET – SCyT Chubut – UNPSJB – INSHIS
 
+Contacto: demiansuarez67@gmail.com
+
 Telar integra el análisis de bases de datos y encuestas, textos (crónicas fechadas, notas y documentos), entrevistas y codificación cualitativa en una sola herramienta. Funciona entera en el navegador: **los archivos de cada persona se procesan en su computadora y no se envían a ningún servidor.**
 
 ## Qué hay en esta carpeta
