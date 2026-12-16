@@ -46,6 +46,69 @@
 .ocr-text{border:1px solid var(--line);border-radius:4px;padding:8px 12px;min-height:220px;max-height:46vh;overflow:auto;background:var(--panel);font-size:.9rem;line-height:1.6}
 .ocr-text p{margin:0 0 8px}
 .mode-in-menu{display:none}
+#pdf-reader{position:fixed;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+#pdf-reader[hidden]{display:none}
+body.pr-open{overflow:hidden}
+.pr-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line-2)}
+.pr-title{flex:1;min-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.9rem}
+.pr-title span{color:var(--sub)}
+#pr-start{width:68px !important;min-width:0}
+.pr-short{display:none}
+.pr-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pr-main{flex:1;display:flex;min-height:0}
+.pr-pages{flex:1;overflow:auto;padding:16px;background:#5d676b}
+.pdf-page{position:relative;margin:0 auto 14px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.pdf-page canvas{display:block;max-height:none}
+.pdf-pno{position:absolute;right:6px;bottom:-1px;transform:translateY(100%);font-size:.7rem;color:#e7ecea}
+.pdf-notext{position:absolute;left:10px;right:10px;top:10px;background:#fff8e6;border:1px solid #e0c98a;color:#16232E;font-size:.8rem;padding:6px 8px;border-radius:4px}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;z-index:2}
+.textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
+.textLayer ::selection{background:rgba(47,107,110,.38)}
+.textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
+.textLayer.selecting .endOfContent{top:0}
+.textLayer .cita-hl{background:rgba(196,154,44,.38);border-radius:2px}
+.textLayer .cita-flash{background:rgba(181,83,60,.45)}
+.pr-side{width:360px;max-width:42vw;overflow:auto;padding:12px;border-left:1px solid var(--line-2);background:var(--panel)}
+.pr-side-head{display:flex;flex-direction:column;gap:6px}
+.pr-head .pr-side-btn{display:none}
+.pr-side-btn.pulse{outline:3px solid var(--rust)}
+.cita-card{border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:var(--r-s);padding:8px 10px;margin:0 0 10px;background:var(--field)}
+.cita-card blockquote{margin:0;font-size:.88rem;line-height:1.5}
+.cita-meta{font-size:.8rem;color:var(--sub);margin-top:4px;display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.cita-code{border:1px solid;border-left-width:4px;border-radius:3px;padding:0 5px;color:var(--ink);font-size:.74rem}
+.cita-note{font-size:.82rem;margin-top:4px;color:var(--ink);font-style:italic}
+.cita-acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.cita-acts .mini-export + .mini-export{margin-left:0}
+@media (max-width:760px){
+  .pr-side{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:62vh;transform:translateY(105%);transition:transform .2s;border-left:none;border-top:2px solid var(--line-2);z-index:46;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+  .pr-side.show{transform:none}
+  .pr-head .pr-side-btn{display:inline-flex}
+  .pr-head{gap:6px;padding:6px 8px}
+  .pr-title{flex:1 1 60%}
+  .pr-long{display:none}
+  #pr-zlbl{display:none}
+  .pr-tools{flex-wrap:nowrap;gap:4px}
+  .pr-tools .mini-export{padding:4px 9px}
+  #pr-start{width:58px !important}
+  .pr-short{display:inline}
+  .pr-pages{padding:8px}
+}
+/* lector de textos (Word, páginas web, texto pegado) */
+.tr-wrap{background:var(--bg)}
+.tr-doc{max-width:720px;margin:0 auto;background:var(--panel);padding:28px 40px 40px 56px;border:1px solid var(--line);border-radius:var(--r-l);font-family:'Source Serif 4',Georgia,serif;font-size:1.04rem;line-height:1.65;color:var(--ink)}
+.tr-h{font-family:inherit;margin:1.4em 0 .5em;line-height:1.25;color:var(--ink)}
+.tr-p{position:relative;margin:0 0 .9em}
+.tr-n{position:absolute;left:-40px;width:30px;text-align:right;top:.2em;font-family:'IBM Plex Sans',sans-serif;font-size:.68rem;color:var(--sub);user-select:none;-webkit-user-select:none}
+.tr-quote{border-left:3px solid var(--line-2);padding-left:14px;font-style:italic}
+.tr-row{font-family:'IBM Plex Sans',sans-serif;font-size:.86rem;color:var(--sub);margin:0 0 .3em;border-bottom:1px dotted var(--line)}
+mark.cita-mk{background:rgba(196,154,44,.38);color:inherit;border-radius:2px;padding:0 1px}
+mark.cita-mk.cita-flash{background:rgba(181,83,60,.42)}
+@media (max-width:760px){ .tr-doc{padding:18px 16px 24px 34px;font-size:1rem} .tr-n{left:-28px;width:22px} }
+button.bib-chip{cursor:pointer;font:inherit;font-size:.75rem;line-height:1.5;border:1px solid transparent;color:inherit}
+button.bib-chip:hover{border-color:var(--teal-d);color:var(--teal-text)}
+.bib-colbanner{margin:4px 0 8px;padding:7px 12px;border-radius:8px;background:var(--teal-wash, #e8f1f0);font-size:.86rem;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#test-bar{background:#C49A2C;color:#16232E;text-align:center;font-size:.85rem;font-weight:600;padding:6px 12px;line-height:1.35}
+#test-bar span{font-weight:400}
 #update-bar{position:sticky;top:0;z-index:60;background:var(--teal-d);color:#fff;box-shadow:0 3px 14px rgba(0,0,0,.3)}
 #update-bar .ub-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:10px 18px;font-size:.92rem}
 #update-bar .ub-actions{margin-left:auto;display:flex;gap:8px}
@@ -154,7 +217,7 @@ header.top .top-actions{display:flex;gap:8px;flex-wrap:wrap}
 .checklist{max-height:130px;overflow-y:auto;border:1px solid var(--line);border-radius:3px;padding:6px 8px;background:var(--bg);display:flex;flex-direction:column;gap:3px}
 .chk-opt{font-size:.8rem;display:flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
 .chk-opt input{margin:0}
-select,input[type=number],input[type=text]{font:inherit;font-size:.88rem;padding:7px 9px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);min-width:130px}
+select,input[type=number],input[type=text],input[type=search]{font:inherit;font-size:.88rem;padding:7px 9px;border:1px solid var(--line);border-radius:3px;background:var(--bg);color:var(--ink);min-width:130px}
 .yr-range{display:flex;gap:6px;align-items:center}
 .yr-range input{width:70px}
 .charts-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
@@ -189,7 +252,7 @@ tbody tr:hover{background:var(--accent-bg)}
 .card{border-radius:var(--r-l);padding:24px;box-shadow:0 1px 2px rgba(22,35,46,.05)}
 .chart-box,.tablewrap,.dz,.checklist,.ocr-stage,.ocr-text,#busy .box,.chart-menu{border-radius:var(--r-l)}
 select,input[type=number],input[type=text],input[type=search],input[type=date],.mini-export,button.go,label.go,.upload-line,.bib-ta,.task-row .task-text,.ex-val{border-radius:var(--r-s)}
-select,input[type=number],input[type=text]{min-height:var(--h-ctl);background:var(--field);border-color:var(--line-2)}
+select,input[type=number],input[type=text],input[type=search]{min-height:var(--h-ctl);background:var(--field);border-color:var(--line-2)}
 .checklist{background:var(--field);border-color:var(--line-2);padding:8px 10px;gap:5px}
 .tablewrap{background:var(--field)}
 button.go,label.go{min-height:var(--h-ctl);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:6px 16px;font-weight:600;border:1px solid var(--teal-d)}
@@ -266,6 +329,18 @@ body.telar-welcome #empty-msg .acts{display:none}
 #cross-table-wrap{max-height:none}
 @media print{.empty-state .thread{display:none}}
 /* celular: las filas de botones y las opciones largas pasan a la línea siguiente en lugar de salirse de la pantalla */
+/* Celular (1.1): las solapas se acomodan en dos filas, sin desplazamiento oculto; los botones flotantes van en una fila abajo */
+@media (max-width:640px){
+  .main-tabs{flex-wrap:wrap;overflow-x:visible;row-gap:0;column-gap:0;padding-top:2px}
+  .main-tab{flex:1 1 auto;padding:9px 8px !important;font-size:.84rem;text-align:center;white-space:nowrap}
+  .main-tab .tab-count{margin-left:3px;min-width:14px;padding:0 4px}
+  div:has(> #notes-fab-btn){bottom:10px !important;right:10px !important}
+  div:has(> #tasks-fab-btn){bottom:10px !important;right:112px !important}
+  #report-fab{bottom:10px !important;right:214px !important}
+  #tasks-fab-btn,#notes-fab-btn,#report-fab-btn{padding:8px 12px !important;font-size:.8rem !important}
+  body{padding-bottom:64px}
+  .pr-title span{display:none}
+}
 @media (max-width:640px){ div:has(> .mini-export), div:has(> button.go){flex-wrap:wrap} .chk-opt{white-space:normal} .field{max-width:100%;min-width:0} .field select{max-width:100%} #period-pills > span{white-space:normal} .yr-range{flex-wrap:wrap} .yr-range input{width:64px} .cb-head{flex-wrap:wrap} .mini-export,#similar-terms-btn{white-space:normal;text-align:left} }
 
 </style>
@@ -630,17 +705,20 @@ body.telar-welcome #empty-msg .acts{display:none}
   <div class="main-panel" id="panel-codigos" role="tabpanel" aria-labelledby="tab-codigos" hidden>
   <div class="card" style="padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button type="button" class="go" id="cd-btn">📖 Codificar con diccionario</button><span class="hint" style="margin:0">Reglas de palabras que proponen códigos en relatos y entrevistas, para revisar y aplicar.</span></div>
   <section class="card" id="cb-section" style="display:none">
-    <h2 id="cb-title">Sistema de códigos</h2>
+    <h2 id="cb-title" data-fold="cb" title="Mostrar u ocultar esta sección" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none"><span class="fold-caret" id="cb-caret" aria-hidden="true">▾</span> Sistema de códigos</h2>
+    <div id="cb-body">
     <p class="hint helptext" data-help-for="cb-title">Los códigos que asignás en las solapas Textos y Entrevistas (con "✎ Codificar"). Podés ordenarlos en jerarquía (un código dentro de otro), cambiarles el color, escribir su definición —que va al anexo como libro de códigos— o fusionar dos códigos en uno. Los cambios se aplican a todas las codificaciones. El sistema de códigos se guarda en el proyecto y viaja con el perfil, para que un equipo use los mismos códigos.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" class="go" id="cb-new">+ Nuevo código</button>
       <button type="button" class="mini-export" id="cb-xlsx">⭳ Libro de códigos (Excel)</button>
     </div>
     <div id="cb-tree" class="tablewrap"></div>
+    </div>
   </section>
 
   <section class="card" id="team-section" style="display:none">
-    <h2 id="team-title">Trabajo en equipo</h2>
+    <h2 id="team-title" data-fold="team" title="Mostrar u ocultar esta sección" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none"><span class="fold-caret" id="team-caret" aria-hidden="true">▾</span> Trabajo en equipo</h2>
+    <div id="team-body">
     <p class="hint helptext" data-help-for="team-title">Para codificar en equipo: cada persona carga las mismas transcripciones y relatos, codifica en su computadora y exporta su codificación. Ese archivo no contiene texto, solo qué códigos se pusieron y dónde, así que las entrevistas no circulan. Con la codificación de otra persona podés medir cuánto coinciden (kappa de Cohen), revisar y resolver los desacuerdos, o sumarla a la tuya. Para compartir también el sistema de códigos con sus definiciones, usá el perfil del proyecto (⚙ Configurar proyecto).</p>
     <div class="adv-controls"><div class="field" style="min-width:240px"><label>Tu nombre como codificador/a</label><input type="text" id="team-coder" placeholder="ej. Codificadora A"></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -648,6 +726,7 @@ body.telar-welcome #empty-msg .acts{display:none}
       <label class="go" style="cursor:pointer">Cargar la codificación de otra persona<input type="file" id="team-import" accept=".json" style="display:none"></label>
     </div>
     <div id="team-result"></div>
+    </div>
   </section>
 
   <div class="empty-state" id="codigos-empty"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay material para codificar</h3><p>Cargá relatos (sus tópicos funcionan como códigos), entrevistas o una matriz de codificación exportada de Atlas.ti, NVivo o MAXQDA.</p><div class="acts"><button type="button" class="go" data-act="upload">Cargar archivos</button></div></div>
@@ -673,7 +752,8 @@ body.telar-welcome #empty-msg .acts{display:none}
     </div>
   </section>
   <section class="card" id="words-section" style="display:none">
-    <h2>Análisis de palabras</h2>
+    <h2 id="words-toggle" data-fold="words" title="Mostrar u ocultar esta sección" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none"><span class="fold-caret" id="words-caret" aria-hidden="true">▾</span> Análisis de palabras</h2>
+    <div id="words-body">
     <p class="hint">Frecuencias de palabras, cada palabra en su contexto y palabras características de cada grupo (tópico, año, entrevista, hablante), sobre los relatos o las entrevistas. Con seudónimos activos, se aplican en todo lo que se muestra o exporta.</p>
     <div class="adv-controls">
       <div class="field"><label>Fuente</label><select id="wa-source"></select></div>
@@ -689,9 +769,11 @@ body.telar-welcome #empty-msg .acts{display:none}
       <label class="hint" style="margin:0;flex:1;min-width:200px">Excluir también <input type="text" id="wa-excl" placeholder="palabras separadas por coma" style="width:100%"></label>
     </div>
     <div id="wa-out"></div>
+    </div>
   </section>
   <section class="card" id="mind-section" style="display:none">
-    <h2>Mapa mental</h2>
+    <h2 id="mind-toggle" data-fold="mind" title="Mostrar u ocultar esta sección" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none"><span class="fold-caret" id="mind-caret" aria-hidden="true">▾</span> Mapa mental</h2>
+    <div id="mind-body">
     <p class="hint">Un diagrama con el tema en el centro y sus ramas alrededor, armado a partir de los archivos del proyecto: el sistema de códigos, los tópicos de los relatos con sus actores, una palabra con las que la acompañan en los textos, o dos columnas de una base de datos.</p>
     <div class="adv-controls">
       <div class="field"><label>A partir de</label><select id="mm-src"></select></div>
@@ -700,6 +782,7 @@ body.telar-welcome #empty-msg .acts{display:none}
       <button class="go" id="mm-run" style="align-self:flex-end">Armar el mapa</button>
     </div>
     <div id="mm-out"></div>
+    </div>
   </section>
   </div>
 
@@ -709,9 +792,9 @@ body.telar-welcome #empty-msg .acts{display:none}
       <span id="bib-caret">▾</span> Bibliografía<span id="bib-count" style="color:var(--sub);font-weight:400;font-size:.9rem"></span>
     </h2>
     <div id="bib-body">
-      <p class="hint helptext" data-help-for="bib-toggle">Subí un PDF o un Word (se leen en tu computadora y no se guardan), agregá el enlace de una página web o de un video, o cargá la referencia a mano. Las referencias se pueden agrupar en colecciones por tema. La app arma la cita en APA 7 y las referencias marcadas se pueden sumar al informe. Lo que se detecta del PDF es un borrador: revisalo siempre antes de guardar.</p>
+      <p class="hint helptext" data-help-for="bib-toggle">Subí un PDF o un Word (se leen en tu computadora; el PDF queda guardado en este navegador para leerlo con el botón «Leer» y tomar citas con su página), agregá el enlace de una página web o de un video, o cargá la referencia a mano. Las referencias se pueden agrupar en colecciones por tema. La app arma la cita en APA 7 y las referencias marcadas se pueden sumar al informe. Lo que se detecta del PDF es un borrador: revisalo siempre antes de guardar.</p>
       <div id="bib-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <label class="go" style="cursor:pointer;display:inline-block">📄 Subir PDF o Word<input type="file" id="bib-pdf-input" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none"></label> <button type="button" class="go" id="bib-link-btn">🔗 Agregar enlace (web o video)</button>
+        <label class="go" style="cursor:pointer;display:inline-block">📄 Subir PDF, Word o página web<input type="file" id="bib-pdf-input" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.odt,.html,.htm,.txt" style="display:none"></label> <button type="button" class="go" id="bib-link-btn">🔗 Agregar enlace (web o video)</button>
         <label class="chk-opt" style="margin-left:4px" title="Solo se envían el DOI o el ISBN encontrados en el PDF"><input type="checkbox" id="bib-online"> Completar desde internet cuando el PDF tenga DOI o ISBN (CrossRef, Open Library)</label>
         <button type="button" class="go" id="bib-new-btn">✍ Cargar a mano</button>
         <span id="bib-msg" class="hint" style="margin:0"></span>
@@ -719,6 +802,21 @@ body.telar-welcome #empty-msg .acts{display:none}
       <div id="bib-editor" style="display:none"></div>
       <div id="bib-list-bar"></div>
       <div id="bib-list"></div>
+    </div>
+  </section>
+  <section class="card" id="citas-section" hidden>
+    <h2 id="citas-toggle" data-fold="citas" title="Mostrar u ocultar esta sección" style="cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none"><span class="fold-caret" id="citas-caret" aria-hidden="true">▾</span> Citas<span id="citas-count" style="color:var(--sub);font-weight:400;font-size:.9rem"></span></h2>
+    <div id="citas-body">
+    <p class="hint">Las citas textuales que guardaste desde los PDF, los Word, las páginas web o a mano, con su ubicación. Si elegís una colección arriba, se muestran solo las citas de sus referencias. Se copian listas para pegar, se llevan al informe y se codifican con los mismos códigos de las entrevistas y los textos (en Códigos aparecen como «Citas de bibliografía»).</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+      <input type="search" id="citas-q" placeholder="Buscar en las citas, notas y códigos" aria-label="Buscar en las citas" style="flex:1;min-width:200px">
+      <select id="citas-ref" aria-label="Filtrar por referencia"></select>
+    </div>
+    <div id="citas-bar" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">
+      <button type="button" class="go" id="citas-report">Agregar al informe las visibles</button>
+      <button type="button" class="mini-export" id="citas-copy">Copiar las visibles</button>
+    </div>
+    <div id="citas-list"></div>
     </div>
   </section>
   </div>
@@ -777,6 +875,7 @@ body.telar-welcome #empty-msg .acts{display:none}
 
   <div id="busy" role="status" aria-live="polite"><div class="box"><span class="spin" aria-hidden="true"></span><span id="busy-msg">Procesando…</span></div></div>
 
+  <div id="pdf-reader" hidden role="dialog" aria-label="Lector de PDF"></div>
   <div id="modal-overlay" style="display:none;position:fixed;inset:0;background:#00000088;z-index:50;align-items:center;justify-content:center;padding:20px">
     <div id="modal-box" style="background:var(--panel);border:1px solid var(--line);border-radius:6px;width:100%;max-width:600px;max-height:85vh;overflow-y:auto;padding:22px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
@@ -791,12 +890,18 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '1.0.0.1';
+const GUIA_VERSION = '1.1.0';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
-// Canal: 'candidata' mientras se prueba la versión candidata; vacío en la versión publicada
+// Canal: 'prueba' en la versión de prueba (repositorio aparte); vacío en la versión publicada.
+// En la de prueba, todo lo que se guarda en el navegador lleva otros nombres (STORE_NS, CACHE_PREFIX),
+// así no comparte proyectos ni la copia sin conexión con la oficial aunque estén en la misma cuenta de GitHub.
+// Al pasar a la oficial: APP_CHANNEL = '' acá, y NS = 'telar' en sw.js.
 const APP_CHANNEL = '';
+const STORE_NS = APP_CHANNEL==='prueba' ? 'testeo_' : '';
+const CACHE_PREFIX = APP_CHANNEL==='prueba' ? 'testeo-' : 'telar-';
+function lsKey(k){ return STORE_NS + k; }
 const APP_LABEL = 'Telar ' + APP_VERSION;
 // ===== Autoría, cita y licencia (se muestran en "Acerca de", los informes, el anexo y los paquetes de Reproducir) =====
 const APP_AUTHOR = 'Demián Suárez';
@@ -838,7 +943,7 @@ function jsonReviver(key, value){
 // --- Persistencia (IndexedDB: mucha más capacidad que localStorage; nada sale de la máquina) ---
 const SESSION_SCHEMA = 3; // 3: suma el proyecto (tipos de columna, tópicos, lugares) y el esquema de cada base // subir este número cuando cambie la estructura guardada
 const LEGACY_KEYS = ['acq_datasets','acq_quals','acq_context','acq_periods','acq_notes','acq_srcnote','acq_sources','acq_refs','acq_active'];
-const IDB_NAME = 'acq_app', IDB_STORE = 'kv';
+const IDB_NAME = STORE_NS + 'acq_app', IDB_STORE = 'kv';
 let idbPromise = null;
 function idbOpen(){
   if(idbPromise) return idbPromise;
@@ -1011,7 +1116,7 @@ async function writeSessionTask(){
   }catch(err){
     console.error('No se pudo guardar en IndexedDB:', err);
     try{
-      localStorage.setItem('acq_session_fallback', JSON.stringify(isPrivate() ? storageBundle() : bundle, jsonReplacer));
+      localStorage.setItem(lsKey('acq_session_fallback'), JSON.stringify(isPrivate() ? storageBundle() : bundle, jsonReplacer));
       setStorageWarning('⚠ El almacenamiento principal del navegador no está disponible; la sesión se guardó en el almacenamiento de respaldo, que tiene poca capacidad. Guardá el proyecto en un archivo (💾 Guardar) para no perder trabajo.');
     }catch(err2){
       setStorageWarning('⚠ No se pudo guardar la sesión en este navegador ('+((err2&&err2.name)||'error')+'). Lo que hagas desde ahora se pierde al cerrar la página: guardá el proyecto en un archivo (💾 Guardar) (.json) como respaldo.');
@@ -1029,7 +1134,7 @@ async function clearSession(){
   applySession(emptyBundle(project, {options:sourceOptions, extra:sourceExtra}), 'replace');
   refreshAllAfterSession();
   setUploadCollapsed(false);
-  try{ LEGACY_KEYS.concat(['acq_session_fallback']).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  try{ (STORE_NS ? [] : LEGACY_KEYS).concat([lsKey('acq_session_fallback')]).forEach(k=>localStorage.removeItem(k)); }catch(e){}
   await writeSessionNow();
 }
 async function switchProject(id){
@@ -4561,6 +4666,14 @@ function qualSegments(sourceKey){
       });
     });
   }
+  // citas de la bibliografía: cada cita es un fragmento; la referencia, el año y las colecciones son atributos
+  if(!sourceKey || sourceKey==='__all__' || sourceKey==='__bib__'){
+    references.forEach(r=>(r.citas||[]).forEach(c=>{
+      const attrs = {'Referencia': bibInText(r), 'Año': String(r.anio||'s. f.')};
+      if((r.colecciones||[]).length) attrs['Colección'] = r.colecciones.slice();
+      segs.push({ref:'c:'+r.id+':'+c.id, source:'Bibliografía', doc: bibInText(r), text: c.text, codes: (c.codes||[]).slice(), attrs, when: citaLocator(r, c)});
+    }));
+  }
   Object.entries(datasets).forEach(([key, ds])=>{
     if(!isCodingMatrix(ds)) return;
     if(sourceKey && sourceKey!=='__all__' && sourceKey!==key) return;
@@ -4580,7 +4693,7 @@ function qualSegments(sourceKey){
   });
   return segs;
 }
-function hasQualSources(){ return Object.keys(qualDocs).length>0 || Object.keys(interviews).length>0 || Object.values(datasets).some(isCodingMatrix); }
+function hasQualSources(){ return Object.keys(qualDocs).length>0 || Object.keys(interviews).length>0 || Object.values(datasets).some(isCodingMatrix) || references.some(r=>(r.citas||[]).length>0); }
 /* ===== MATRIZ DE CODIFICACIÓN (fin) ===== */
 
 
@@ -5148,6 +5261,10 @@ function codableItem(src){
     const shown = en.cuerpo || en.texto, shift = Math.max(0, en.texto.lastIndexOf(shown));
     return {kind, item:en, base:en.texto, shown, shift, iv:null};
   }
+  if(kind==='c'){
+    const r = references.find(x=>x.id===k), c = r && (r.citas||[]).find(x=>x.id===idx);
+    return c ? {kind, item:c, base:c.text, shown:c.text, shift:0, iv:null, ref:r} : null;
+  }
   return null;
 }
 function applyCoding(src, s, e, codes){
@@ -5168,6 +5285,7 @@ function applyCoding(src, s, e, codes){
 function forEachCodedItem(fn){
   Object.values(interviews).forEach(iv=>iv.turns.forEach(t=>fn(t)));
   Object.values(qualDocs).forEach(d=>d.entries.forEach(en=>fn(en)));
+  references.forEach(r=>(r.citas||[]).forEach(c=>fn(c)));
 }
 function mapCodes(fn){
   const dedupe = a=>[...new Set(a.map(fn).filter(Boolean))];
@@ -5282,7 +5400,7 @@ function openCodePicker(target){
   const quote = whole ? it.shown : it.base.slice(target.s, target.e);
   const shownQuote = it.iv ? applyPseudo(it.iv, quote) : quote;
   const all = codeTreeOptions();
-  showModal(whole ? 'Codificar '+(it.kind==='i' ? 'la intervención completa' : 'el relato completo') : 'Codificar el fragmento', `
+  showModal(whole ? 'Codificar '+(it.kind==='i' ? 'la intervención completa' : it.kind==='c' ? 'la cita' : 'el relato completo') : 'Codificar el fragmento', `
     <div style="border-left:3px solid var(--teal);background:var(--bg);padding:8px 12px;font-size:.88rem;max-height:120px;overflow:auto;margin-bottom:10px">${esc(shownQuote.length>600 ? shownQuote.slice(0,598)+'…' : shownQuote)}</div>
     ${recentCodes.length ? `<div class="hint" style="margin:0 0 4px">Usados recientemente (un clic marca o desmarca):</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${recentCodes.map(c=>`<button type="button" class="mini-export cp-recent" data-c="${esc(c)}" style="border-left:4px solid ${codeColor(c)}">${esc(c)}</button>`).join('')}</div>` : ''}
     <div style="display:flex;gap:6px;margin-bottom:8px"><input type="text" id="cp-input" placeholder='Buscar o crear un código (subcódigos con \\, ej. "Trabajo\\Salario")' style="flex:1"><button type="button" class="mini-export" id="cp-create" style="padding:6px 10px">+ Crear</button></div>
@@ -5317,6 +5435,7 @@ function openCodePicker(target){
 }
 function afterCodingChange(){
   if(Object.keys(interviews).length) renderInterviewList();
+  if(typeof pdfRenderList==='function'){ try{ pdfRenderList(); renderCitasSection(); }catch(e){} }
   const rq = document.getElementById('qual-list'); if(rq && Object.keys(qualDocs).length) renderQualUI();
   renderCodebookPanel(); renderCodesUI(); persistSession();
 }
@@ -5535,8 +5654,8 @@ function mergeImported(exp){
 
 /* ===== TRABAJO EN EQUIPO: interfaz (inicio) ===== */
 // El nombre de quien codifica se guarda en este navegador (no en el proyecto, que se comparte con el perfil)
-function coderName(){ try{ return localStorage.getItem('acq_coder') || ''; }catch(e){ return ''; } }
-function setCoderName(n){ try{ localStorage.setItem('acq_coder', n); }catch(e){} }
+function coderName(){ try{ return localStorage.getItem(lsKey('acq_coder')) || ''; }catch(e){ return ''; } }
+function setCoderName(n){ try{ localStorage.setItem(lsKey('acq_coder'), n); }catch(e){} }
 let lastReliability = null;
 function renderTeamPanel(){
   const sec = document.getElementById('team-section'); if(!sec) return;
@@ -5654,7 +5773,7 @@ function zipEntryText(u8, path){
   if(!f) return null;
   return new TextDecoder('utf-8').decode(f.content instanceof Uint8Array ? f.content : new Uint8Array(f.content));
 }
-function odtXmlToHtml(xml){
+function odtXmlToHtml(xml, opts={}){
   const doc = new DOMParser().parseFromString(xml, 'application/xml');
   if(doc.getElementsByTagName('parsererror').length) throw new Error('el documento no se pudo interpretar');
   const body = doc.getElementsByTagNameNS(ODF_OFFICE, 'text')[0];
@@ -5681,6 +5800,7 @@ function odtXmlToHtml(xml){
     node.childNodes.forEach(ch=>{
       if(ch.nodeType!==1) return;
       const ns = ch.namespaceURI, ln = ch.localName;
+      if(ns===ODF_TEXT && ln==='h' && opts.headings){ const lv = Math.min(6, Math.max(1, +(ch.getAttributeNS(ODF_TEXT,'outline-level')||1))); h += '<h'+lv+'>'+inline(ch)+'</h'+lv+'>'; return; }
       if(ns===ODF_TEXT && (ln==='p' || ln==='h')){ h += '<p>'+inline(ch)+'</p>'; return; }
       if(ns===ODF_TABLE && ln==='table'){
         // filas de esta tabla (también dentro de grupos de encabezado o de filas), sin entrar a tablas anidadas
@@ -8133,7 +8253,7 @@ function showMainPanel(id, opts={}){
     t.setAttribute('aria-selected', on ? 'true' : 'false');
     t.tabIndex = on ? 0 : -1;
   });
-  try{ localStorage.setItem('acq_ui_panel', id); }catch(e){}
+  try{ localStorage.setItem(lsKey('acq_ui_panel'), id); }catch(e){}
   // los gráficos dibujados mientras su solapa estaba oculta se reacomodan al mostrarse
   if(id==='graficos') Object.values(charts).forEach(c=>{ try{ if(c && c.resize) c.resize(); }catch(e){} });
   if(id==='graficos' && document.getElementById('map-view') && document.getElementById('map-view').style.display!=='none') renderMap();
@@ -10612,6 +10732,9 @@ let lastSegments = [];
 function entryReportItem(ref){
   const [kind, key, idxS, sS, eS] = ref.split(':'); const i = +idxS;
   if(kind==='i') return interviewTurnReportItem(key, i, sS!=null ? +sS : null, eS!=null ? +eS : null);
+  if(kind==='c'){ const r = references.find(x=>x.id===key), c = r && (r.citas||[]).find(x=>x.id===idxS); if(!c) return null;
+    return {type:'qual', ref, title:'Cita de '+bibInText(r), html:`<blockquote style="margin:0 0 6px;padding:6px 12px;border-left:3px solid #2F6B6E">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>${c.note ? `<p style="font-size:.88rem;color:#555">Nota: ${esc(c.note)}</p>` : ''}<p style="padding-left:2em;text-indent:-2em;font-size:.9rem">${bibFormatAPA(r)}</p>`,
+      citation:`Cita textual tomada del PDF con el lector de "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}.`}; }
   if(kind==='q' && sS!=null){ const doc = qualDocs[key], en = doc && doc.entries[i]; if(!en) return null; const frag = en.texto.slice(+sS, +eS), c = (en.sel||[]).find(x=>x.s===+sS && x.e===+eS);
     return {type:'qual', ref, title:'Fragmento — '+doc.label, html:`<div style="border-left:3px solid #2F6B6E;background:#f4f4f2;padding:8px 12px">«${esc(frag)}»${c ? `<div style="font-size:.8rem;color:#555;margin-top:4px">Códigos: ${c.codes.map(esc).join(', ')}</div>` : ''}</div>`, citation:`Fragmento de "${doc.label}"${en.dia ? ', '+en.dia+'/'+en.mes+'/'+(en.anio||doc.year||'') : ''}, extraído con "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}.`}; }
   const fecha = new Date().toLocaleString('es-AR');
@@ -10707,6 +10830,7 @@ function renderCodesUI(){
   const opts = ['<option value="__all__">Todas las fuentes</option>'];
   if(Object.keys(qualDocs).length) opts.push('<option value="__word__">Textos (tópicos como códigos)</option>');
   if(Object.keys(interviews).length) opts.push('<option value="__int__">Entrevistas</option>');
+  if(references.some(r=>(r.citas||[]).length)) opts.push('<option value="__bib__">Citas de bibliografía</option>');
   Object.entries(datasets).forEach(([k,ds])=>{ if(isCodingMatrix(ds)) opts.push(`<option value="${esc(k)}">${esc(ds.label)}</option>`); });
   sel.innerHTML = opts.join('');
   if(prev && [...sel.options].some(o=>o.value===prev)) sel.value = prev;
@@ -10839,6 +10963,21 @@ document.getElementById('codes-toggle').addEventListener('click', ()=>{
 });
 /* ===== ANÁLISIS DE CÓDIGOS (fin) ===== */
 
+/* --- Secciones plegables (Sistema de códigos, Trabajo en equipo, Análisis de palabras, Mapa mental, Citas) --- */
+function foldState(){ try{ return JSON.parse(localStorage.getItem(lsKey('telar_folds'))||'{}'); }catch(e){ return {}; } }
+function setFold(key, open, save){
+  setCollapsibleState(key+'-body', key+'-caret', 'block', open);
+  const h = document.querySelector('[data-fold="'+key+'"]'); if(h) h.setAttribute('aria-expanded', String(open));
+  if(save){ const st = foldState(); st[key] = open ? 1 : 0; try{ localStorage.setItem(lsKey('telar_folds'), JSON.stringify(st)); }catch(e){} }
+}
+document.querySelectorAll('[data-fold]').forEach(h=>{
+  const key = h.dataset.fold, st = foldState();
+  h.setAttribute('tabindex','0'); h.setAttribute('aria-controls', key+'-body');
+  const toggle = ()=>setFold(key, document.getElementById(key+'-body').style.display==='none', true);
+  h.addEventListener('click', e=>{ if(e.target.closest('.help-btn')) return; toggle(); });
+  h.addEventListener('keydown', e=>{ if(e.target!==h) return; if(e.key==='Enter' || e.key===' '){ e.preventDefault(); toggle(); } });
+  setFold(key, st[key]!==0, false);
+});
 /* ===== BIBLIOGRAFÍA: funciones puras (inicio) ===== */
 let references = []; // [{id,tipo,autores,editores,anio,fecha,titulo,fuente,volumen,numero,paginas,edicion,editorial,detalle,enlace,inReport}]
 
@@ -11521,7 +11660,7 @@ function bibShowOrigins(origins){
   });
 }
 function bibCloseEditor(){
-  bibPdfProposal = null;
+  bibPdfProposal = null; bibPendingPdf = null; bibPendingDoc = null;
   bibEditingId = null;
   const box = document.getElementById('bib-editor');
   box.style.display = 'none'; box.innerHTML = '';
@@ -11555,7 +11694,10 @@ function bibSaveFromForm(){
     const i = references.findIndex(x=>x.id===bibEditingId);
     if(i>=0){ references[i] = Object.assign({}, references[i], r); if(!r.rolAutores) delete references[i].rolAutores; if(!r.volTipo) delete references[i].volTipo; }
   } else {
-    references.push(Object.assign({id: bibNewId(), inReport: true}, r));
+    const nr = Object.assign({id: bibNewId(), inReport: true}, r);
+    references.push(nr);
+    if(bibPendingPdf){ const pp = bibPendingPdf; bibPendingPdf = null; pdfAttach(nr, pp.buf, pp.name).then(()=>renderBibliography()).catch(()=>{}); }
+    if(bibPendingDoc){ const pd = bibPendingDoc; bibPendingDoc = null; docAttach(nr, pd).then(()=>renderBibliography()).catch(()=>{}); }
   }
   persistSession(); bibCloseEditor(); renderBibliography();
 }
@@ -11607,7 +11749,8 @@ function bibVisible(){ const all = bibSorted(references);
   if(!bibColFilter) return all;
   if(bibColFilter==='__none__') return all.filter(r=>!(r.colecciones||[]).length);
   return all.filter(r=>(r.colecciones||[]).includes(bibColFilter)); }
-function bibColChips(r){ return (r.colecciones||[]).map(c=>`<span class="bib-chip">🗂 ${esc(c)}</span>`).join(' '); }
+function bibColChips(r){ return (r.colecciones||[]).map(c=>`<button type="button" class="bib-chip" data-bib-colchip="${esc(c)}" title="Ver solo la colección «${esc(c)}»">🗂 ${esc(c)}</button>`).join(' '); }
+function bibInCurrentCol(r){ if(!bibColFilter) return true; if(bibColFilter==='__none__') return !(r.colecciones||[]).length; return (r.colecciones||[]).includes(bibColFilter); }
 function openBibCollectionsFor(r){
   const cols = bibCollections();
   showModal('Colecciones de esta referencia', `<p class="hint">${bibFormatAPA(r)}</p>
@@ -11704,7 +11847,7 @@ function openBibLinkDialog(){
       }catch(e){ msg.textContent = 'No se pudo consultar (sin conexión o servicio no disponible). Completá los datos a mano.'; await new Promise(r=>setTimeout(r, 900)); }
     }
     closeModal(false); showMainPanel('biblio'); bibOpenEditor(fields, origins);
-    document.getElementById('bib-msg').textContent = info.video ? 'Video: revisá el título, el autor o canal y la fecha de publicación.' : 'Página web: completá el título, el autor o institución y la fecha, si la tiene (si no, se usa "s. f.").';
+    document.getElementById('bib-msg').textContent = info.video ? 'Video: revisá el título, el autor o canal y la fecha de publicación.' : 'Página web: completá el título, el autor o institución y la fecha, si la tiene (si no, se usa "s. f."). Para leerla y citarla, guardá la página en tu computadora (Ctrl+S, «Página web, solo HTML») y subila con «Subir PDF, Word o página web»: Telar completa estos datos solo.';
   };
 }
 // --- archivos Word: título, autor y fecha guardados en el propio archivo ---
@@ -11713,6 +11856,7 @@ async function bibHandleWord(file){
   const fields = {tipo:'documento', enlace: file.name, detalle:'Documento de Word'}, origins = {tipo:'archivo', detalle:'archivo'};
   try{
     const buf = new Uint8Array(await readFileAs(file, 'buffer'));
+    bibPendingDoc = {kind:'docx', name: file.name, data: buf.slice().buffer};
     try{ const z = XLSX.CFB.read(buf, {type:'array'}), e = XLSX.CFB.find(z, '/docProps/core.xml') || XLSX.CFB.find(z, 'docProps/core.xml');
       if(e && e.content){ const x = new TextDecoder().decode(e.content instanceof Uint8Array ? e.content : new Uint8Array(e.content)), tag = t=>{ const m = x.match(new RegExp('<'+t+'[^>]*>([\\s\\S]*?)</'+t+'>')); return m ? m[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').trim() : ''; };
         const title = tag('dc:title'), creator = tag('dc:creator'), created = tag('dcterms:created');
@@ -11723,7 +11867,40 @@ async function bibHandleWord(file){
       if(first){ fields.titulo = first.slice(0, 200); origins.titulo = 'primera línea del documento'; } }
     if(!fields.titulo){ fields.titulo = file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' '); origins.titulo = 'nombre del archivo'; }
     showMainPanel('biblio'); bibOpenEditor(fields, origins);
-    msg.textContent = 'Datos tomados del archivo: revisalos. Las propiedades de un Word a veces tienen el nombre de quien instaló el programa en lugar del autor. El archivo no se guarda.';
+    msg.textContent = 'Datos tomados del archivo: revisalos. Las propiedades de un Word a veces tienen el nombre de quien instaló el programa en lugar del autor. Al guardar, el Word queda en este navegador para leerlo con «Leer» y tomar citas (no se agrega al archivo del proyecto).';
+  }catch(err){ msg.textContent = 'No se pudo leer el archivo. Podés cargar los datos a mano.'; bibOpenEditor({tipo:'documento'}, {}); }
+}
+// --- páginas web guardadas (.html): título de la nota, autor, fecha, sitio y enlace ---
+async function bibHandleHtml(file){
+  const msg = document.getElementById('bib-msg'); msg.textContent = 'Leyendo "'+file.name+'"…';
+  try{
+    const buf = await readFileAs(file, 'buffer');
+    const doc = new DOMParser().parseFromString(new TextDecoder('utf-8').decode(buf), 'text/html');
+    const savedFrom = (String(new TextDecoder('utf-8').decode(buf.slice(0, 4000))).match(/saved from url=\(\d+\)(\S+)/) || [])[1] || '';
+    const mt = webMeta(doc, savedFrom);
+    const fields = {tipo:'web'}, origins = {tipo:'archivo'};
+    if(mt.title){ fields.titulo = mt.title; origins.titulo = mt.titleFrom; }
+    if(mt.authors.length){ fields.autores = mt.authors.join('\n'); origins.autores = mt.authorFrom; }
+    if(mt.year){ fields.anio = mt.year; origins.anio = 'fecha de publicación de la página'; }
+    if(mt.site){ fields.fuente = mt.site; origins.fuente = 'nombre del sitio'; }
+    if(mt.url){ fields.enlace = mt.url; origins.enlace = 'dirección de la página'; }
+    bibPendingDoc = {kind:'html', name: file.name, data: buf};
+    showMainPanel('biblio'); bibOpenEditor(fields, origins);
+    msg.textContent = 'Datos tomados de la página guardada: revisalos.' + (mt.authors.length ? '' : ' No se encontró el autor: si la nota está firmada, agregalo; si no, queda el nombre del sitio.') + ' Al guardar, la página queda en este navegador para leerla con «Leer» y citarla por sección y párrafo.';
+  }catch(err){ msg.textContent = 'No se pudo leer la página guardada. Podés cargar los datos a mano.'; bibOpenEditor({tipo:'web'}, {}); }
+}
+// --- LibreOffice (.odt) y texto (.txt): el título es la primera línea ---
+async function bibHandlePlainDoc(file, kind){
+  const msg = document.getElementById('bib-msg'); msg.textContent = 'Leyendo "'+file.name+'"…';
+  try{
+    const buf = await readFileAs(file, 'buffer');
+    const parsed = await docToBlocks({kind, data: buf.slice(0)});
+    const first = parsed.blocks.find(b=>b.text && b.text.length>3);
+    const fields = {tipo:'documento', detalle: kind==='odt' ? 'Documento de LibreOffice' : 'Documento de texto'}, origins = {tipo:'archivo'};
+    fields.titulo = first ? first.text.slice(0, 200) : file.name.replace(/\.[^.]+$/,'').replace(/_+/g,' '); origins.titulo = first ? 'primera línea del documento' : 'nombre del archivo';
+    bibPendingDoc = {kind, name: file.name, data: buf};
+    showMainPanel('biblio'); bibOpenEditor(fields, origins);
+    msg.textContent = 'Revisá los datos. Al guardar, el documento queda en este navegador para leerlo con «Leer» y tomar citas.';
   }catch(err){ msg.textContent = 'No se pudo leer el archivo. Podés cargar los datos a mano.'; bibOpenEditor({tipo:'documento'}, {}); }
 }
 /* ===== BIBLIOGRAFÍA: colecciones, exportación, enlaces y archivos Word (fin) ===== */
@@ -11766,6 +11943,7 @@ function renderBibliography(){
   const list = bibVisible();
   const cnt = document.getElementById('bib-count'); if(cnt) cnt.textContent = all.length ? ' ('+all.length+')' : '';
   const bb = document.getElementById('bib-body'); if(bb) bb.classList.toggle('bib-empty', !all.length);
+  if(all.length && !list.length){ /* la colección quedó vacía */ }
   if(!all.length){ wrap.innerHTML = '<div class="empty-state"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay referencias</h3><p>Sumá los textos con los que trabajás: Telar lee el PDF o el Word y completa autor, año y título. También podés agregar el enlace de una página o de un video.</p><div class="acts"><button type="button" class="go" data-bib-proxy="pdf">📄 Subir PDF o Word</button><button type="button" class="go btn-sec" data-bib-proxy="link">🔗 Agregar enlace</button><button type="button" class="go btn-sec" data-bib-proxy="new">✍ Cargar a mano</button></div></div>'; bar.innerHTML = ''; return; }
   const marked = all.filter(r=>r.inReport).length;
   bar.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 4px">
@@ -11777,13 +11955,15 @@ function renderBibliography(){
     <label class="hint" style="margin:0">Colección <select id="bib-col-filter"><option value="">Todas (${all.length})</option>${cols.map(c=>`<option value="${esc(c)}" ${bibColFilter===c ? 'selected' : ''}>${esc(c)} (${all.filter(r=>(r.colecciones||[]).includes(c)).length})</option>`).join('')}<option value="__none__" ${bibColFilter==='__none__' ? 'selected' : ''}>Sin colección (${all.filter(r=>!(r.colecciones||[]).length).length})</option></select></label>
     <button type="button" class="mini-export" data-bib-bar="colmgr" style="font-size:.8rem;padding:6px 10px">🗂 Colecciones…</button>
     <button type="button" class="mini-export" data-bib-bar="markall" style="font-size:.8rem;padding:6px 10px">Marcar las visibles</button>
-    <button type="button" class="mini-export" data-bib-bar="marknone" style="font-size:.8rem;padding:6px 10px">Desmarcar todas</button>
-  </div><p class="hint" style="margin:0 0 6px">La casilla de cada referencia define cuáles entran al informe y a la copia; al exportar se elige entre todas, las marcadas o una colección.${bibColFilter ? ` Se muestran ${list.length} de ${all.length}.` : ''}</p>${bibPdfStatsHtml()}`;
+    <button type="button" class="mini-export" data-bib-bar="marknone" style="font-size:.8rem;padding:6px 10px">Desmarcar todas</button>${bibColFilter ? `
+    <button type="button" class="mini-export" data-bib-bar="colall" style="font-size:.8rem;padding:6px 10px" title="Quitar el filtro de colección">Ver todas</button>` : ''}
+  </div><p class="hint" style="margin:0 0 6px">La casilla de cada referencia define cuáles entran al informe y a la copia; al exportar se elige entre todas, las marcadas o una colección.${bibColFilter ? ` Se muestran ${list.length} de ${all.length} referencias y solo sus citas.` : ''}</p>${bibPdfStatsHtml()}`;
   wrap.innerHTML = list.map(r=>`<div class="bib-item" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start">
     <input type="checkbox" data-bib-inc="${r.id}" ${r.inReport?'checked':''} title="Incluir en el informe" style="margin-top:4px">
     <div style="flex:1;min-width:0">
       <div style="padding-left:2em;text-indent:-2em;font-size:.88rem;line-height:1.55">${bibFormatAPA(r)}</div>${(r.colecciones||[]).length ? `<div style="margin-top:4px">${bibColChips(r)}</div>` : ''}
       <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="mini-export" data-bib-act="read" data-id="${r.id}" title="${r.pdf || r.doc ? 'Abrir '+esc((r.readKind==='doc' && r.doc ? r.doc.name : (r.pdf||r.doc).name)||'el archivo')+' para leer y tomar citas' : 'Elegir el archivo de esta referencia (PDF, Word, página web guardada) o citar a mano'}">${r.pdf || r.doc ? 'Leer' : 'Leer o citar'}${(r.citas||[]).length ? ' · '+r.citas.length+' cita'+(r.citas.length>1?'s':'') : ''}</button>
         <button type="button" class="mini-export" data-bib-act="copy" data-id="${r.id}">Copiar cita</button>
         <button type="button" class="mini-export" data-bib-act="cite" data-id="${r.id}">Copiar ${esc(bibInText(r))}</button>
         <button type="button" class="mini-export" data-bib-act="cols" data-id="${r.id}">🗂 Colecciones</button>
@@ -11791,6 +11971,7 @@ function renderBibliography(){
         <button type="button" class="mini-export" data-bib-act="del" data-id="${r.id}" style="color:var(--rust)">Quitar</button>
       </div>
     </div></div>`).join('');
+  if(typeof renderCitasSection==='function') try{ renderCitasSection(); }catch(e){}
 }
 
 // --- Conexiones de la sección ---
@@ -11806,6 +11987,7 @@ async function bibHandlePdf(file){
   try{
     const lib = await bibLoadPdfJs();
     const buf = await readFileAs(file, 'buffer');
+    const keepBuf = buf.slice(0); // pdf.js se queda con el original: esta copia es la que se guarda al vincular el PDF
     const pdf = await lib.getDocument({data: new Uint8Array(buf), isEvalSupported: false}).promise;
     const parts = await bibCollectPdfParts(pdf, 2);
     let ocrUsed = false;
@@ -11826,9 +12008,10 @@ async function bibHandlePdf(file){
       }catch(e){ g.notes.push('No se pudo completar desde internet ('+(e && e.message ? e.message : e)+'); quedan los datos leídos del PDF.'); }
     }
     bibPdfProposal = {fields: Object.assign({}, g.fields)};
+    bibPendingPdf = {buf: keepBuf, name: file.name};
     bibOpenEditor(Object.assign({tipo:'informe'}, g.fields), g.origins);
     const notes = [].concat(g.warnings, g.notes);
-    msg.textContent = notes.length ? notes.join(' ') : 'Listo: revisá los datos detectados antes de guardar. El PDF no se guarda.';
+    msg.textContent = notes.length ? notes.join(' ') : 'Listo: revisá los datos detectados antes de guardar. Al guardar, el PDF queda en este navegador para leerlo y tomar citas (no se agrega al archivo del proyecto).';
   }catch(err){
     const pw = err && err.name === 'PasswordException';
     msg.textContent = (pw ? 'El PDF está protegido con contraseña.' : 'No se pudo leer el PDF ('+(err && err.message ? err.message : err)+').') + ' Podés cargar los datos a mano.';
@@ -11838,7 +12021,7 @@ async function bibHandlePdf(file){
 document.getElementById('bib-pdf-input').addEventListener('change', e=>{
   const f = e.target.files && e.target.files[0];
   e.target.value = '';
-  if(f) (/\.docx$/i.test(f.name) ? bibHandleWord(f) : bibHandlePdf(f));
+  if(f){ const k = docKindOf(f.name); if(k==='docx') bibHandleWord(f); else if(k==='html') bibHandleHtml(f); else if(k==='odt' || k==='txt') bibHandlePlainDoc(f, k); else bibHandlePdf(f); }
 });
 document.getElementById('bib-link-btn').addEventListener('click', openBibLinkDialog);
 document.getElementById('bib-online').addEventListener('change', e=>{ project.bibOnline = e.target.checked; persistSession(); });
@@ -11846,11 +12029,12 @@ document.getElementById('bib-list').addEventListener('click', async e=>{
   const btn = e.target.closest('[data-bib-act]'); if(!btn) return;
   const r = references.find(x=>x.id===btn.dataset.id); if(!r) return;
   const act = btn.dataset.bibAct;
-  if(act==='copy'){ const h = bibFormatAPA(r); await bibCopy(h, bibPlain(h), btn); }
+  if(act==='read'){ openReader(r.id); }
+  else if(act==='copy'){ const h = bibFormatAPA(r); await bibCopy(h, bibPlain(h), btn); }
   else if(act==='cite'){ const t = bibInText(r); await bibCopy(esc(t), t, btn); }
   else if(act==='cols'){ openBibCollectionsFor(r); }
   else if(act==='edit'){ document.getElementById('bib-msg').textContent = ''; bibOpenEditor(r, {}); document.getElementById('bib-editor').scrollIntoView({behavior:'smooth', block:'center'}); }
-  else if(act==='del'){ if(confirm('¿Quitar esta referencia de la lista?')){ references = references.filter(x=>x.id!==r.id); persistSession(); renderBibliography(); } }
+  else if(act==='del'){ if(confirm('¿Quitar esta referencia de la lista?' + ((r.citas||[]).length ? '\n\nTambién se borran sus '+r.citas.length+' cita(s).' : ''))){ references = references.filter(x=>x.id!==r.id); if(r.pdf) pdfForgetIfUnused(r.pdf.hash); if(r.doc) docForgetIfUnused(r.doc.hash); persistSession(); renderBibliography(); renderCodebookPanel(); renderCodesUI(); } }
 });
 document.getElementById('bib-list').addEventListener('change', e=>{
   const cb = e.target.closest('[data-bib-inc]'); if(!cb) return;
@@ -11874,14 +12058,735 @@ document.getElementById('bib-list-bar').addEventListener('click', async e=>{
   }
 });
 document.getElementById('bib-list-bar').addEventListener('change', e=>{ if(e.target.id==='bib-col-filter'){ bibColFilter = e.target.value; renderBibliography(); } });
+document.getElementById('bib-list-bar').addEventListener('click', e=>{ if(e.target.closest('[data-bib-bar="colall"]')){ bibColFilter = ''; renderBibliography(); } });
+document.getElementById('bib-list').addEventListener('click', e=>{ const ch = e.target.closest('[data-bib-colchip]'); if(!ch) return; bibColFilter = ch.dataset.bibColchip; renderBibliography(); document.getElementById('bib-list-bar').scrollIntoView({block:'nearest'}); });
 renderBibliography();
 /* ===== BIBLIOGRAFÍA: interfaz (fin) ===== */
+/* ===== LECTOR DE PDF CON CITAS (1.1) — inicio =====
+   Cada referencia puede tener su PDF y sus citas:
+     r.pdf   = {hash, name, size, pages, start}  (start: página impresa que corresponde a la página 1 del PDF)
+     r.citas = [{id, text, page, page2?, note, codes:[], created}]
+   El PDF se guarda en este navegador (IndexedDB, clave "pdf:<hash>") y NO dentro del archivo .telar:
+   así el proyecto sigue liviano. Las citas sí viajan en el .telar; en otra computadora se vuelve a
+   elegir el PDF y Telar reconoce por su huella (SHA-256) si es el mismo archivo. */
+const pdfMem = {}; // copia en memoria (y único lugar en modo privado)
+let bibPendingPdf = null; // PDF subido para leer los datos de una referencia nueva: se vincula al guardarla
+function pdfKey(hash){ return 'pdf:' + hash; }
+async function sha256Hex(buf){
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function pdfStoreBytes(hash, buf, name){
+  pdfMem[hash] = buf;
+  if(isPrivate()) return true;
+  try{ await idbSet(pdfKey(hash), {name, size: buf.byteLength, data: new Blob([buf], {type:'application/pdf'}), saved: new Date().toISOString()}); return true; }
+  catch(e){ console.error('No se pudo guardar el PDF en el navegador:', e); return false; }
+}
+async function pdfLoadBytes(hash){
+  if(pdfMem[hash]) return pdfMem[hash];
+  try{
+    const v = await idbGet(pdfKey(hash)); if(!v) return null;
+    const buf = v.data instanceof Blob ? await v.data.arrayBuffer() : v.data;
+    pdfMem[hash] = buf; return buf;
+  }catch(e){ return null; }
+}
+async function pdfForgetIfUnused(hash){
+  if(!hash || references.some(r=>r.pdf && r.pdf.hash===hash)) return;
+  delete pdfMem[hash];
+  try{ await idbDel(pdfKey(hash)); }catch(e){}
+}
+// Vincula un PDF a una referencia. Devuelve {ok, same, changed, msg}
+async function pdfAttach(r, buf, name){
+  const hash = await sha256Hex(buf);
+  let pages = 0;
+  try{ const lib = await bibLoadPdfJs(); const doc = await lib.getDocument({data: new Uint8Array(buf.slice(0)), isEvalSupported:false}).promise; pages = doc.numPages; try{ doc.destroy(); }catch(e){} }catch(e){ return {ok:false, msg:'No se pudo abrir el PDF ('+(e && e.name==='PasswordException' ? 'está protegido con contraseña' : (e && e.message || e))+').'}; }
+  const before = r.pdf ? r.pdf.hash : null;
+  const stored = await pdfStoreBytes(hash, buf, name);
+  r.pdf = Object.assign({start: 1}, r.pdf || {}, {hash, name, size: buf.byteLength, pages}); r.readKind = 'pdf';
+  if(before && before!==hash) pdfForgetIfUnused(before);
+  persistSession();
+  return {ok:true, same: before===hash, changed: !!before && before!==hash, stored};
+}
+function pdfPrinted(r, p){ const n = p - 1 + (parseInt(r.pdf && r.pdf.start, 10) || 1); return n >= 1 ? n : null; }
+function pdfPageLabel(r, c){
+  const a = pdfPrinted(r, c.page), b = c.page2 && c.page2!==c.page ? pdfPrinted(r, c.page2) : null;
+  if(a==null) return 'p. ' + c.page + ' del PDF';
+  return b!=null ? 'pp. ' + a + '-' + b : 'p. ' + a;
+}
+function citaInText(r, c){ const l = citaLocator(r, c); return l ? bibInText(r).replace(/\)$/, ', ' + l + ')') : bibInText(r); }
+function citaQuote(r, c){ return '“' + c.text + '” ' + citaInText(r, c); }
+function citaNewId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+function allCitas(){ const out = []; references.forEach(r=>(r.citas||[]).forEach(c=>out.push({r, c}))); return out; }
+function citaNorm(t){ return String(t||'').normalize('NFC').replace(/­/g,'').replace(/(\w)-\s*\n\s*(\w)/g,'$1$2').replace(/\s+/g,' ').trim(); }
+
+/* --- Visor --- */
+const PR = {r:null, doc:null, scale:1, zoom:1, pages:[], obs:null, query:'', open:false};
+function pdfReaderEl(){ return document.getElementById('pdf-reader'); }
+function openReader(refId, opts={}){
+  const r = references.find(x=>x.id===refId); if(!r) return;
+  const usePdf = r.pdf && (!r.doc || r.readKind!=='doc');
+  if(usePdf) openPdfReader(refId, opts); else if(r.doc) openTextReader(refId, opts); else pdfAskFile(r, opts);
+}
+async function openPdfReader(refId, opts={}){
+  const r = references.find(x=>x.id===refId); if(!r) return;
+  let buf = r.pdf ? await pdfLoadBytes(r.pdf.hash) : null;
+  if(!buf){ pdfAskFile(r, opts); return; }
+  const lib = await bibLoadPdfJs();
+  closePdfReader();
+  PR.r = r; PR.kind = 'pdf'; PR.zoom = PR.zoom || 1; PR.query = ''; PR.open = true;
+  const el = pdfReaderEl();
+  el.innerHTML = `<div class="pr-head">
+      <button type="button" class="mini-export pr-close" id="pr-close" aria-label="Cerrar el lector">✕ Cerrar</button>
+      <div class="pr-title" title="${esc(bibPlain(bibFormatAPA(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))}</span></div>
+      <div class="pr-tools">
+        <button type="button" class="mini-export" id="pr-zout" aria-label="Achicar">−</button><span id="pr-zlbl" class="hint" style="margin:0;min-width:42px;text-align:center"></span><button type="button" class="mini-export" id="pr-zin" aria-label="Agrandar">+</button>
+        <label class="hint pr-start" style="margin:0" title="Para que las citas salgan con la página del libro o la revista: indicá qué página impresa es la página 1 del PDF"><span class="pr-long">La pág. 1 del PDF es la impresa</span><span class="pr-short">Empieza en p.</span> <input type="number" id="pr-start" value="${esc(String(r.pdf.start||1))}" style="width:64px"></label>
+        <button type="button" class="mini-export pr-side-btn" id="pr-side-btn" aria-expanded="false">Citas: <span id="pr-ncit">0</span></button>
+      </div>
+    </div>
+    <div class="pr-main">
+      <div class="pr-pages" id="pr-pages" tabindex="0" aria-label="Páginas del PDF"><p class="hint" style="padding:20px">Abriendo el PDF…</p></div>
+      <aside class="pr-side" id="pr-side">
+        <div class="pr-side-head"><strong>Citas de esta referencia</strong>
+          <input type="search" id="pr-q" placeholder="Buscar en las citas" aria-label="Buscar en las citas"></div>
+        <p class="hint" style="margin:4px 0 8px">Seleccioná un fragmento del PDF y tocá <strong>Guardar cita</strong>. Se guardan el texto, la página y la referencia.</p>
+        <div id="pr-list"></div>
+      </aside>
+    </div>
+    <button type="button" class="go" id="pr-save" style="display:none;position:fixed;z-index:47">Guardar cita</button>`;
+  el.hidden = false; document.body.classList.add('pr-open');
+  document.getElementById('pr-close').onclick = closePdfReader;
+  document.getElementById('pr-zin').onclick = ()=>pdfSetZoom(PR.zoom*1.2);
+  document.getElementById('pr-zout').onclick = ()=>pdfSetZoom(PR.zoom/1.2);
+  document.getElementById('pr-start').onchange = e=>{ const v = parseInt(e.target.value, 10); r.pdf.start = isNaN(v) ? 1 : v; persistSession(); citaRefreshMeta(r); PR.pages.forEach((pg, i)=>{ const n = pg.el.querySelector('.pdf-pno'); if(n){ const pp = pdfPrinted(r, i+1); n.textContent = (i+1) + (pp!=null && pp!==i+1 ? ' · impresa '+pp : ''); } }); };
+  document.getElementById('pr-side-btn').onclick = ()=>{ const s = document.getElementById('pr-side'); const on = !s.classList.contains('show'); s.classList.toggle('show', on); document.getElementById('pr-side-btn').setAttribute('aria-expanded', String(on)); };
+  document.getElementById('pr-q').oninput = e=>{ PR.query = e.target.value; pdfRenderList(); };
+  document.getElementById('pr-list').onclick = pdfListClick;
+  document.getElementById('pr-save').onmousedown = e=>e.preventDefault();
+  document.getElementById('pr-save').onclick = pdfSaveSelection;
+  document.addEventListener('selectionchange', pdfSelChanged);
+  document.addEventListener('keydown', pdfOnKey);
+  pdfRenderList();
+  try{
+    PR.doc = await lib.getDocument({data: new Uint8Array(buf.slice(0)), isEvalSupported:false}).promise;
+    if(!r.pdf.pages){ r.pdf.pages = PR.doc.numPages; persistSession(); }
+    await pdfBuildPages();
+    if(opts.citaId){ const c = (r.citas||[]).find(x=>x.id===opts.citaId); if(c) pdfGoTo(c.page, c.id); }
+    else if(opts.page) pdfGoTo(opts.page);
+  }catch(e){ document.getElementById('pr-pages').innerHTML = `<p class="hint" style="padding:20px;color:var(--rust)">No se pudo abrir el PDF (${esc(e && e.message || String(e))}).</p>`; }
+}
+function closePdfReader(){
+  const el = pdfReaderEl(); if(!el || !PR.open) return;
+  PR.open = false;
+  if(PR.obs){ PR.obs.disconnect(); PR.obs = null; }
+  if(PR.doc){ try{ PR.doc.destroy(); }catch(e){} PR.doc = null; }
+  document.removeEventListener('selectionchange', pdfSelChanged);
+  document.removeEventListener('keydown', pdfOnKey);
+  el.hidden = true; el.innerHTML = ''; document.body.classList.remove('pr-open');
+  PR.pages = []; PR.r = null;
+}
+function pdfOnKey(e){ if(e.key==='Escape' && PR.open && document.getElementById('modal-overlay').style.display!=='flex') closePdfReader(); }
+async function pdfBuildPages(){
+  const box = document.getElementById('pr-pages'); if(!box || !PR.doc) return;
+  const first = await PR.doc.getPage(1);
+  const vp1 = first.getViewport({scale:1});
+  const avail = Math.max(240, Math.min(920, box.clientWidth - 32)); // en pantallas anchas, un ancho cómodo de lectura
+  PR.scale = Math.min(2.2, avail / vp1.width) * PR.zoom;
+  document.getElementById('pr-zlbl').textContent = Math.round(PR.zoom*100) + '%';
+  const keepPage = PR.pages.length ? pdfCurrentPage() : 1;
+  if(PR.obs) PR.obs.disconnect();
+  box.innerHTML = '';
+  PR.pages = [];
+  for(let p=1; p<=PR.doc.numPages; p++){
+    const d = document.createElement('div'); d.className = 'pdf-page'; d.dataset.page = p;
+    d.style.width = Math.floor(vp1.width*PR.scale) + 'px'; d.style.height = Math.floor(vp1.height*PR.scale) + 'px';
+    d.innerHTML = `<span class="pdf-pno">${p}${PR.r && pdfPrinted(PR.r, p)!=null && pdfPrinted(PR.r, p)!==p ? ' · impresa '+pdfPrinted(PR.r, p) : ''}</span>`;
+    box.appendChild(d); PR.pages.push({el:d, state:0});
+  }
+  PR.obs = new IntersectionObserver(ents=>ents.forEach(en=>{ if(en.isIntersecting) pdfRenderPage(+en.target.dataset.page); }), {root: box, rootMargin:'600px 0px'});
+  PR.pages.forEach(pg=>PR.obs.observe(pg.el));
+  if(keepPage>1) pdfGoTo(keepPage);
+}
+function pdfCurrentPage(){
+  const box = document.getElementById('pr-pages'); if(!box) return 1;
+  const top = box.scrollTop + 40;
+  const pg = PR.pages.find(x=>x.el.offsetTop + x.el.offsetHeight > top);
+  return pg ? +pg.el.dataset.page : 1;
+}
+async function pdfSetZoom(z){ PR.zoom = Math.max(0.5, Math.min(3, z)); await pdfBuildPages(); }
+async function pdfRenderPage(p){
+  const pg = PR.pages[p-1]; if(!pg || pg.state) return; pg.state = 1;
+  const doc = PR.doc; if(!doc) return;
+  const page = await doc.getPage(p);
+  if(!PR.open || PR.doc!==doc) return;
+  const vp = page.getViewport({scale: PR.scale});
+  const el = pg.el; el.style.width = Math.floor(vp.width)+'px'; el.style.height = Math.floor(vp.height)+'px';
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cv = document.createElement('canvas'); cv.width = Math.floor(vp.width*dpr); cv.height = Math.floor(vp.height*dpr);
+  cv.style.width = Math.floor(vp.width)+'px'; cv.style.height = Math.floor(vp.height)+'px'; cv.setAttribute('aria-hidden','true');
+  el.appendChild(cv);
+  await page.render({canvasContext: cv.getContext('2d'), viewport: vp, transform: dpr!==1 ? [dpr,0,0,dpr,0,0] : null}).promise;
+  if(!PR.open || PR.doc!==doc) return;
+  const tc = await page.getTextContent();
+  const tl = document.createElement('div'); tl.className = 'textLayer'; tl.style.setProperty('--scale-factor', vp.scale);
+  el.appendChild(tl);
+  const divs = [];
+  await window.pdfjsLib.renderTextLayer({textContentSource: tc, container: tl, viewport: vp, textDivs: divs}).promise;
+  const end = document.createElement('div'); end.className = 'endOfContent'; tl.appendChild(end);
+  pg.items = tc.items.map(it=>it.str); pg.divs = divs; pg.state = 2;
+  if(!tc.items.some(it=>String(it.str).trim())) el.insertAdjacentHTML('beforeend', '<span class="pdf-notext">Esta página no tiene texto seleccionable (es una imagen escaneada). Para citarla, pasala por el OCR de la solapa Textos.</span>');
+  pdfHighlightPage(p);
+}
+// Resalta las citas guardadas en la página: se busca el texto de cada cita en el texto de la página
+function pdfHighlightPage(p, flashId){
+  const pg = PR.pages[p-1]; if(!pg || pg.state!==2 || !PR.r) return;
+  pg.divs.forEach(d=>{ d.classList.remove('cita-hl','cita-flash'); });
+  const chars = [], map = [];
+  pg.items.forEach((s, di)=>{ for(const ch of String(s).normalize('NFC')){ if(/[\s­\-‐‑–]/.test(ch)) continue; chars.push(ch.toLowerCase()); map.push(di); } });
+  const hay = chars.join('');
+  const key = t=>citaNorm(t).replace(/[\s\-‐‑–]/g,'').toLowerCase();
+  (PR.r.citas||[]).forEach(c=>{
+    if(c.page!==p && c.page2!==p) return;
+    const k = key(c.text); if(!k) return;
+    let a = -1, b = -1;
+    if(c.page===p && (!c.page2 || c.page2===p)){ a = hay.indexOf(k); b = a>=0 ? a + k.length - 1 : -1; }
+    else if(c.page===p){ for(let n=Math.min(k.length,200); n>=12 && a<0; n-=8){ a = hay.indexOf(k.slice(0,n)); } b = a>=0 ? hay.length-1 : -1; }
+    else { for(let n=Math.min(k.length,200); n>=12 && b<0; n-=8){ const i = hay.indexOf(k.slice(-n)); if(i>=0) b = i + n - 1; } a = b>=0 ? 0 : -1; }
+    if(a<0 || b<0) return;
+    for(let di = map[a]; di <= map[b]; di++){ const d = pg.divs[di]; if(d){ d.classList.add('cita-hl'); if(flashId===c.id) d.classList.add('cita-flash'); d.dataset.cita = c.id; } }
+  });
+}
+async function pdfGoTo(p, citaId){
+  const pg = PR.pages[p-1]; if(!pg) return;
+  const box = document.getElementById('pr-pages');
+  box.scrollTop = pg.el.offsetTop - 12;
+  await pdfRenderPage(p);
+  if(citaId){
+    for(let i=0; i<20 && pg.state!==2; i++) await new Promise(res=>setTimeout(res, 100));
+    pdfHighlightPage(p, citaId);
+    const d = pg.el.querySelector('.cita-flash'); if(d) box.scrollTop = pg.el.offsetTop + d.offsetTop - 80;
+  }
+}
+// --- selección y guardado ---
+function pdfSelInfo(){
+  const sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const pa = sel.anchorNode && (sel.anchorNode.nodeType===1 ? sel.anchorNode : sel.anchorNode.parentElement);
+  const pf = sel.focusNode && (sel.focusNode.nodeType===1 ? sel.focusNode : sel.focusNode.parentElement);
+  const A = pa && pa.closest('.pdf-page'), B = pf && pf.closest('.pdf-page');
+  if(!A || !B || !A.closest('#pr-pages')) return null;
+  const text = citaNorm(sel.toString()); if(text.length < 2) return null;
+  const p1 = Math.min(+A.dataset.page, +B.dataset.page), p2 = Math.max(+A.dataset.page, +B.dataset.page);
+  return {text, page: p1, page2: p2!==p1 ? p2 : null, rect: sel.getRangeAt(0).getBoundingClientRect()};
+}
+function pdfSelChanged(){
+  const btn = document.getElementById('pr-save'); if(!btn) return;
+  const info = PR.kind==='text' ? trSelInfo() : pdfSelInfo();
+  if(!info){ btn.style.display = 'none'; return; }
+  btn.style.display = 'block';
+  let top = info.rect.bottom + 8 < window.innerHeight - 50 ? info.rect.bottom + 8 : info.rect.top - 46;
+  top = Math.max(58, Math.min(window.innerHeight - 52, top)); // siempre dentro de la pantalla
+  btn.style.top = top + 'px'; btn.style.left = Math.max(8, Math.min(window.innerWidth - 150, info.rect.left)) + 'px';
+}
+function pdfSelDup(){ const b = document.getElementById('pr-save'); b.textContent = 'Ya estaba guardada'; setTimeout(()=>{ if(b){ b.textContent = 'Guardar cita'; b.style.display = 'none'; } }, 1200); }
+function pdfSaveSelection(){
+  const info = PR.kind==='text' ? trSelInfo() : pdfSelInfo(); if(!info || !PR.r) return;
+  const r = PR.r; r.citas = r.citas || [];
+  if(PR.kind==='text'){
+    if(r.citas.some(c=>c.text===info.text && c.para===info.para)){ pdfSelDup(); return; }
+    const c = {id: citaNewId(), text: info.text, para: info.para, note:'', codes:[], created: new Date().toISOString()};
+    if(info.para2) c.para2 = info.para2; if(info.sec){ c.sec = info.sec; c.ns = info.ns; if(info.ns2) c.ns2 = info.ns2; }
+    r.citas.push(c);
+    logEvent('bibliografia', `Cita guardada de ${bibInText(r)}, ${citaLocator(r, c)}.`);
+    persistSession(); window.getSelection().removeAllRanges(); document.getElementById('pr-save').style.display = 'none';
+    trHighlight(c.id); pdfRenderList(); renderCitasSection(); renderBibliography();
+    return;
+  }
+  if(r.citas.some(c=>c.text===info.text && c.page===info.page)){ document.getElementById('pr-save').textContent = 'Ya estaba guardada'; setTimeout(()=>{ const b = document.getElementById('pr-save'); if(b){ b.textContent = 'Guardar cita'; b.style.display = 'none'; } }, 1200); return; }
+  const c = {id: citaNewId(), text: info.text, page: info.page, note:'', codes:[], created: new Date().toISOString()};
+  if(info.page2) c.page2 = info.page2;
+  r.citas.push(c);
+  logEvent('bibliografia', `Cita guardada de ${bibInText(r)}, ${citaLocator(r, c)}.`);
+  persistSession();
+  window.getSelection().removeAllRanges();
+  document.getElementById('pr-save').style.display = 'none';
+  pdfHighlightPage(c.page, c.id); if(c.page2) pdfHighlightPage(c.page2, c.id);
+  pdfRenderList(); renderCitasSection(); renderBibliography();
+  const side = document.getElementById('pr-side'); if(side && !side.classList.contains('show')) { const n = document.getElementById('pr-side-btn'); n.classList.add('pulse'); setTimeout(()=>n.classList.remove('pulse'), 900); }
+}
+// --- lista de citas (panel del lector y sección de la solapa) ---
+function citaMatches(r, c, q){
+  if(!q) return true;
+  const t = (c.text + ' ' + (c.note||'') + ' ' + (c.codes||[]).join(' ') + ' ' + bibPlain(bibInText(r))).toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>t.includes(w));
+}
+function citaCardHtml(r, c, opts={}){
+  const chips = (c.codes||[]).map(k=>`<span class="cita-code" style="border-color:${codeColor(k)}">${esc(k)}</span>`).join('');
+  const long = c.text.length > 420;
+  return `<div class="cita-card" data-ref="${r.id}" data-cita="${c.id}">
+    <blockquote>${esc(long ? c.text.slice(0,418)+'…' : c.text)}</blockquote>
+    <div class="cita-meta">${opts.withRef ? `<strong>${esc(bibInText(r))}</strong> · ` : ''}${esc(citaLocator(r, c))}${chips ? ' '+chips : ''}</div>
+    ${c.note ? `<div class="cita-note">${esc(c.note)}</div>` : ''}
+    <div class="cita-acts">
+      ${c.page==null && c.para==null ? `<button type="button" class="mini-export" data-cita-act="edit">Editar</button>` : opts.withRef ? `<button type="button" class="mini-export" data-cita-act="open">${c.para!=null ? 'Ver en el texto' : 'Ver en el PDF'}</button>` : `<button type="button" class="mini-export" data-cita-act="go">Ir</button>`}
+      ${c.para!=null ? `<button type="button" class="mini-export" data-cita-act="page" title="Si el texto corresponde a una edición impresa, indicar la página">Página</button>` : ''}
+      <button type="button" class="mini-export" data-cita-act="copy" title="${esc(citaQuote(r, c))}">Copiar</button>
+      <button type="button" class="mini-export" data-cita-act="code">Código</button>
+      <button type="button" class="mini-export" data-cita-act="note">Nota</button>
+      <button type="button" class="mini-export" data-cita-act="report">Al informe</button>
+      <button type="button" class="mini-export" data-cita-act="del" style="color:var(--rust)" aria-label="Borrar la cita">Borrar</button>
+    </div></div>`;
+}
+// Actualiza la página citada en las tarjetas sin volver a dibujarlas (así no se pierde un clic en curso)
+function citaRefreshMeta(r){
+  document.querySelectorAll('.cita-card[data-ref="'+r.id+'"]').forEach(card=>{
+    const c = (r.citas||[]).find(x=>x.id===card.dataset.cita); if(!c) return;
+    const m = card.querySelector('.cita-meta'); if(!m) return;
+    const chips = (c.codes||[]).map(k=>`<span class="cita-code" style="border-color:${codeColor(k)}">${esc(k)}</span>`).join('');
+    m.innerHTML = (card.closest('#citas-list') ? `<strong>${esc(bibInText(r))}</strong> · ` : '') + esc(citaLocator(r, c)) + (chips ? ' '+chips : '');
+    const cp = card.querySelector('[data-cita-act="copy"]'); if(cp) cp.title = citaQuote(r, c);
+  });
+}
+function pdfRenderList(){
+  const box = document.getElementById('pr-list'); if(!box || !PR.r) return;
+  const r = PR.r, all = (r.citas||[]).slice().sort((a,b)=>a.page-b.page || a.created.localeCompare(b.created));
+  const list = all.filter(c=>citaMatches(r, c, PR.query));
+  document.getElementById('pr-ncit').textContent = all.length;
+  box.innerHTML = list.length ? list.map(c=>citaCardHtml(r, c)).join('') : `<p class="hint">${all.length ? 'Ninguna cita coincide con la búsqueda.' : 'Todavía no hay citas de esta referencia.'}</p>`;
+}
+async function citaAction(act, r, c, btn){
+  if(act==='go'){ if(c.para!=null && PR.kind==='text') trGoTo(c); else if(c.page!=null && PR.kind==='pdf') pdfGoTo(c.page, c.id); if(window.innerWidth < 760){ document.getElementById('pr-side').classList.remove('show'); } }
+  else if(act==='edit'){ openManualCita(r.id, c.id); }
+  else if(act==='page'){ const v = prompt('Si este texto corresponde a una edición impresa, escribí la página (por ejemplo 45, o 45-46). Vacío: se cita por párrafo.', c.pageManual||''); if(v!==null){ c.pageManual = v.trim(); persistSession(); citaRefreshMeta(r); renderCitasSection(); } }
+  else if(act==='open'){ if(c.para!=null) openTextReader(r.id, {citaId: c.id}); else if(c.page!=null) openPdfReader(r.id, {citaId: c.id}); else openManualCita(r.id, c.id); }
+  else if(act==='copy'){ const t = citaQuote(r, c); await bibCopy(esc(t), t, btn); }
+  else if(act==='code'){ openCodePicker({src: 'c:' + r.id + ':' + c.id}); }
+  else if(act==='note'){ const v = prompt('Nota para esta cita (queda con la cita y sale en el informe):', c.note || ''); if(v!==null){ c.note = v.trim(); persistSession(); pdfRenderList(); renderCitasSection(); } }
+  else if(act==='report'){ citasToReport([{r, c}]); if(btn){ const t = btn.textContent; btn.textContent = '✓ Agregada'; setTimeout(()=>{ btn.textContent = t; }, 1200); } }
+  else if(act==='del'){ if(confirm('¿Borrar esta cita?')){ r.citas = (r.citas||[]).filter(x=>x.id!==c.id); persistSession(); if(PR.open && PR.r===r){ if(PR.kind==='text') trHighlight(); else if(c.page!=null){ pdfHighlightPage(c.page); if(c.page2) pdfHighlightPage(c.page2); } } pdfRenderList(); renderCitasSection(); renderBibliography(); renderCodebookPanel(); renderCodesUI(); } }
+}
+function pdfListClick(e){
+  const b = e.target.closest('[data-cita-act]'); if(!b) return;
+  const card = b.closest('.cita-card'); const r = references.find(x=>x.id===card.dataset.ref); if(!r) return;
+  const c = (r.citas||[]).find(x=>x.id===card.dataset.cita); if(c) citaAction(b.dataset.citaAct, r, c, b);
+}
+function citasToReport(list){
+  if(!list.length) return;
+  const byRef = new Map(); list.forEach(x=>{ if(!byRef.has(x.r)) byRef.set(x.r, []); byRef.get(x.r).push(x.c); });
+  const html = [...byRef.entries()].map(([r, cs])=>cs.map(c=>`<blockquote style="margin:0 0 6px;padding:6px 12px;border-left:3px solid #2F6B6E">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>${c.note ? `<p style="margin:0 0 12px;font-size:.88rem;color:#555">Nota: ${esc(c.note)}</p>` : '<div style="height:8px"></div>'}`).join('')).join('');
+  const refsHtml = [...byRef.keys()].map(r=>'<p style="padding-left:2em;text-indent:-2em;margin:0 0 6px;font-size:.9rem">'+bibFormatAPA(r)+'</p>').join('');
+  const one = byRef.size===1 ? [...byRef.keys()][0] : null;
+  addToReport({type:'qual', title: list.length===1 ? 'Cita de '+bibInText(list[0].r) : 'Citas'+(one ? ' de '+bibInText(one) : ' de la bibliografía')+' ('+list.length+')',
+    html: html + `<p style="margin:14px 0 4px;font-size:.85rem;color:#555">Fuente${byRef.size>1 ? 's' : ''}:</p>` + refsHtml,
+    citation: `Citas textuales tomadas de los PDF con el lector de "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}. En los PDF, las páginas son las impresas según la correspondencia indicada; en textos sin páginas fijas (Word, páginas web) se indica la sección y el párrafo.`});
+}
+// Pide el archivo para leer (PDF, Word, LibreOffice, página web guardada o texto), ofrece pegar el texto o citar a mano
+function pdfAskFile(r, opts){
+  const hadPdf = r.pdf && r.pdf.hash, hadDoc = r.doc && r.doc.hash;
+  const had = (r.readKind==='doc' ? hadDoc : hadPdf) || hadPdf || hadDoc;
+  const prevName = had ? (had===hadPdf ? r.pdf.name : r.doc.name) : '';
+  const isWeb = r.tipo==='web', isVideo = r.tipo==='video';
+  showModal(had ? 'Volver a elegir el archivo' : 'Leer y citar', `
+    ${had ? `<p>Las citas de esta referencia se tomaron de <strong>${esc(prevName||'un archivo')}</strong>, pero ese archivo no está guardado en este navegador (por ejemplo, porque el proyecto se abrió en otra computadora, o en modo privado). Elegilo de nuevo: Telar reconoce si es el mismo.</p>`
+      : `<p>Elegí el archivo de esta referencia para leerlo dentro de Telar y tomar citas. Se guarda en este navegador para volver a abrirlo; <strong>no</strong> se agrega al archivo .telar, así el proyecto sigue liviano. Las citas sí quedan en el proyecto.</p>`}
+    <p style="font-size:.9rem;padding-left:2em;text-indent:-2em">${bibFormatAPA(r)}</p>
+    ${isVideo ? '' : `<label class="go" style="cursor:pointer;display:inline-block">Elegir el archivo<input type="file" id="pr-file" accept=".pdf,application/pdf,.docx,.odt,.html,.htm,.txt" style="display:none"></label>
+    <p class="hint" style="margin:6px 0 0">PDF, Word, LibreOffice, texto (.txt) o una página web guardada (.html).${isWeb ? ' <strong>Para una página web:</strong> abrila en el navegador, tocá Ctrl+S (en Mac, Cmd+S) y guardala como «Página web, solo HTML»; después elegí ese archivo acá. Telar toma el título de la nota, el autor, la fecha y el texto principal, sin menús ni publicidad.' : ''}</p>
+    <p class="hint" id="pr-file-msg"></p>
+    <details style="margin:12px 0 0"><summary style="cursor:pointer">Pegar el texto en lugar de elegir un archivo</summary>
+      <p class="hint" style="margin:6px 0">Copiá el texto de la página o del documento y pegalo acá. Cada párrafo se numera para citarlo.</p>
+      <textarea id="pr-paste" rows="7" style="width:100%"></textarea>
+      <button type="button" class="mini-export" id="pr-paste-ok" style="margin-top:6px">Usar este texto</button></details>`}
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button type="button" class="mini-export btn-sec" id="pr-manual-btn">＋ Cita a mano</button>
+      <span class="hint" style="margin-left:6px">${isVideo ? 'Para un video, con el minuto (por ejemplo 12:34).' : 'Para un libro en papel, una fotocopia o un video: escribís el fragmento y su página, párrafo o minuto.'}</span></div>`);
+  document.getElementById('pr-manual-btn').onclick = ()=>{ closeModal(false); openManualCita(r.id); };
+  const after = (res, kind)=>{ closeModal(false); renderBibliography(); renderCitasSection();
+    if(had && res.same){ const bm = document.getElementById('bib-msg'); if(bm) bm.textContent = 'Telar reconoció el archivo: es el mismo de las citas.'; }
+    if(kind==='pdf') openPdfReader(r.id, opts); else openTextReader(r.id, opts); };
+  const fi = document.getElementById('pr-file');
+  if(fi){
+    if(isMobilePicker && isMobilePicker()) fi.removeAttribute('accept');
+    fi.onchange = async e=>{
+      const f = e.target.files && e.target.files[0]; if(!f) return;
+      const msg = document.getElementById('pr-file-msg'); msg.textContent = 'Leyendo el archivo…';
+      const kind = docKindOf(f.name);
+      if(!kind){ msg.textContent = 'Telar no lee este tipo de archivo para citar. Usá PDF, Word, LibreOffice, .txt o una página guardada como .html.'; return; }
+      try{
+        const buf = await readFileAs(f, 'buffer');
+        const hash = await sha256Hex(buf.slice(0));
+        const prevHash = kind==='pdf' ? hadPdf : hadDoc;
+        if(prevHash && hash!==prevHash && !confirm('Este archivo no es el mismo que se usó para tomar las citas ('+((kind==='pdf' ? r.pdf.name : r.doc.name)||'')+'). Si es otra edición o tiene otra maquetación, las páginas, los párrafos y los resaltados pueden no coincidir.\n\n¿Usarlo igual?')){ msg.textContent = 'Elegí otro archivo.'; return; }
+        const res = kind==='pdf' ? await pdfAttach(r, buf, f.name) : await docAttach(r, {kind, name: f.name, data: buf});
+        if(!res.ok){ msg.textContent = res.msg; return; }
+        if(kind==='html'){ // completar los datos que falten en la referencia con los de la página
+          try{ const meta = webMeta(new DOMParser().parseFromString(new TextDecoder('utf-8').decode(buf), 'text/html'), r.enlace||'');
+            const add = []; if(!r.titulo && meta.title){ r.titulo = meta.title; add.push('título'); } if(!r.autores && meta.authors.length){ r.autores = meta.authors.join('\n'); add.push('autor'); } if(!r.anio && meta.year){ r.anio = meta.year; add.push('año'); }
+            if(add.length){ persistSession(); const bm = document.getElementById('bib-msg'); if(bm) bm.textContent = 'Se completaron con la página: '+add.join(', ')+'. Revisalos con «Editar».'; } }catch(e){}
+        }
+        after(res, kind);
+      }catch(err){ msg.textContent = 'No se pudo leer el archivo ('+(err && err.message || err)+').'; }
+    };
+  }
+  const po = document.getElementById('pr-paste-ok');
+  if(po) po.onclick = async ()=>{
+    const t = document.getElementById('pr-paste').value; if(!t.trim()){ alert('Pegá primero el texto.'); return; }
+    const res = await docAttach(r, {kind:'pegado', name:'Texto pegado', data: t});
+    if(!res.ok){ document.getElementById('pr-file-msg').textContent = res.msg; return; }
+    after(res, 'doc');
+  };
+}
+
+/* --- Sección "Citas" de la solapa Bibliografía --- */
+let citasQuery = '', citasRefFilter = '';
+function renderCitasSection(){
+  const sec = document.getElementById('citas-section'); if(!sec) return;
+  const total = allCitas(), all = total.filter(x=>bibInCurrentCol(x.r));
+  sec.hidden = !total.length && !references.some(r=>r.pdf || r.doc);
+  const cnt = document.getElementById('citas-count'); if(cnt) cnt.textContent = all.length ? ' ('+all.length+')' : '';
+  const refsWith = bibSorted(references).filter(r=>(r.citas||[]).length && bibInCurrentCol(r));
+  if(citasRefFilter && !refsWith.some(r=>r.id===citasRefFilter)) citasRefFilter = '';
+  const sel = document.getElementById('citas-ref');
+  if(sel) sel.innerHTML = `<option value="">Todas las referencias</option>` + refsWith.map(r=>`<option value="${r.id}" ${citasRefFilter===r.id ? 'selected' : ''}>${esc(bibInText(r))} (${r.citas.length})</option>`).join('');
+  const list = all.filter(x=>(!citasRefFilter || x.r.id===citasRefFilter) && citaMatches(x.r, x.c, citasQuery))
+    .sort((a,b)=>bibSortKey(a.r).localeCompare(bibSortKey(b.r)) || a.c.page-b.c.page);
+  const box = document.getElementById('citas-list');
+  box.innerHTML = list.length ? list.map(x=>citaCardHtml(x.r, x.c, {withRef:true})).join('')
+    : `<p class="hint">${all.length ? 'Ninguna cita coincide con la búsqueda.' : total.length ? 'Las referencias de esta colección todavía no tienen citas.' : 'Todavía no hay citas. Abrí un PDF con el botón <strong>Leer</strong> de una referencia, seleccioná un fragmento y tocá <strong>Guardar cita</strong>.'}</p>`;
+  const rb = document.getElementById('citas-report'); if(rb && !/✓/.test(rb.textContent)) rb.textContent = 'Agregar al informe las visibles ('+list.length+')';
+  const bar = document.getElementById('citas-bar'); if(bar) bar.style.display = list.length ? 'flex' : 'none';
+}
+function citasVisible(){
+  return allCitas().filter(x=>bibInCurrentCol(x.r) && (!citasRefFilter || x.r.id===citasRefFilter) && citaMatches(x.r, x.c, citasQuery))
+    .sort((a,b)=>bibSortKey(a.r).localeCompare(bibSortKey(b.r)) || a.c.page-b.c.page);
+}
+document.getElementById('citas-q').addEventListener('input', e=>{ citasQuery = e.target.value; renderCitasSection(); });
+document.getElementById('citas-ref').addEventListener('change', e=>{ citasRefFilter = e.target.value; renderCitasSection(); });
+document.getElementById('citas-list').addEventListener('click', pdfListClick);
+document.getElementById('citas-report').addEventListener('click', ()=>{ const v = citasVisible(); if(v.length) citasToReport(v.slice(0, 300)); const b = document.getElementById('citas-report'); const t = b.textContent; b.textContent = '✓ Agregadas al informe'; setTimeout(()=>{ b.textContent = t; }, 1400); });
+document.getElementById('citas-copy').addEventListener('click', async e=>{ const v = citasVisible(); const t = v.map(x=>citaQuote(x.r, x.c)).join('\n\n'); await bibCopy(v.map(x=>'<p>'+esc(citaQuote(x.r, x.c))+'</p>').join(''), t, e.target.closest('button')); });
+/* ===== LECTOR DE PDF CON CITAS — fin ===== */
+/* ===== LECTOR DE TEXTOS Y CITAS A MANO (1.1) — inicio =====
+   Word (.docx), LibreOffice (.odt), páginas web guardadas (.html), texto plano (.txt) o texto pegado.
+     r.doc = {hash, name, size, kind:'docx'|'odt'|'html'|'txt'|'pegado', paras}
+   No tienen páginas fijas: las citas se ubican por párrafo y, si el texto tiene títulos, por sección
+   (APA 7: «sección Título, párr. 2»). El documento se guarda en este navegador (clave "doc:<hash>"), no en el .telar.
+   Cita a mano (cualquier referencia: libro en papel, video…): c.loc = {kind:'p'|'pp'|'parr'|'min'|'none', val}. */
+const docMem = {};
+let bibPendingDoc = null; // documento subido para leer los datos de una referencia nueva: se vincula al guardarla
+function docKey(hash){ return 'doc:' + hash; }
+async function docStore(hash, payload){
+  docMem[hash] = payload;
+  if(isPrivate()) return true;
+  try{ await idbSet(docKey(hash), Object.assign({saved: new Date().toISOString()}, payload)); return true; }
+  catch(e){ console.error('No se pudo guardar el documento en el navegador:', e); return false; }
+}
+async function docLoad(hash){
+  if(docMem[hash]) return docMem[hash];
+  try{ const v = await idbGet(docKey(hash)); if(v){ docMem[hash] = v; return v; } }catch(e){}
+  return null;
+}
+async function docForgetIfUnused(hash){
+  if(!hash || references.some(r=>r.doc && r.doc.hash===hash)) return;
+  delete docMem[hash]; try{ await idbDel(docKey(hash)); }catch(e){}
+}
+function docKindOf(name){
+  const n = String(name||'').toLowerCase();
+  return /\.docx$/.test(n) ? 'docx' : /\.odt$/.test(n) ? 'odt' : /\.(html?|xhtml|mhtml?)$/.test(n) ? 'html' : /\.(txt|md)$/.test(n) ? 'txt' : /\.pdf$/.test(n) ? 'pdf' : '';
+}
+const DOC_KIND_LABEL = {docx:'Word', odt:'LibreOffice', html:'página web guardada', txt:'texto', pegado:'texto pegado'};
+
+/* --- De un documento a bloques: títulos y párrafos numerados --- */
+const BLOCK_TAGS = new Set(['P','DIV','LI','UL','OL','H1','H2','H3','H4','H5','H6','BLOCKQUOTE','TABLE','SECTION','ARTICLE','PRE','FIGURE','HEADER','FOOTER','MAIN','ASIDE','NAV','DL','DD','DT','TR','TBODY','THEAD','FORM','DETAILS']);
+function blkText(el){ return String(el.textContent||'').replace(/ /g,' ').replace(/\s+/g,' ').trim(); }
+function domToBlocks(root, opts={}){
+  const out = [];
+  const stopRe = /^(textos relacionados|art[ií]culos relacionados|notas relacionadas|relacionad[oa]s|le[eé] tambi[eé]n|seguí leyendo|m[aá]s notas|te puede interesar|recomendad[oa]s|comentarios|suscrib[ií]te|newsletter|compart[ií])\b/i;
+  let stopped = false;
+  const hasBlockChild = el=>[...el.children].some(c=>BLOCK_TAGS.has(c.tagName));
+  const walk = el=>{
+    if(stopped) return;
+    const tag = el.tagName;
+    if(/^H[1-6]$/.test(tag)){
+      const t = blkText(el); if(!t) return;
+      if(opts.web && stopRe.test(t)){ stopped = true; return; }
+      out.push({type:'h', level:+tag[1], text:t}); return;
+    }
+    if(tag==='TABLE'){
+      [...el.querySelectorAll('tr')].forEach(tr=>{ const t = [...tr.children].map(blkText).filter(Boolean).join(' | '); if(t) out.push({type:'row', text:t}); });
+      return;
+    }
+    if(tag==='BLOCKQUOTE' && !hasBlockChild(el)){ const t = blkText(el); if(t) out.push({type:'p', text:t, quote:true}); return; }
+    if(tag==='BLOCKQUOTE'){ const n0 = out.length; [...el.children].forEach(walk); for(let i=n0;i<out.length;i++) if(out[i].type==='p') out[i].quote = true; return; }
+    if((tag==='P' || tag==='LI' || tag==='PRE' || tag==='DT' || tag==='DD' || tag==='DIV' || tag==='SECTION' || tag==='ARTICLE' || tag==='MAIN') && !hasBlockChild(el)){
+      const t = blkText(el); if(t) out.push({type:'p', text:t}); return;
+    }
+    // contenedor: se recorren sus hijos; el texto suelto entre bloques también cuenta como párrafo
+    let loose = '';
+    const flush = ()=>{ const t = loose.replace(/\s+/g,' ').trim(); if(t.length>1) out.push({type:'p', text:t}); loose = ''; };
+    el.childNodes.forEach(ch=>{
+      if(ch.nodeType===3){ loose += ch.nodeValue; return; }
+      if(ch.nodeType!==1) return;
+      if(BLOCK_TAGS.has(ch.tagName) || /^H[1-6]$/.test(ch.tagName)){ flush(); walk(ch); }
+      else loose += ' ' + (ch.tagName==='BR' ? '\n' : ch.textContent);
+    });
+    flush();
+  };
+  walk(root);
+  return out;
+}
+function numberBlocks(blocks, titleText){
+  const norm = t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');
+  const tn = norm(titleText);
+  // el título de la obra no se repite como título de sección
+  blocks = blocks.filter((b,i)=>!(b.type==='h' && i<4 && tn && norm(b.text)===tn));
+  let n = 0, sec = '', inSec = 0;
+  blocks.forEach(b=>{
+    if(b.type==='h'){ sec = b.text; inSec = 0; return; }
+    if(b.type==='p'){ n++; inSec++; b.n = n; b.sec = sec; b.ns = inSec; }
+  });
+  return {blocks, paras: n};
+}
+/* --- Páginas web guardadas: datos de la referencia y texto principal --- */
+function webMeta(doc, fallbackUrl){
+  const m = sel=>{ const e = doc.querySelector(sel); return e ? String(e.getAttribute('content')||'').trim() : ''; };
+  const all = sel=>[...doc.querySelectorAll(sel)].map(e=>String(e.getAttribute('content')||'').trim()).filter(Boolean);
+  let ld = [];
+  doc.querySelectorAll('script[type="application/ld+json"]').forEach(s=>{
+    try{ const j = JSON.parse(s.textContent); const arr = Array.isArray(j) ? j : (j['@graph'] || [j]); arr.forEach(x=>{ if(x && typeof x==='object') ld.push(x); }); }catch(e){}
+  });
+  const art = ld.find(x=>/Article|BlogPosting|NewsArticle|Report|ScholarlyArticle|WebPage/i.test([].concat(x['@type']||'').join(' '))) || {};
+  const ldName = a=>[].concat(a||[]).map(x=>typeof x==='string' ? x : (x && x.name) || '').filter(Boolean);
+  const h1s = [...doc.querySelectorAll('h1')].map(blkText).filter(t=>t.length>3);
+  const ogTitle = m('meta[property="og:title"]') || m('meta[name="twitter:title"]');
+  const site = m('meta[property="og:site_name"]') || ((art.publisher && art.publisher.name) || '');
+  const rawTitle = blkText(doc.querySelector('title') || doc.createElement('x'));
+  // <title> suele traer el título "para buscadores" y el nombre del sitio: se prefiere el de la nota
+  const stripSite = t=>{ let s = String(t||'').trim(); [' | ',' – ',' — ',' - ',' · ',' :: '].forEach(sep=>{ const i = s.lastIndexOf(sep); if(i>8){ const tail = s.slice(i+sep.length).trim(); if(site && tail.toLowerCase().includes(site.toLowerCase().replace(/^www\./,'')) || tail.length<=30) s = s.slice(0,i).trim(); } }); return s; };
+  let title = m('meta[name="citation_title"]') || m('meta[name="dc.title"]') || m('meta[name="DC.title"]');
+  let titleFrom = title ? 'metadatos académicos de la página' : '';
+  if(!title && h1s.length && ogTitle && h1s.some(h=>h===ogTitle)){ title = ogTitle; titleFrom = 'título de la nota (coincide con el que la página declara para compartir)'; }
+  if(!title && art.headline){ title = String(art.headline).trim(); titleFrom = 'datos estructurados de la página'; }
+  if(!title && ogTitle){ title = ogTitle; titleFrom = 'título que la página declara para compartir'; }
+  if(!title && h1s.length){ title = h1s[0]; titleFrom = 'título principal de la página'; }
+  if(!title && rawTitle){ title = stripSite(rawTitle); titleFrom = 'título de la pestaña, sin el nombre del sitio'; }
+  // autores: metadatos, datos estructurados o la firma visible ("Por …")
+  const cleanName = s=>String(s||'').replace(/[\p{Extended_Pictographic}‍️]/gu,'').replace(/^\s*(por|by|de)\s+/i,'').replace(/\s+/g,' ').trim();
+  let authors = all('meta[name="citation_author"]');
+  let authorFrom = authors.length ? 'metadatos académicos' : '';
+  if(!authors.length){ authors = ldName(art.author); if(authors.length) authorFrom = 'datos estructurados de la página'; }
+  if(!authors.length){ const a = m('meta[name="author"]') || m('meta[property="article:author"]'); if(a && !/^https?:/.test(a)){ authors = [a]; authorFrom = 'metadatos de la página'; } }
+  if(!authors.length){
+    const by = doc.querySelector('[rel="author"], .author-name, .post-author, .byline, .article-author, [class*="author"] a, [itemprop="author"]');
+    let t = by ? blkText(by) : '';
+    if(!t){ const near = [...doc.querySelectorAll('p, span, div')].slice(0, 400).map(blkText).find(s=>/^Por\s+\S/.test(s) && s.length<120); if(near) t = near.split(/[·|•]/)[0]; }
+    t = cleanName(t); if(t && t.length<80){ authors = t.split(/\s+y\s+|,\s*/).map(cleanName).filter(Boolean); authorFrom = 'firma visible en la nota'; }
+  }
+  authors = authors.map(cleanName).filter(Boolean);
+  const toApa = n=>{ if(/,/.test(n)) return n; const p = n.split(/\s+/); return p.length>1 ? p[p.length-1]+', '+p.slice(0,-1).join(' ') : n; };
+  // fecha de publicación
+  const dateRaw = m('meta[name="citation_publication_date"]') || m('meta[name="citation_date"]') || m('meta[property="article:published_time"]') || String(art.datePublished||'') || ((doc.querySelector('time[datetime]')||{}).getAttribute ? doc.querySelector('time[datetime]').getAttribute('datetime') : '') || m('meta[name="date"]');
+  const dm = String(dateRaw||'').match(/(\d{4})(?:[-\/](\d{1,2})(?:[-\/](\d{1,2}))?)?/);
+  const url = m('meta[property="og:url"]') || ((doc.querySelector('link[rel="canonical"]')||{}).href || '') || fallbackUrl || '';
+  let host = ''; try{ host = new URL(url).hostname.replace(/^www\./,''); }catch(e){}
+  return {title, titleFrom, authors: authors.map(toApa), authorFrom, year: dm ? dm[1] : '', month: dm && dm[2] ? +dm[2] : null, day: dm && dm[3] ? +dm[3] : null, site: site || host, url};
+}
+function webMainBlocks(doc, title){
+  const cands = [...doc.querySelectorAll('[itemprop="articleBody"], .gh-content, .post-content, .entry-content, .article-content, .article-body, .article__body, .post-body, .single-content, .content-body, article, main, [role="main"]')];
+  const score = el=>[...el.querySelectorAll('p')].reduce((s,p)=>s+blkText(p).length, 0);
+  let root = cands.length ? cands.reduce((a,b)=>score(b)>score(a)*1.15 ? b : a) : doc.body;
+  if(!root || score(root)<200) root = doc.body;
+  root = root.cloneNode(true);
+  const junk = 'script,style,noscript,iframe,svg,canvas,form,button,input,select,textarea,nav,footer,aside,figure,picture,video,audio,object,embed,[aria-hidden="true"],[hidden],template';
+  root.querySelectorAll(junk).forEach(e=>e.remove());
+  const badCls = /(share|social|subscri|newsletter|related|recommend|promo|advert|\bads?\b|ad-|banner|\bcta\b|comment|footer|navbar|menu|modal|popup|cookie|sidebar|signup|paywall|author-card|post-card|kg-signup|kg-cta|tags?-list|breadcrumb)/i;
+  root.querySelectorAll('[class],[id]').forEach(e=>{ const c = (e.getAttribute('class')||'')+' '+(e.id||''); if(badCls.test(c) && !e.querySelector('p p')) e.remove(); });
+  // la cabecera de la nota (título, firma, fecha) no forma parte del texto a citar
+  root.querySelectorAll('header').forEach(e=>e.remove());
+  return numberBlocks(domToBlocks(root, {web:true}), title);
+}
+async function docToBlocks(payload){
+  const kind = payload.kind;
+  if(kind==='pegado' || kind==='txt'){
+    const txt = typeof payload.data==='string' ? payload.data : await (payload.data instanceof Blob ? payload.data.text() : new TextDecoder().decode(payload.data));
+    const blocks = txt.replace(/\r\n?/g,'\n').split(/\n\s*\n|\n(?=\S)/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean).map(t=>({type:'p', text:t}));
+    return numberBlocks(blocks, '');
+  }
+  const buf = payload.data instanceof Blob ? await payload.data.arrayBuffer() : payload.data;
+  if(kind==='docx'){
+    const r = await mammoth.convertToHtml({arrayBuffer: buf});
+    const d = document.createElement('div'); d.innerHTML = r.value;
+    return numberBlocks(domToBlocks(d), '');
+  }
+  if(kind==='odt'){
+    const xml = zipEntryText(new Uint8Array(buf), 'content.xml'); if(!xml) throw new Error('no es un documento de LibreOffice válido');
+    const d = document.createElement('div'); d.innerHTML = odtXmlToHtml(xml, {headings:true});
+    return numberBlocks(domToBlocks(d), '');
+  }
+  if(kind==='html'){
+    const html = new TextDecoder('utf-8').decode(buf);
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const meta = webMeta(doc, '');
+    return webMainBlocks(doc, meta.title);
+  }
+  throw new Error('tipo de archivo no reconocido');
+}
+// Vincula un documento (archivo o texto pegado) a una referencia
+async function docAttach(r, payload){
+  const raw = typeof payload.data==='string' ? new TextEncoder().encode(payload.data) : new Uint8Array(payload.data);
+  const hash = await sha256Hex(raw);
+  const store = Object.assign({}, payload, {data: typeof payload.data==='string' ? payload.data : new Blob([payload.data])});
+  let parsed; try{ parsed = await docToBlocks(store); }catch(e){ return {ok:false, msg:'No se pudo leer el documento ('+(e && e.message || e)+').'}; }
+  if(!parsed.paras) return {ok:false, msg:'El documento no tiene texto para leer.'};
+  const before = r.doc ? r.doc.hash : null;
+  await docStore(hash, store);
+  r.doc = {hash, name: payload.name || 'Texto pegado', size: raw.byteLength, kind: payload.kind, paras: parsed.paras}; r.readKind = 'doc';
+  if(before && before!==hash) docForgetIfUnused(before);
+  persistSession();
+  return {ok:true, same: before===hash, changed: !!before && before!==hash};
+}
+
+/* --- Ubicación de una cita (página, párrafo, sección o minuto) --- */
+function citaLocator(r, c){
+  if(c.loc){ const v = String(c.loc.val||'').trim(); return c.loc.kind==='none' || !v ? '' : c.loc.kind==='p' ? 'p. '+v : c.loc.kind==='pp' ? 'pp. '+v : c.loc.kind==='parr' ? 'párr. '+v : c.loc.kind==='min' ? v : v; }
+  if(c.para!=null){
+    const pg = String(c.pageManual||'').trim();
+    if(pg) return (/[-–]/.test(pg) ? 'pp. ' : 'p. ') + pg;
+    if(c.sec) return 'sección ' + c.sec + ', párr. ' + c.ns + (c.ns2 && c.ns2!==c.ns ? '-' + c.ns2 : '');
+    return 'párr. ' + c.para + (c.para2 && c.para2!==c.para ? '-' + c.para2 : '');
+  }
+  if(c.page!=null && r.pdf) return pdfPageLabel(r, c);
+  return '';
+}
+
+/* --- Visor de textos (comparte el panel de citas con el lector de PDF) --- */
+async function openTextReader(refId, opts={}){
+  const r = references.find(x=>x.id===refId); if(!r || !r.doc) return;
+  const payload = await docLoad(r.doc.hash);
+  if(!payload){ pdfAskFile(r, opts); return; }
+  let parsed; try{ parsed = await docToBlocks(payload); }catch(e){ alert('No se pudo abrir el documento ('+(e && e.message || e)+').'); return; }
+  closePdfReader();
+  PR.r = r; PR.kind = 'text'; PR.open = true; PR.query = ''; PR.pages = [];
+  const el = pdfReaderEl();
+  el.innerHTML = `<div class="pr-head">
+      <button type="button" class="mini-export pr-close" id="pr-close" aria-label="Cerrar el lector">✕ Cerrar</button>
+      <div class="pr-title" title="${esc(bibPlain(bibFormatAPA(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))} · ${esc(DOC_KIND_LABEL[r.doc.kind]||'texto')}, ${r.doc.paras} párrafos</span></div>
+      <div class="pr-tools">
+        <button type="button" class="mini-export" id="pr-manual">＋ Cita a mano</button>
+        <button type="button" class="mini-export pr-side-btn" id="pr-side-btn" aria-expanded="false">Citas: <span id="pr-ncit">0</span></button>
+      </div>
+    </div>
+    <div class="pr-main">
+      <div class="pr-pages tr-wrap" id="pr-pages" tabindex="0" aria-label="Texto del documento"><article class="tr-doc" id="tr-doc">${parsed.blocks.map(b=>
+        b.type==='h' ? `<h${Math.min(6, Math.max(2, b.level+1))} class="tr-h">${esc(b.text)}</h${Math.min(6, Math.max(2, b.level+1))}>`
+        : b.type==='row' ? `<p class="tr-row">${esc(b.text)}</p>`
+        : `<p class="tr-p${b.quote ? ' tr-quote' : ''}" data-para="${b.n}" data-sec="${esc(b.sec)}" data-ns="${b.ns}"><span class="tr-n" aria-hidden="true">${b.n}</span><span class="tr-t">${esc(b.text)}</span></p>`).join('')}</article></div>
+      <aside class="pr-side" id="pr-side">
+        <div class="pr-side-head"><strong>Citas de esta referencia</strong>
+          <input type="search" id="pr-q" placeholder="Buscar en las citas" aria-label="Buscar en las citas"></div>
+        <p class="hint" style="margin:4px 0 8px">Seleccioná un fragmento y tocá <strong>Guardar cita</strong>. Como este texto no tiene páginas fijas, la cita va con el párrafo${parsed.blocks.some(b=>b.type==='h') ? ' y la sección' : ''}; si corresponde a una edición impresa, podés indicar la página en cada cita.</p>
+        <div id="pr-list"></div>
+      </aside>
+    </div>
+    <button type="button" class="go" id="pr-save" style="display:none;position:fixed;z-index:47">Guardar cita</button>`;
+  el.hidden = false; document.body.classList.add('pr-open');
+  document.getElementById('pr-close').onclick = closePdfReader;
+  document.getElementById('pr-manual').onclick = ()=>openManualCita(r.id);
+  document.getElementById('pr-side-btn').onclick = ()=>{ const s = document.getElementById('pr-side'); const on = !s.classList.contains('show'); s.classList.toggle('show', on); document.getElementById('pr-side-btn').setAttribute('aria-expanded', String(on)); };
+  document.getElementById('pr-q').oninput = e=>{ PR.query = e.target.value; pdfRenderList(); };
+  document.getElementById('pr-list').onclick = pdfListClick;
+  document.getElementById('pr-save').onmousedown = e=>e.preventDefault();
+  document.getElementById('pr-save').onclick = pdfSaveSelection;
+  document.addEventListener('selectionchange', pdfSelChanged);
+  document.addEventListener('keydown', pdfOnKey);
+  if(r.doc.paras!==parsed.paras){ r.doc.paras = parsed.paras; persistSession(); }
+  pdfRenderList(); trHighlight();
+  if(opts.citaId){ const c = (r.citas||[]).find(x=>x.id===opts.citaId); if(c) trGoTo(c); }
+}
+function trParaEl(n){ return document.querySelector('#tr-doc [data-para="'+n+'"]'); }
+// Resalta las citas: dentro de cada párrafo se marca exactamente el texto citado
+function trHighlight(flashId){
+  const box = document.getElementById('tr-doc'); if(!box || !PR.r) return;
+  box.querySelectorAll('mark.cita-mk').forEach(mk=>{ const t = document.createTextNode(mk.textContent); mk.replaceWith(t); });
+  box.querySelectorAll('.tr-t').forEach(t=>t.normalize());
+  (PR.r.citas||[]).forEach(c=>{
+    if(c.para==null) return;
+    const last = c.para2 || c.para;
+    for(let n=c.para; n<=last; n++){
+      const p = trParaEl(n); if(!p) continue; const tn = p.querySelector('.tr-t'); const node = tn.firstChild; if(!node) continue;
+      const full = node.nodeValue; let a = 0, b = full.length;
+      if(n===c.para){ const k = c.para2 && c.para2!==c.para ? c.text.split(' ').slice(0,8).join(' ') : c.text; const i = full.indexOf(k); if(i>=0){ a = i; if(!c.para2 || c.para2===c.para) b = i + k.length; } else if(!c.para2) continue; }
+      if(c.para2 && n===last && n!==c.para){ const k = c.text.split(' ').slice(-8).join(' '); const i = full.indexOf(k); if(i>=0) b = i + k.length; }
+      const rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, b);
+      const mk = document.createElement('mark'); mk.className = 'cita-mk' + (flashId===c.id ? ' cita-flash' : ''); mk.dataset.cita = c.id;
+      try{ rg.surroundContents(mk); }catch(e){}
+    }
+  });
+}
+function trGoTo(c){
+  const p = trParaEl(c.para); if(!p) return;
+  trHighlight(c.id);
+  const box = document.getElementById('pr-pages'); box.scrollTop = p.offsetTop - 60;
+}
+function trSelInfo(){
+  const sel = window.getSelection(); if(!sel || sel.isCollapsed || !sel.rangeCount) return null;
+  const el = n=>n && (n.nodeType===1 ? n : n.parentElement);
+  const A = el(sel.anchorNode) && el(sel.anchorNode).closest('[data-para]'), B = el(sel.focusNode) && el(sel.focusNode).closest('[data-para]');
+  if(!A || !B || !A.closest('#tr-doc')) return null;
+  const [P1, P2] = +A.dataset.para <= +B.dataset.para ? [A, B] : [B, A];
+  // el número de párrafo que se ve al margen no forma parte del texto citado
+  const frag = sel.getRangeAt(0).cloneContents(); frag.querySelectorAll && frag.querySelectorAll('.tr-n').forEach(x=>x.remove());
+  frag.querySelectorAll && frag.querySelectorAll('.tr-p,.tr-h,.tr-row,.tr-t').forEach(x=>x.append(' ')); // entre párrafos, un espacio
+  const text = citaNorm(frag.textContent || sel.toString()); if(text.length<2) return null;
+  return {text, para:+P1.dataset.para, para2: P2!==P1 ? +P2.dataset.para : null, sec: P1.dataset.sec || '', ns:+P1.dataset.ns, ns2: P2!==P1 && P2.dataset.sec===P1.dataset.sec ? +P2.dataset.ns : null, rect: sel.getRangeAt(0).getBoundingClientRect()};
+}
+
+/* --- Cita a mano: para cualquier referencia (libro en papel, fotocopia, video con minuto…) --- */
+function openManualCita(refId, citaId){
+  const r = references.find(x=>x.id===refId); if(!r) return;
+  const c = citaId ? (r.citas||[]).find(x=>x.id===citaId) : null;
+  const isVideo = r.tipo==='video';
+  const kind = c && c.loc ? c.loc.kind : (isVideo ? 'min' : 'p');
+  showModal(c ? 'Editar la cita' : 'Cita a mano', `
+    <p class="hint" style="margin-top:0">${esc(bibInText(r))} — ${esc(String(r.titulo||''))}</p>
+    <div class="field" style="max-width:100%"><label for="mc-text">Fragmento citado (escribilo o pegalo tal como está en la fuente)</label><textarea id="mc-text" rows="5" style="width:100%">${c ? esc(c.text) : ''}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+      <div class="field"><label for="mc-kind">Ubicación</label><select id="mc-kind">
+        <option value="p" ${kind==='p'?'selected':''}>Página (p.)</option><option value="pp" ${kind==='pp'?'selected':''}>Páginas (pp.)</option>
+        <option value="parr" ${kind==='parr'?'selected':''}>Párrafo (párr.)</option><option value="min" ${kind==='min'?'selected':''}>Minuto de un video o audio</option>
+        <option value="none" ${kind==='none'?'selected':''}>Sin ubicación</option></select></div>
+      <div class="field"><label for="mc-val">Número</label><input type="text" id="mc-val" value="${c && c.loc ? esc(String(c.loc.val||'')) : ''}" placeholder="${isVideo ? 'ej. 12:34' : 'ej. 45 o 45-46'}" style="width:120px"></div>
+    </div>
+    <div class="field" style="max-width:100%;margin-top:8px"><label for="mc-note">Nota (opcional)</label><input type="text" id="mc-note" value="${c ? esc(c.note||'') : ''}" style="width:100%"></div>
+    <p class="hint" id="mc-prev" style="margin:10px 0"></p>
+    <button type="button" class="go" id="mc-ok">${c ? 'Guardar cambios' : 'Guardar cita'}</button>`);
+  const prev = ()=>{ const t = citaNorm(document.getElementById('mc-text').value); const tmp = {text:t, loc:{kind: document.getElementById('mc-kind').value, val: document.getElementById('mc-val').value}};
+    document.getElementById('mc-prev').textContent = t ? 'Así queda: ' + citaQuote(r, tmp) : ''; };
+  ['mc-text','mc-kind','mc-val'].forEach(id=>document.getElementById(id).addEventListener('input', prev)); document.getElementById('mc-kind').addEventListener('change', prev); prev();
+  document.getElementById('mc-ok').onclick = ()=>{
+    const t = citaNorm(document.getElementById('mc-text').value); if(!t){ alert('Escribí o pegá el fragmento citado.'); return; }
+    const loc = {kind: document.getElementById('mc-kind').value, val: document.getElementById('mc-val').value.trim()};
+    if(loc.kind==='min' && loc.val && !/^\d{1,2}(:\d{2}){1,2}$/.test(loc.val)){ alert('El minuto se escribe como 12:34 o 1:02:15.'); return; }
+    const note = document.getElementById('mc-note').value.trim();
+    if(c){ c.text = t; c.loc = loc; c.note = note; }
+    else { r.citas = r.citas || []; r.citas.push({id: citaNewId(), text: t, loc, note, codes:[], manual:true, created: new Date().toISOString()}); logEvent('bibliografia', `Cita a mano de ${bibInText(r)}.`); }
+    persistSession(); closeModal(false); pdfRenderList(); renderCitasSection(); renderBibliography();
+  };
+}
+/* ===== LECTOR DE TEXTOS Y CITAS A MANO — fin ===== */
+
+
+renderCitasSection();
 
 document.getElementById('project-settings-btn').addEventListener('click', openProjectSettings);
 
 /* ===== Versión, comentarios, informe de problema, instalación y actualización (inicio) ===== */
 document.getElementById('empty-sample').addEventListener('click', ()=>openSampleProject());
 document.getElementById('footer-version').textContent = APP_VERSION + (APP_CHANNEL ? ' (' + APP_CHANNEL + ')' : '');
+if(APP_CHANNEL==='prueba'){ // aviso permanente: es la versión de prueba, con datos aparte de la oficial
+  document.title = 'Telar (versión de prueba)';
+  const tb = document.createElement('div'); tb.id = 'test-bar'; tb.setAttribute('role','note');
+  tb.innerHTML = 'Versión de prueba ' + esc(APP_VERSION) + ' <span>· Sus proyectos se guardan aparte de la versión oficial. Probala con copias de tus archivos.</span>';
+  document.body.prepend(tb);
+}
 // errores recientes, para el informe de problema (solo el tipo de error, sin datos)
 const recentErrors = [];
 function noteError(msg){ recentErrors.push({t:new Date().toISOString(), m: scrubDiag(String(msg||'')).slice(0,300)}); if(recentErrors.length>20) recentErrors.shift(); }
@@ -11914,7 +12819,7 @@ async function guideCached(){
 }
 async function openGuide(){
   showModal('Cómo usarla', `<p>La <strong>guía de uso</strong> recorre todas las funciones de Telar, solapa por solapa, con capturas y consejos. Está pensada para leerse de corrido la primera vez y para consultarse después por temas.</p>
-    <p class="hint">Guía de la versión ${esc(GUIA_VERSION)} · PDF de unos 6 MB · <span id="gd-state">comprobando si está disponible sin conexión…</span></p>
+    <p class="hint">Guía de la versión ${esc(GUIA_VERSION)} · PDF de unos 8 MB · <span id="gd-state">comprobando si está disponible sin conexión…</span></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button type="button" class="go" id="gd-open">📖 Abrir la guía</button>
       <button type="button" class="mini-export" id="gd-dl" style="padding:8px 12px">⭳ Descargar (PDF)</button>
@@ -12012,7 +12917,8 @@ function versionCmp(a, b){ // admite versiones candidatas: 1.0.0-rc1 < 1.0.0-rc2
 async function loadNovedades(){
   // 1) la copia que ya descargó la versión nueva mientras espera (funciona también sin conexión)
   try{ if(window.caches){
-    const keys = (await caches.keys()).filter(k=>/^telar-\d/.test(k) && k!=='telar-'+APP_VERSION).sort((a,b)=>versionCmp(b.slice(6), a.slice(6)));
+    const L = CACHE_PREFIX.length;
+    const keys = (await caches.keys()).filter(k=>k.startsWith(CACHE_PREFIX) && /\d/.test(k.charAt(L)) && k!==CACHE_PREFIX+APP_VERSION).sort((a,b)=>versionCmp(b.slice(L), a.slice(L)));
     for(const k of keys){ const c = await caches.open(k); const r = await c.match('novedades.json', {ignoreSearch:true}) || await c.match('./novedades.json', {ignoreSearch:true}); if(r) return await r.json(); } } }catch(e){}
   // 2) el archivo publicado en el sitio
   try{ const r = await fetch('novedades.json?t='+Date.now(), {cache:'no-store'}); if(r.ok) return await r.json(); }catch(e){}
@@ -12230,6 +13136,7 @@ document.getElementById('import-session-input').addEventListener('change', e=>{ 
 
 // Lee la sesión del formato anterior (varias claves en localStorage) para migrarla
 function readLegacySession(){
+  if(STORE_NS) return null; // la versión de prueba no toma datos del formato viejo de la oficial
   try{
     const get = k=>localStorage.getItem(k);
     if(!LEGACY_KEYS.some(k=>get(k)!=null)) return null;
@@ -12266,7 +13173,7 @@ function readLegacySession(){
   }catch(err){
     idbOk = false;
     console.error('IndexedDB no disponible:', err);
-    try{ const fb = localStorage.getItem('acq_session_fallback'); if(fb) bundle = JSON.parse(fb, jsonReviver); }catch(e){}
+    try{ const fb = localStorage.getItem(lsKey('acq_session_fallback')); if(fb) bundle = JSON.parse(fb, jsonReviver); }catch(e){}
     if(!bundle){ bundle = readLegacySession(); fromLegacy = !!bundle; }
   }
   try{
@@ -12279,14 +13186,14 @@ function readLegacySession(){
   refreshAllAfterSession(); loadFileMeta();
   collapseAtStartup();
   let savedPanel = 'graficos';
-  try{ savedPanel = localStorage.getItem('acq_ui_panel') || 'graficos'; }catch(e){}
+  try{ savedPanel = localStorage.getItem(lsKey('acq_ui_panel')) || 'graficos'; }catch(e){}
   showMainPanel(savedPanel, {scroll:false});
   // con datos ya cargados, la carga arranca contraída para ir directo al análisis
   setUploadCollapsed(Object.keys(datasets).length + Object.keys(qualDocs).length + Object.keys(interviews).length + Object.keys(contextSeries).length > 0);
   updateMainTabCounts();
   if(fromLegacy && idbOk){
     // migración: se guarda en el formato nuevo y recién después se borra el viejo
-    try{ const {packed} = await packSessionForIdb(buildSessionBundle(), currentProjectId); await idbSet(sessKey(currentProjectId), packed); LEGACY_KEYS.forEach(k=>localStorage.removeItem(k)); }
+    try{ const {packed} = await packSessionForIdb(buildSessionBundle(), currentProjectId); await idbSet(sessKey(currentProjectId), packed); if(!STORE_NS) LEGACY_KEYS.forEach(k=>localStorage.removeItem(k)); }
     catch(e){ console.error('Migración pendiente:', e); }
   }
 })();

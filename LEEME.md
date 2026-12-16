@@ -1,4 +1,4 @@
-# Telar · Asistente de investigación — versión 1.0.0
+# Telar · Asistente de investigación — versión 1.1.0
 
 Un desarrollo de Demián Suárez · CONICET – SCyT Chubut – UNPSJB – INSHIS
 
@@ -42,6 +42,29 @@ Con la app publicada:
 - Instalada en Chrome o Edge de escritorio, se puede abrir un `.xlsx`, `.csv`, `.docx` o `.sav` directamente con Telar.
 
 Si más adelante el Instituto ofrece un servidor propio, sirve cualquier hosting estático con `https`: se sube la misma carpeta.
+
+## Lector de PDF con citas (desde la 1.1)
+
+En Bibliografía, el botón **Leer** de cada referencia abre su PDF dentro de Telar. Al seleccionar un fragmento aparece **Guardar cita**: se guardan el texto, la página y la referencia, y la cita sale en APA 7, por ejemplo *(Pérez, 2021, p. 45)*. En «Empieza en p.» se indica qué página impresa corresponde a la página 1 del PDF, para que las citas salgan con la página del libro o la revista.
+
+- El PDF se guarda **en el navegador** (no dentro del archivo .telar), para que el proyecto siga liviano. Las citas sí quedan en el .telar.
+- En otra computadora, al tocar Leer se pide elegir el PDF otra vez; Telar reconoce por su huella (SHA-256) si es el mismo archivo y, si no lo es, avisa que las páginas pueden no coincidir.
+- Las citas se copian listas para pegar, se buscan, se llevan al informe y se codifican con los códigos del proyecto (en Códigos aparecen como «Citas de bibliografía»).
+- Los PDF escaneados (sin texto) se pueden leer, pero para citarlos hay que pasarlos antes por el OCR.
+
+## Lector de Word, páginas web y texto pegado (desde la 1.1)
+
+En Bibliografía, «Subir PDF, Word o página web» acepta .pdf, .docx, .odt, .txt y .html. Para una página web: en el navegador, Ctrl+S y elegir «Página web, solo HTML»; Telar completa título, autor, fecha, sitio y enlace. Si no se guardó la página, «Leer o citar» permite pegar el texto. En estos textos la cita se ubica por sección y párrafo (APA); se puede cambiar por la página de la versión impresa. «Cita a mano» sirve para libros en papel o videos (página, párrafo o minuto). Como con los PDF, el archivo queda solo en el navegador: el proyecto guarda las citas.
+
+## Versión de prueba (repositorio aparte)
+
+Las versiones nuevas se prueban antes en un segundo repositorio de la misma cuenta de GitHub (por ejemplo «Testeo»), con un aviso permanente de «Versión de prueba». Para que no se mezclen con la oficial, la versión de prueba guarda todo con otros nombres: proyectos en `testeo_acq_app`, preferencias con el prefijo `testeo_` y copia sin conexión en `testeo-<versión>`.
+
+Al pasar una versión de prueba a la oficial hay que cambiar tres cosas:
+
+1. En `index.html`: `APP_CHANNEL = ''` y el número en `APP_VERSION` (por ejemplo `1.1.0`).
+2. En `sw.js`: `NS = 'telar'` y el mismo número en `VERSION`.
+3. Usar el `manifest.webmanifest` de la oficial (el de prueba se llama «Telar (versión de prueba)»).
 
 ## Guardar el proyecto en un archivo (.telar)
 

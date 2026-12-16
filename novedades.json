@@ -1,239 +1,255 @@
 {
- "versiones": [
-  {
-   "version": "1.0.0",
-   "fecha": "14/12/2026",
-   "novedades": [
-    "Telar 1.0: termina la etapa beta. Se quitan la marca y el aviso de versión beta.",
-    "Nueva pantalla «Acerca de Telar» (al pie de la app): autoría (un desarrollo de Demián Suárez, CONICET – SCyT Chubut – UNPSJB – INSHIS), cómo citarla con un botón para copiar la cita, licencia, privacidad y contacto.",
-    "La cita de Telar figura al final de cada informe (Word, PDF y HTML), del anexo metodológico y de los paquetes para reproducir en R, SPSS y Stata.",
-    "«Comparar con otra serie» se superpone y se correlaciona también por trimestre y por mes, según lo elegido en el gráfico de evolución (la otra base necesita una columna de fecha; las series de contexto siguen siendo anuales).",
-    "«Comentarios» e «Informe de problema» quedan en un solo botón, «Informe de problema», que lleva al formulario y permite copiar el resumen técnico para pegarlo ahí.",
-    "Guía de uso 1.0: todas las capturas con el diseño nuevo y secciones nuevas sobre la pantalla de bienvenida, la solapa Textos con documentos sin fecha, Reproducir en R, SPSS y Stata, bases grandes, uso en el celular, Cómo usarla y Acerca de Telar. Se abre desde «Cómo usarla», al pie de la app."
-   ]
-  },
-  {
-   "version": "0.17.7",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "La solapa Relatos pasa a llamarse Textos: además de crónicas fechadas, lee cualquier documento de Word, LibreOffice o .txt párrafo por párrafo (notas, ideas, borradores, fichas de lectura). En los textos sin fecha cada entrada aparece como «Párrafo 1», «Párrafo 2»… en lugar de un guion.",
-    "Corrección: con un proyecto que tenía textos pero ninguna base, la tarjeta de carga mostraba también las opciones de la bienvenida.",
-    "Guía de uso: la solapa Textos explica cómo se leen los documentos con fecha y sin fecha."
-   ]
-  },
-  {
-   "version": "0.17.6",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Codificar con diccionario: nuevo botón «Cargar desde archivo» que trae las reglas de un archivo de texto, Word, LibreOffice, Excel o CSV. En un documento, una regla por línea; en una planilla, el código en la primera columna y las palabras en las siguientes. Si el cuadro ya tiene reglas, se puede reemplazarlas o agregar las nuevas al final.",
-    "Guía de uso: explica cómo cargar el diccionario desde un archivo."
-   ]
-  },
-  {
-   "version": "0.17.5",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Libro de códigos con varios valores por celda: si una celda tiene varios códigos (por ejemplo «1, 3») y se activa «separar», cada código se traduce a su etiqueta. Antes la etiqueta solo se aplicaba cuando la celda tenía un único código. Los códigos marcados como perdidos tampoco se cuentan dentro de esas celdas."
-   ]
-  },
-  {
-   "version": "0.17.4",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Celulares: ninguna pantalla se sale del ancho. Las filas de botones (tabla cruzada, relatos, gráficos) y las opciones largas pasan a la línea siguiente, y los gráficos ya no ensanchan la página en pantallas chicas.",
-    "Celulares: la zona de carga dice «Tocá para elegir tus archivos» en lugar de «Arrastrá».",
-    "Un Word sin texto (vacío o solo con imágenes) ya no se agrega como un documento de 0 entradas: aparece un aviso que sugiere subir la imagen para leerla con OCR."
-   ]
-  },
-  {
-   "version": "0.17.3",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Celulares y tabletas: el botón Abrir usaba un selector de archivos que, en Android, solo mostraba archivos con tipo reconocido, y un .telar aparecía como «archivo BIN» en gris. Ahora usa el selector común y el proyecto se puede elegir. Guardar descarga una copia del proyecto."
-   ]
-  },
-  {
-   "version": "0.17.2",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Celulares y tabletas: ahora se puede elegir un proyecto .telar (y archivos de SPSS o Stata) desde Abrir o Cargar datos. Antes Android y iPhone los mostraban en gris y no dejaban seleccionarlos, porque el sistema no conoce esos tipos de archivo.",
-    "Si se elige un archivo que Telar no puede leer, aparece un aviso con los formatos que sí abre. Un proyecto que perdió la extensión .telar (por ejemplo, al bajarlo de una nube) se reconoce igual."
-   ]
-  },
-  {
-   "version": "0.17.1",
-   "fecha": "10/12/2026",
-   "novedades": [
-    "Tabla cruzada: las flechas ▲ y ▼ y las fichas con χ², gl, p, n y V de Cramér se ven en la app, pero ya no pasan al informe. Ahí la tabla conserva los colores de las celdas y la nota explica qué indica cada color. También se limpian las tablas que ya estaban agregadas al informe.",
-    "Guía de uso: el capítulo de instalación explica cómo instalar Telar en cada navegador y sistema (Chrome, Edge, Safari, Firefox; Windows, Mac, Linux, Android, iPhone) y aclara que cada navegador guarda sus propios proyectos, y cómo pasarlos de uno a otro con un archivo .telar."
-   ]
-  },
-  {
-   "version": "0.17.0",
-   "fecha": "08/12/2026",
-   "novedades": [
-    "Nuevo diseño, más ordenado y con la misma estructura: nada cambió de lugar.",
-    "Inicio: cuando el proyecto está vacío, Telar muestra una bienvenida con tres caminos: cargar archivos, abrir un proyecto guardado o probar el proyecto de ejemplo.",
-    "Íconos de línea en lugar de emojis en los botones, que se ven igual en Windows, Mac y celular. Un solo botón principal por lugar (Guardar), los secundarios con borde y las acciones que borran, en óxido.",
-    "Tabla cruzada: cifras alineadas a la derecha, fila de totales separada, celdas resaltadas con ▲ (más casos de lo esperado) y ▼ (menos casos), con su leyenda, y χ², gl, p, n y V de Cramér en fichas.",
-    "Las secciones vacías (bases, relatos, entrevistas, códigos, bibliografía) explican qué se puede hacer ahí y tienen el botón para empezar.",
-    "Detalles: todos los campos y selectores con la misma altura, dos redondeos para toda la app y la solapa elegida marcada con el hilo del logo."
-   ]
-  },
-  {
-   "version": "0.16.1",
-   "fecha": "04/12/2026",
-   "novedades": [
-    "Revisión técnica completa: un recorrido automático por todas las solapas, modos, botones y selectores (más de 800 acciones, con el proyecto de ejemplo, un proyecto vacío y una base de 100.000 registros) termina sin errores.",
-    "Más fluidez con bases grandes: activar «separar» en un filtro, cambiar de base, abrir la ventana de columnas, la revisión de calidad y Temporalidades responden varias veces más rápido. Con 100.000 registros, la acción más lenta pasó de 4 segundos a 1, y las tareas pesadas muestran un indicador.",
-    "La detección de tipos de columna es tres veces más rápida, con los mismos resultados.",
-    "Corrección: un archivo vacío o con solo encabezados quedaba en «Procesando…»; ahora se avisa. Un archivo dañado con extensión .xlsx u .ods ya no se carga como datos: se avisa que no es una planilla válida.",
-    "Corrección: al cambiar de proyecto con una búsqueda pendiente podía aparecer un error; y el mapa dejaba un aviso de error en la consola aunque cargara bien.",
-    "Accesibilidad: todos los campos y selectores tienen un nombre para los lectores de pantalla, las tablas con desplazamiento se recorren con el teclado y la marca BETA tiene contraste suficiente (revisión con axe, sin problemas pendientes)."
-   ]
-  },
-  {
-   "version": "0.16.0",
-   "fecha": "04/12/2026",
-   "novedades": [
-    "Nuevo botón «⭳ Reproducir (R, SPSS, Stata)» en Tabla cruzada, Comparar grupos (promedios, porcentajes, rangos, antes y después, comparaciones de a pares y dos factores) y Regresión (lineal y logística). Descarga un .zip con los casos que usó el análisis, la sintaxis para rehacerlo en R, SPSS y Stata, y un LEEME con los resultados de Telar para comparar.",
-    "La sintaxis de R está verificada contra Telar: en 30 análisis de prueba (con y sin ponderador) da los mismos resultados. Las de SPSS y Stata todavía no se probaron en esos programas; cada archivo lo indica y el LEEME explica en qué puntos esos programas calculan distinto."
-   ]
-  },
-  {
-   "version": "0.15.1",
-   "fecha": "03/12/2026",
-   "novedades": [
-    "Bases grandes: la app sigue respondiendo mientras lee un Excel o CSV grande (se lee en segundo plano) y muestra en qué etapa está. Con 100.000 registros, el tiempo en que la página queda congelada bajó de unos 13 segundos a 2.",
-    "El guardado automático ya no frena la app: las filas de cada base se guardan aparte y solo se vuelven a escribir cuando cambian. Con una base de 100.000 registros, cada guardado pasó de 1 o 2 segundos a casi nada.",
-    "Temporalidades: la lista de conflictos muestra los primeros 300, con «Mostrar más» y «Mostrar todos» (el Excel los sigue incluyendo a todos). Con miles de conflictos, la solapa abre varias veces más rápido.",
-    "Más rápidos con muchos registros: la línea de tiempo, la revisión de calidad, los filtros y la ventana de tipos de columna. Los resultados no cambian.",
-    "Corrección: en la revisión de calidad, las columnas de fecha cuentan los valores distintos por día. Antes cada fecha contaba como distinta y la columna podía aparecer, por error, como «posible texto libre».",
-    "Corrección preventiva: con bases de más de unos 120.000 registros, algunos cálculos (rango de años, Temporalidades, índices) podían fallar por un límite del navegador."
-   ]
-  },
-  {
-   "version": "0.15.0",
-   "fecha": "02/12/2026",
-   "novedades": [
-    "Nueva opción «Cómo usarla» en la parte inferior de la app: abre la guía de uso o la descarga en PDF. La guía viene con la app y, después de abrirla una vez, se puede consultar también sin conexión."
-   ]
-  },
-  {
-   "version": "0.14.8",
-   "fecha": "28/10/2026",
-   "novedades": [
-    "Temporalidades, por año: días con al menos un conflicto en curso, porcentaje del año, promedio de conflictos simultáneos por día y máximo simultáneo (además de los días de conflicto).",
-    "Temporalidades: opción para dar por cerrado un conflicto cuando la base vinculada (por ejemplo, intervenciones estatales) registra una resolución elegida, como un acta acuerdo."
-   ]
-  },
-  {
-   "version": "0.14.7",
-   "fecha": "28/10/2026",
-   "novedades": [
-    "Corrección: con Temporalidades, Indicadores o la Red de actores abiertos, al cargar, restaurar o quitar una base (o cambiar la base activa) el análisis se actualiza. Antes, «Vincular con otra base» podía mostrar solo «ninguna» aunque hubiera dos bases cargadas."
-   ]
-  },
-  {
-   "version": "0.14.6",
-   "fecha": "28/10/2026",
-   "novedades": [
-    "Temporalidades (en «Más análisis»): arma los conflictos a partir de los registros y calcula inicio, fin, duración y días de conflicto por año.",
-    "Los conflictos sin final conocido se tratan como datos censurados: duración mínima («≥») y curva de Kaplan-Meier con la duración mediana.",
-    "Todo es editable: nombre, fecha de fin, estado y unión de conflictos; con filtros por año, estado, duración y nombre.",
-    "Se puede vincular con la base de intervenciones estatales: cuántas intervenciones tuvo cada conflicto y a los cuántos días llegó la primera."
-   ]
-  },
-  {
-   "version": "0.14.5",
-   "fecha": "23/10/2026",
-   "novedades": [
-    "Lector de PDF mejorado: usa el bloque «Cómo citar este artículo» de las revistas, con nombres completos tomados de la primera página.",
-    "Lector de PDF: lee el nombre de la revista, el volumen o año, el número y las páginas de los encabezados y pies de página.",
-    "Lector de PDF: reconoce libros por el ISBN, capítulos («En: … (Comp.)») y compiladores o coordinadores.",
-    "Lector de PDF: los PDF escaneados se leen con OCR; si un dato no coincide entre la cita y el encabezado, queda marcado para revisar.",
-    "Opción para completar desde internet cuando el PDF tiene DOI (CrossRef) o ISBN (Open Library).",
-    "La bibliografía muestra cómo viene funcionando el lector con tus propios PDF."
-   ]
-  },
-  {
-   "version": "0.14.4",
-   "fecha": "23/10/2026",
-   "novedades": [
-    "Bibliografía: los autores se pueden marcar como compiladores, editores o coordinadores; la cita APA 7 queda «(Comp.)» o «(Comps.)», «(Ed.)», «(Coord.)».",
-    "Bibliografía: en los artículos, el campo «Volumen o año» permite el formato de las revistas que numeran por año: «Año 12, n.º 3».",
-    "Al exportar a RIS y BibTeX, los compiladores y editores se exportan como editores, como los reconocen Zotero y LaTeX."
-   ]
-  },
-  {
-   "version": "0.14.3",
-   "fecha": "23/10/2026",
-   "novedades": [
-    "El aviso de actualización aparece arriba, con la lista de novedades desplegable."
-   ]
-  },
-  {
-   "version": "0.14.2",
-   "fecha": "22/10/2026",
-   "novedades": [
-    "Lista de tareas del proyecto, con casillas para marcarlas como hechas (botón ☑ Tareas).",
-    "Bibliografía: colecciones por tema o tópico, como en Zotero.",
-    "Bibliografía: exportar todas las referencias, las marcadas o una colección, en Word (APA 7), RIS, BibTeX o Excel.",
-    "Bibliografía: nuevos tipos de referencia — páginas web, videos de YouTube u otras plataformas y documentos de Word."
-   ]
-  },
-  {
-   "version": "0.14.1",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "Entrevistas: se corrigió la lectura de transcripciones que empiezan con «Entrevistador:» seguido de una pregunta.",
-    "Entrevistas: unir a mano hablantes repetidos en «Datos de la entrevista».",
-    "La solapa Especificidades pasó al final; el anexo y el glosario se pueden plegar."
-   ]
-  },
-  {
-   "version": "0.14.0",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "Codificación por diccionario: reglas de palabras que proponen códigos, con comparación contra la codificación manual (kappa).",
-    "Red de palabras en el análisis de palabras.",
-    "Mapa: ya no tapa las ventanas; el fondo de OpenStreetMap se ve bien al acercar y las etiquetas no se superponen."
-   ]
-  },
-  {
-   "version": "0.13.4",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "Pasar relatos a una base: Telar propone el registro de cada relato (organización, forma, empresa, lugar…) para revisar y sumar, y mide cuánto acierta con tus datos."
-   ]
-  },
-  {
-   "version": "0.13.3",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "Registros filtrados: marcar celdas con posibles errores (tipeos, valores ilegibles, atípicos, fechas dudosas, duplicados) y exportar la lista para corregir."
-   ]
-  },
-  {
-   "version": "0.13.2",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "«Conflictividad» pasó a llamarse «Indicadores» y sirve para cualquier base con fecha: cantidad, suma o promedio, criterios ajustables y estacionalidad."
-   ]
-  },
-  {
-   "version": "0.13.1",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "El mapa tiene su propia solapa; varios análisis pasaron a la lista «Más análisis»; red de actores con varias columnas; unión de seudónimos."
-   ]
-  },
-  {
-   "version": "0.13.0",
-   "fecha": "18/10/2026",
-   "novedades": [
-    "Mapa con coordenadas reales, red de actores, indicadores de conflictividad, mapas mentales y módulos por proyecto."
-   ]
-  }
- ]
+  "versiones": [
+    {
+      "version": "1.1.0",
+      "fecha": "16/12/2026",
+      "novedades": [
+        "Leer y citar: el botón «Leer» de cada referencia de Bibliografía abre su PDF, Word (.docx), LibreOffice (.odt), texto (.txt) o página web guardada (.html) dentro de Telar. Al seleccionar un fragmento, «Guardar cita» guarda el texto con su ubicación y la cita en APA 7.",
+        "En los PDF la cita lleva la página impresa: se indica una vez «Empieza en p.» y todas salen con la página del libro o la revista, por ejemplo (Pérez, 2021, p. 45).",
+        "En Word y páginas web, que no tienen páginas fijas, la cita va por sección y párrafo, como pide APA: (Autor, año, sección Título, párr. 2). Si se tiene la versión impresa, se puede poner la página.",
+        "Páginas web guardadas (Ctrl+S, «Página web, solo HTML»): Telar toma el título de la nota, el autor aunque solo figure como «Por…», la fecha, el sitio y el enlace, y deja afuera menús, suscripciones, publicidad y «Textos relacionados». Si no se guardó la página, se puede pegar el texto.",
+        "Cita a mano para libros en papel, fotocopias o videos: el fragmento con su página, párrafo o minuto (ej. 12:34).",
+        "Nueva sección Citas en Bibliografía: buscar, copiar, llevar al informe y codificar las citas con los mismos códigos de entrevistas y textos (en Códigos aparecen como «Citas de bibliografía»). Al volver a abrir el archivo, las citas aparecen resaltadas.",
+        "Los archivos quedan solo en el navegador: el proyecto guarda las citas, no los PDF ni los textos, para que siga siendo liviano. En otra computadora, Telar pide el archivo y reconoce si es el mismo.",
+        "Al elegir una colección en Bibliografía se ven solo sus referencias y sus citas; tocar la etiqueta de colección de una referencia también filtra.",
+        "Sistema de códigos, Trabajo en equipo, Análisis de palabras, Mapa mental y Citas se contraen y expanden tocando su título.",
+        "Celular: las solapas se acomodan en dos filas y los botones flotantes ya no tapan el contenido."
+      ]
+    },
+    {
+      "version": "1.0.0",
+      "fecha": "14/12/2026",
+      "novedades": [
+        "Telar 1.0: termina la etapa beta. Se quitan la marca y el aviso de versión beta.",
+        "Nueva pantalla «Acerca de Telar» (al pie de la app): autoría (un desarrollo de Demián Suárez, CONICET – SCyT Chubut – UNPSJB – INSHIS), cómo citarla con un botón para copiar la cita, licencia, privacidad y contacto.",
+        "La cita de Telar figura al final de cada informe (Word, PDF y HTML), del anexo metodológico y de los paquetes para reproducir en R, SPSS y Stata.",
+        "«Comparar con otra serie» se superpone y se correlaciona también por trimestre y por mes, según lo elegido en el gráfico de evolución (la otra base necesita una columna de fecha; las series de contexto siguen siendo anuales).",
+        "«Comentarios» e «Informe de problema» quedan en un solo botón, «Informe de problema», que lleva al formulario y permite copiar el resumen técnico para pegarlo ahí.",
+        "Guía de uso 1.0: todas las capturas con el diseño nuevo y secciones nuevas sobre la pantalla de bienvenida, la solapa Textos con documentos sin fecha, Reproducir en R, SPSS y Stata, bases grandes, uso en el celular, Cómo usarla y Acerca de Telar. Se abre desde «Cómo usarla», al pie de la app."
+      ]
+    },
+    {
+      "version": "0.17.7",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "La solapa Relatos pasa a llamarse Textos: además de crónicas fechadas, lee cualquier documento de Word, LibreOffice o .txt párrafo por párrafo (notas, ideas, borradores, fichas de lectura). En los textos sin fecha cada entrada aparece como «Párrafo 1», «Párrafo 2»… en lugar de un guion.",
+        "Corrección: con un proyecto que tenía textos pero ninguna base, la tarjeta de carga mostraba también las opciones de la bienvenida.",
+        "Guía de uso: la solapa Textos explica cómo se leen los documentos con fecha y sin fecha."
+      ]
+    },
+    {
+      "version": "0.17.6",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Codificar con diccionario: nuevo botón «Cargar desde archivo» que trae las reglas de un archivo de texto, Word, LibreOffice, Excel o CSV. En un documento, una regla por línea; en una planilla, el código en la primera columna y las palabras en las siguientes. Si el cuadro ya tiene reglas, se puede reemplazarlas o agregar las nuevas al final.",
+        "Guía de uso: explica cómo cargar el diccionario desde un archivo."
+      ]
+    },
+    {
+      "version": "0.17.5",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Libro de códigos con varios valores por celda: si una celda tiene varios códigos (por ejemplo «1, 3») y se activa «separar», cada código se traduce a su etiqueta. Antes la etiqueta solo se aplicaba cuando la celda tenía un único código. Los códigos marcados como perdidos tampoco se cuentan dentro de esas celdas."
+      ]
+    },
+    {
+      "version": "0.17.4",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Celulares: ninguna pantalla se sale del ancho. Las filas de botones (tabla cruzada, relatos, gráficos) y las opciones largas pasan a la línea siguiente, y los gráficos ya no ensanchan la página en pantallas chicas.",
+        "Celulares: la zona de carga dice «Tocá para elegir tus archivos» en lugar de «Arrastrá».",
+        "Un Word sin texto (vacío o solo con imágenes) ya no se agrega como un documento de 0 entradas: aparece un aviso que sugiere subir la imagen para leerla con OCR."
+      ]
+    },
+    {
+      "version": "0.17.3",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Celulares y tabletas: el botón Abrir usaba un selector de archivos que, en Android, solo mostraba archivos con tipo reconocido, y un .telar aparecía como «archivo BIN» en gris. Ahora usa el selector común y el proyecto se puede elegir. Guardar descarga una copia del proyecto."
+      ]
+    },
+    {
+      "version": "0.17.2",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Celulares y tabletas: ahora se puede elegir un proyecto .telar (y archivos de SPSS o Stata) desde Abrir o Cargar datos. Antes Android y iPhone los mostraban en gris y no dejaban seleccionarlos, porque el sistema no conoce esos tipos de archivo.",
+        "Si se elige un archivo que Telar no puede leer, aparece un aviso con los formatos que sí abre. Un proyecto que perdió la extensión .telar (por ejemplo, al bajarlo de una nube) se reconoce igual."
+      ]
+    },
+    {
+      "version": "0.17.1",
+      "fecha": "10/12/2026",
+      "novedades": [
+        "Tabla cruzada: las flechas ▲ y ▼ y las fichas con χ², gl, p, n y V de Cramér se ven en la app, pero ya no pasan al informe. Ahí la tabla conserva los colores de las celdas y la nota explica qué indica cada color. También se limpian las tablas que ya estaban agregadas al informe.",
+        "Guía de uso: el capítulo de instalación explica cómo instalar Telar en cada navegador y sistema (Chrome, Edge, Safari, Firefox; Windows, Mac, Linux, Android, iPhone) y aclara que cada navegador guarda sus propios proyectos, y cómo pasarlos de uno a otro con un archivo .telar."
+      ]
+    },
+    {
+      "version": "0.17.0",
+      "fecha": "08/12/2026",
+      "novedades": [
+        "Nuevo diseño, más ordenado y con la misma estructura: nada cambió de lugar.",
+        "Inicio: cuando el proyecto está vacío, Telar muestra una bienvenida con tres caminos: cargar archivos, abrir un proyecto guardado o probar el proyecto de ejemplo.",
+        "Íconos de línea en lugar de emojis en los botones, que se ven igual en Windows, Mac y celular. Un solo botón principal por lugar (Guardar), los secundarios con borde y las acciones que borran, en óxido.",
+        "Tabla cruzada: cifras alineadas a la derecha, fila de totales separada, celdas resaltadas con ▲ (más casos de lo esperado) y ▼ (menos casos), con su leyenda, y χ², gl, p, n y V de Cramér en fichas.",
+        "Las secciones vacías (bases, relatos, entrevistas, códigos, bibliografía) explican qué se puede hacer ahí y tienen el botón para empezar.",
+        "Detalles: todos los campos y selectores con la misma altura, dos redondeos para toda la app y la solapa elegida marcada con el hilo del logo."
+      ]
+    },
+    {
+      "version": "0.16.1",
+      "fecha": "04/12/2026",
+      "novedades": [
+        "Revisión técnica completa: un recorrido automático por todas las solapas, modos, botones y selectores (más de 800 acciones, con el proyecto de ejemplo, un proyecto vacío y una base de 100.000 registros) termina sin errores.",
+        "Más fluidez con bases grandes: activar «separar» en un filtro, cambiar de base, abrir la ventana de columnas, la revisión de calidad y Temporalidades responden varias veces más rápido. Con 100.000 registros, la acción más lenta pasó de 4 segundos a 1, y las tareas pesadas muestran un indicador.",
+        "La detección de tipos de columna es tres veces más rápida, con los mismos resultados.",
+        "Corrección: un archivo vacío o con solo encabezados quedaba en «Procesando…»; ahora se avisa. Un archivo dañado con extensión .xlsx u .ods ya no se carga como datos: se avisa que no es una planilla válida.",
+        "Corrección: al cambiar de proyecto con una búsqueda pendiente podía aparecer un error; y el mapa dejaba un aviso de error en la consola aunque cargara bien.",
+        "Accesibilidad: todos los campos y selectores tienen un nombre para los lectores de pantalla, las tablas con desplazamiento se recorren con el teclado y la marca BETA tiene contraste suficiente (revisión con axe, sin problemas pendientes)."
+      ]
+    },
+    {
+      "version": "0.16.0",
+      "fecha": "04/12/2026",
+      "novedades": [
+        "Nuevo botón «⭳ Reproducir (R, SPSS, Stata)» en Tabla cruzada, Comparar grupos (promedios, porcentajes, rangos, antes y después, comparaciones de a pares y dos factores) y Regresión (lineal y logística). Descarga un .zip con los casos que usó el análisis, la sintaxis para rehacerlo en R, SPSS y Stata, y un LEEME con los resultados de Telar para comparar.",
+        "La sintaxis de R está verificada contra Telar: en 30 análisis de prueba (con y sin ponderador) da los mismos resultados. Las de SPSS y Stata todavía no se probaron en esos programas; cada archivo lo indica y el LEEME explica en qué puntos esos programas calculan distinto."
+      ]
+    },
+    {
+      "version": "0.15.1",
+      "fecha": "03/12/2026",
+      "novedades": [
+        "Bases grandes: la app sigue respondiendo mientras lee un Excel o CSV grande (se lee en segundo plano) y muestra en qué etapa está. Con 100.000 registros, el tiempo en que la página queda congelada bajó de unos 13 segundos a 2.",
+        "El guardado automático ya no frena la app: las filas de cada base se guardan aparte y solo se vuelven a escribir cuando cambian. Con una base de 100.000 registros, cada guardado pasó de 1 o 2 segundos a casi nada.",
+        "Temporalidades: la lista de conflictos muestra los primeros 300, con «Mostrar más» y «Mostrar todos» (el Excel los sigue incluyendo a todos). Con miles de conflictos, la solapa abre varias veces más rápido.",
+        "Más rápidos con muchos registros: la línea de tiempo, la revisión de calidad, los filtros y la ventana de tipos de columna. Los resultados no cambian.",
+        "Corrección: en la revisión de calidad, las columnas de fecha cuentan los valores distintos por día. Antes cada fecha contaba como distinta y la columna podía aparecer, por error, como «posible texto libre».",
+        "Corrección preventiva: con bases de más de unos 120.000 registros, algunos cálculos (rango de años, Temporalidades, índices) podían fallar por un límite del navegador."
+      ]
+    },
+    {
+      "version": "0.15.0",
+      "fecha": "02/12/2026",
+      "novedades": [
+        "Nueva opción «Cómo usarla» en la parte inferior de la app: abre la guía de uso o la descarga en PDF. La guía viene con la app y, después de abrirla una vez, se puede consultar también sin conexión."
+      ]
+    },
+    {
+      "version": "0.14.8",
+      "fecha": "28/10/2026",
+      "novedades": [
+        "Temporalidades, por año: días con al menos un conflicto en curso, porcentaje del año, promedio de conflictos simultáneos por día y máximo simultáneo (además de los días de conflicto).",
+        "Temporalidades: opción para dar por cerrado un conflicto cuando la base vinculada (por ejemplo, intervenciones estatales) registra una resolución elegida, como un acta acuerdo."
+      ]
+    },
+    {
+      "version": "0.14.7",
+      "fecha": "28/10/2026",
+      "novedades": [
+        "Corrección: con Temporalidades, Indicadores o la Red de actores abiertos, al cargar, restaurar o quitar una base (o cambiar la base activa) el análisis se actualiza. Antes, «Vincular con otra base» podía mostrar solo «ninguna» aunque hubiera dos bases cargadas."
+      ]
+    },
+    {
+      "version": "0.14.6",
+      "fecha": "28/10/2026",
+      "novedades": [
+        "Temporalidades (en «Más análisis»): arma los conflictos a partir de los registros y calcula inicio, fin, duración y días de conflicto por año.",
+        "Los conflictos sin final conocido se tratan como datos censurados: duración mínima («≥») y curva de Kaplan-Meier con la duración mediana.",
+        "Todo es editable: nombre, fecha de fin, estado y unión de conflictos; con filtros por año, estado, duración y nombre.",
+        "Se puede vincular con la base de intervenciones estatales: cuántas intervenciones tuvo cada conflicto y a los cuántos días llegó la primera."
+      ]
+    },
+    {
+      "version": "0.14.5",
+      "fecha": "23/10/2026",
+      "novedades": [
+        "Lector de PDF mejorado: usa el bloque «Cómo citar este artículo» de las revistas, con nombres completos tomados de la primera página.",
+        "Lector de PDF: lee el nombre de la revista, el volumen o año, el número y las páginas de los encabezados y pies de página.",
+        "Lector de PDF: reconoce libros por el ISBN, capítulos («En: … (Comp.)») y compiladores o coordinadores.",
+        "Lector de PDF: los PDF escaneados se leen con OCR; si un dato no coincide entre la cita y el encabezado, queda marcado para revisar.",
+        "Opción para completar desde internet cuando el PDF tiene DOI (CrossRef) o ISBN (Open Library).",
+        "La bibliografía muestra cómo viene funcionando el lector con tus propios PDF."
+      ]
+    },
+    {
+      "version": "0.14.4",
+      "fecha": "23/10/2026",
+      "novedades": [
+        "Bibliografía: los autores se pueden marcar como compiladores, editores o coordinadores; la cita APA 7 queda «(Comp.)» o «(Comps.)», «(Ed.)», «(Coord.)».",
+        "Bibliografía: en los artículos, el campo «Volumen o año» permite el formato de las revistas que numeran por año: «Año 12, n.º 3».",
+        "Al exportar a RIS y BibTeX, los compiladores y editores se exportan como editores, como los reconocen Zotero y LaTeX."
+      ]
+    },
+    {
+      "version": "0.14.3",
+      "fecha": "23/10/2026",
+      "novedades": [
+        "El aviso de actualización aparece arriba, con la lista de novedades desplegable."
+      ]
+    },
+    {
+      "version": "0.14.2",
+      "fecha": "22/10/2026",
+      "novedades": [
+        "Lista de tareas del proyecto, con casillas para marcarlas como hechas (botón ☑ Tareas).",
+        "Bibliografía: colecciones por tema o tópico, como en Zotero.",
+        "Bibliografía: exportar todas las referencias, las marcadas o una colección, en Word (APA 7), RIS, BibTeX o Excel.",
+        "Bibliografía: nuevos tipos de referencia — páginas web, videos de YouTube u otras plataformas y documentos de Word."
+      ]
+    },
+    {
+      "version": "0.14.1",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "Entrevistas: se corrigió la lectura de transcripciones que empiezan con «Entrevistador:» seguido de una pregunta.",
+        "Entrevistas: unir a mano hablantes repetidos en «Datos de la entrevista».",
+        "La solapa Especificidades pasó al final; el anexo y el glosario se pueden plegar."
+      ]
+    },
+    {
+      "version": "0.14.0",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "Codificación por diccionario: reglas de palabras que proponen códigos, con comparación contra la codificación manual (kappa).",
+        "Red de palabras en el análisis de palabras.",
+        "Mapa: ya no tapa las ventanas; el fondo de OpenStreetMap se ve bien al acercar y las etiquetas no se superponen."
+      ]
+    },
+    {
+      "version": "0.13.4",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "Pasar relatos a una base: Telar propone el registro de cada relato (organización, forma, empresa, lugar…) para revisar y sumar, y mide cuánto acierta con tus datos."
+      ]
+    },
+    {
+      "version": "0.13.3",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "Registros filtrados: marcar celdas con posibles errores (tipeos, valores ilegibles, atípicos, fechas dudosas, duplicados) y exportar la lista para corregir."
+      ]
+    },
+    {
+      "version": "0.13.2",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "«Conflictividad» pasó a llamarse «Indicadores» y sirve para cualquier base con fecha: cantidad, suma o promedio, criterios ajustables y estacionalidad."
+      ]
+    },
+    {
+      "version": "0.13.1",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "El mapa tiene su propia solapa; varios análisis pasaron a la lista «Más análisis»; red de actores con varias columnas; unión de seudónimos."
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "fecha": "18/10/2026",
+      "novedades": [
+        "Mapa con coordenadas reales, red de actores, indicadores de conflictividad, mapas mentales y módulos por proyecto."
+      ]
+    }
+  ]
 }
