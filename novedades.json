@@ -1,6 +1,20 @@
 {
   "versiones": [
     {
+      "version": "1.2.0",
+      "fecha": "17/12/2026",
+      "novedades": [
+        "Agregar por DOI, ISBN o enlace: se pega el identificador (o varios, uno por línea) y Telar completa la ficha con CrossRef u Open Library.",
+        "Importar desde Zotero: archivos RIS, BibTeX o CSL JSON, con la opción de sumarlos a una colección y de usar sus palabras clave como colecciones. No se repiten las que ya estaban.",
+        "Ficha de lectura por referencia: notas de lectura y citas en el orden del texto, con su ubicación, color, códigos y notas; se copia, se descarga en Word o va al informe. También para todas las citas visibles.",
+        "Colores en las citas: se elige el color antes de guardar (idea central, dato, definición, crítica, para revisar; los nombres se pueden cambiar), se resaltan con ese color en el texto y se filtran en la sección Citas.",
+        "Referencias duplicadas: «Buscar duplicadas» encuentra la misma obra cargada dos veces y las une sin perder citas, colecciones ni archivos. Referencias relacionadas: un capítulo con su libro, una reseña con la obra.",
+        "Otros estilos de cita: además de APA 7, Chicago autor-fecha y MLA 9, para la lista de referencias, las citas en el texto y las exportaciones.",
+        "Lectura cómoda: en el lector, fondo claro, sepia u oscuro y tamaño de letra («Aa»).",
+        "Códigos: tabla código-documento (cantidad, porcentaje o presencia), «De superposición a código» en Coocurrencia, red de códigos con relaciones («es causa de», «es parte de»…) en Mapa mental, y vínculos entre fragmentos de distintas fuentes (apoya, contradice, explica…) con su propia vista."
+      ]
+    },
+    {
       "version": "1.1.0",
       "fecha": "16/12/2026",
       "novedades": [

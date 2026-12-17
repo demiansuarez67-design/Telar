@@ -67,7 +67,7 @@ body.pr-open{overflow:hidden}
 .textLayer .endOfContent{display:block;position:absolute;inset:100% 0 0;z-index:-1;cursor:default;user-select:none}
 .textLayer.selecting .endOfContent{top:0}
 .textLayer .cita-hl{background:rgba(196,154,44,.38);border-radius:2px}
-.textLayer .cita-flash{background:rgba(181,83,60,.45)}
+.textLayer .cita-flash{background:rgba(181,83,60,.45) !important}
 .pr-side{width:360px;max-width:42vw;overflow:auto;padding:12px;border-left:1px solid var(--line-2);background:var(--panel)}
 .pr-side-head{display:flex;flex-direction:column;gap:6px}
 .pr-head .pr-side-btn{display:none}
@@ -102,11 +102,30 @@ body.pr-open{overflow:hidden}
 .tr-quote{border-left:3px solid var(--line-2);padding-left:14px;font-style:italic}
 .tr-row{font-family:'IBM Plex Sans',sans-serif;font-size:.86rem;color:var(--sub);margin:0 0 .3em;border-bottom:1px dotted var(--line)}
 mark.cita-mk{background:rgba(196,154,44,.38);color:inherit;border-radius:2px;padding:0 1px}
-mark.cita-mk.cita-flash{background:rgba(181,83,60,.42)}
+mark.cita-mk.cita-flash{background:rgba(181,83,60,.42) !important}
 @media (max-width:760px){ .tr-doc{padding:18px 16px 24px 34px;font-size:1rem} .tr-n{left:-28px;width:22px} }
 button.bib-chip{cursor:pointer;font:inherit;font-size:.75rem;line-height:1.5;border:1px solid transparent;color:inherit}
 button.bib-chip:hover{border-color:var(--teal-d);color:var(--teal-text)}
 .bib-colbanner{margin:4px 0 8px;padding:7px 12px;border-radius:8px;background:var(--teal-wash, #e8f1f0);font-size:.86rem;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+/* 1.2: colores de citas, lectura cómoda, vínculos */
+.pr-colors{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:6px 0 2px}
+.cc-dot{width:18px;height:18px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15);font-size:.7rem;line-height:1;color:var(--sub);background:var(--panel)}
+.cc-dot.on{border-color:var(--ink)}
+.cita-colname{display:inline-block;font-size:.72rem;border-left:4px solid;padding:0 6px;margin-left:4px;border-radius:2px;background:var(--panel)}
+.frag-badge{font:inherit;font-size:.74rem;border:1px solid var(--line-2);background:var(--panel);color:var(--ink);border-radius:10px;padding:1px 8px;margin-left:6px;cursor:pointer}
+.frag-badge:hover{border-color:var(--teal)}
+.ov-box{margin-top:14px;border:1px solid var(--line);border-radius:var(--r-s);padding:10px 12px;background:var(--field)}
+.bib-flash{background:rgba(196,154,44,.18);transition:background .3s}
+.pr-aa-panel{position:fixed;z-index:48;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-s);box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px 12px}
+.pr-aa-panel .mini-export.on{border-color:var(--teal);font-weight:600}
+#pdf-reader .tr-doc{font-size:var(--tr-size,1.04rem)}
+#pdf-reader.rd-sepia .pr-pages{background:#e9dfc8}
+#pdf-reader.rd-sepia .tr-doc{background:#f6efdd;color:#3b2f1e;border-color:#e0d3b4}
+#pdf-reader.rd-sepia .pdf-page canvas{filter:sepia(.35)}
+#pdf-reader.rd-oscuro .pr-pages{background:#14191c}
+#pdf-reader.rd-oscuro .tr-doc{background:#1d2427;color:#e3e7e6;border-color:#2c3538}
+#pdf-reader.rd-oscuro .tr-doc .tr-h{color:#f1f3f2}
+#pdf-reader.rd-oscuro .pdf-page canvas{filter:invert(.9) hue-rotate(180deg)}
 #test-bar{background:#C49A2C;color:#16232E;text-align:center;font-size:.85rem;font-weight:600;padding:6px 12px;line-height:1.35}
 #test-bar span{font-weight:400}
 #update-bar{position:sticky;top:0;z-index:60;background:var(--teal-d);color:#fff;box-shadow:0 3px 14px rgba(0,0,0,.3)}
@@ -743,8 +762,10 @@ body.telar-welcome #empty-msg .acts{display:none}
       <div class="modebar">
         <button class="mode-btn active" data-cmode="freq">Frecuencia</button>
         <button class="mode-btn" data-cmode="attr">Códigos por atributo</button>
+        <button class="mode-btn" data-cmode="cdoc">Código por documento</button>
         <button class="mode-btn" data-cmode="cooc">Coocurrencia</button>
         <button class="mode-btn" data-cmode="frag">Fragmentos por código</button>
+        <button class="mode-btn" data-cmode="links">Vínculos entre fragmentos</button>
       </div>
       <div id="codes-controls"></div>
       <div id="codes-result"></div>
@@ -794,7 +815,7 @@ body.telar-welcome #empty-msg .acts{display:none}
     <div id="bib-body">
       <p class="hint helptext" data-help-for="bib-toggle">Subí un PDF o un Word (se leen en tu computadora; el PDF queda guardado en este navegador para leerlo con el botón «Leer» y tomar citas con su página), agregá el enlace de una página web o de un video, o cargá la referencia a mano. Las referencias se pueden agrupar en colecciones por tema. La app arma la cita en APA 7 y las referencias marcadas se pueden sumar al informe. Lo que se detecta del PDF es un borrador: revisalo siempre antes de guardar.</p>
       <div id="bib-actions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <label class="go" style="cursor:pointer;display:inline-block">📄 Subir PDF, Word o página web<input type="file" id="bib-pdf-input" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.odt,.html,.htm,.txt" style="display:none"></label> <button type="button" class="go" id="bib-link-btn">🔗 Agregar enlace (web o video)</button>
+        <label class="go" style="cursor:pointer;display:inline-block">📄 Subir PDF, Word o página web<input type="file" id="bib-pdf-input" accept=".pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.odt,.html,.htm,.txt" style="display:none"></label> <button type="button" class="go" id="bib-link-btn">🔗 Agregar por DOI, ISBN o enlace</button> <label class="go btn-sec" style="cursor:pointer;display:inline-block" title="Archivos RIS, BibTeX o CSL JSON, como los que exporta Zotero">⭳ Importar de Zotero (RIS, BibTeX)<input type="file" id="bib-import-input" accept=".ris,.bib,.bibtex,.json,.txt" style="display:none"></label>
         <label class="chk-opt" style="margin-left:4px" title="Solo se envían el DOI o el ISBN encontrados en el PDF"><input type="checkbox" id="bib-online"> Completar desde internet cuando el PDF tenga DOI o ISBN (CrossRef, Open Library)</label>
         <button type="button" class="go" id="bib-new-btn">✍ Cargar a mano</button>
         <span id="bib-msg" class="hint" style="margin:0"></span>
@@ -811,10 +832,13 @@ body.telar-welcome #empty-msg .acts{display:none}
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
       <input type="search" id="citas-q" placeholder="Buscar en las citas, notas y códigos" aria-label="Buscar en las citas" style="flex:1;min-width:200px">
       <select id="citas-ref" aria-label="Filtrar por referencia"></select>
+      <select id="citas-color" aria-label="Filtrar por color"></select>
+      <button type="button" class="mini-export" id="citas-colnames" title="Cambiar lo que significa cada color">Colores…</button>
     </div>
     <div id="citas-bar" style="display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px">
       <button type="button" class="go" id="citas-report">Agregar al informe las visibles</button>
       <button type="button" class="mini-export" id="citas-copy">Copiar las visibles</button>
+      <button type="button" class="mini-export" id="citas-ficha" title="Una ficha de lectura por referencia con las citas visibles">📝 Fichas de lectura de las visibles</button>
     </div>
     <div id="citas-list"></div>
     </div>
@@ -890,9 +914,9 @@ body.telar-welcome #empty-msg .acts{display:none}
 
 <script>
 // ===== Versión de Telar (al publicar una nueva, cambiar acá y en sw.js) =====
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 // Guía de uso incluida con la app: al publicar una guía nueva, reemplazar guia-de-uso.pdf y cambiar GUIA_VERSION (también en sw.js)
-const GUIA_VERSION = '1.1.0.1';
+const GUIA_VERSION = '1.2.0';
 const GUIA_URL = './guia-de-uso.pdf?v=' + GUIA_VERSION;
 // Canal: 'prueba' en la versión de prueba (repositorio aparte); vacío en la versión publicada.
 // En la de prueba, todo lo que se guarda en el navegador lleva otros nombres (STORE_NS, CACHE_PREFIX),
@@ -5289,6 +5313,7 @@ function forEachCodedItem(fn){
 }
 function mapCodes(fn){
   const dedupe = a=>[...new Set(a.map(fn).filter(Boolean))];
+  if(project.codeRelations) project.codeRelations = project.codeRelations.map(r=>Object.assign({}, r, {a: fn(r.a), b: fn(r.b)})).filter(r=>r.a && r.b && r.a!==r.b);
   forEachCodedItem(it=>{
     if(it.codes) it.codes = dedupe(it.codes);
     if(it.sel){ it.sel.forEach(c=>{ c.codes = dedupe(c.codes); }); it.sel = it.sel.filter(c=>c.codes.length); }
@@ -6526,7 +6551,7 @@ function setupMindControls(){
 function renderMindUI(){
   const sec = document.getElementById('mind-section'); if(!sec) return;
   const opts = [];
-  if(Object.keys(mindCodeCounts()).length) opts.push(['codes','Sistema de códigos']);
+  if(Object.keys(mindCodeCounts()).length){ opts.push(['codes','Sistema de códigos']); opts.push(['net','Red de códigos con relaciones']); }
   if(Object.values(qualDocs).some(d=>d.entries.some(e=>(e.topicos||[]).length))) opts.push(['topics','Textos: tópicos y sus actores']);
   if(Object.values(qualDocs).some(d=>d.entries.length) || Object.keys(interviews).length) opts.push(['word','Una palabra y lo que la rodea']);
   if(mindBases().length) opts.push(['base','Base de datos: dos columnas']);
@@ -6537,6 +6562,7 @@ function renderMindUI(){
 function runMind(keepCollapsed){
   const out = document.getElementById('mm-out'), src = document.getElementById('mm-src').value;
   if(!keepCollapsed) mindCollapsed = new Set();
+  if(src==='net'){ renderCodeNet(); return; }
   let root, desc;
   if(src==='codes'){ root = mindFromCodes(); desc = 'Sistema de códigos: cada rama es un código padre y sus subcódigos; entre paréntesis, la cantidad de veces que se usó.'; }
   else if(src==='topics'){ root = mindFromTopics(); desc = 'Textos: cada rama es un tópico (entre paréntesis, la cantidad de relatos) con las palabras clave (actores) que más aparecen en sus relatos.'; }
@@ -10733,7 +10759,7 @@ function entryReportItem(ref){
   const [kind, key, idxS, sS, eS] = ref.split(':'); const i = +idxS;
   if(kind==='i') return interviewTurnReportItem(key, i, sS!=null ? +sS : null, eS!=null ? +eS : null);
   if(kind==='c'){ const r = references.find(x=>x.id===key), c = r && (r.citas||[]).find(x=>x.id===idxS); if(!c) return null;
-    return {type:'qual', ref, title:'Cita de '+bibInText(r), html:`<blockquote style="margin:0 0 6px;padding:6px 12px;border-left:3px solid #2F6B6E">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>${c.note ? `<p style="font-size:.88rem;color:#555">Nota: ${esc(c.note)}</p>` : ''}<p style="padding-left:2em;text-indent:-2em;font-size:.9rem">${bibFormatAPA(r)}</p>`,
+    return {type:'qual', ref, title:'Cita de '+bibInText(r), html:`<blockquote style="margin:0 0 6px;padding:6px 12px;border-left:3px solid #2F6B6E">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>${c.note ? `<p style="font-size:.88rem;color:#555">Nota: ${esc(c.note)}</p>` : ''}<p style="padding-left:2em;text-indent:-2em;font-size:.9rem">${bibFormatRef(r)}</p>`,
       citation:`Cita textual tomada del PDF con el lector de "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}.`}; }
   if(kind==='q' && sS!=null){ const doc = qualDocs[key], en = doc && doc.entries[i]; if(!en) return null; const frag = en.texto.slice(+sS, +eS), c = (en.sel||[]).find(x=>x.s===+sS && x.e===+eS);
     return {type:'qual', ref, title:'Fragmento — '+doc.label, html:`<div style="border-left:3px solid #2F6B6E;background:#f4f4f2;padding:8px 12px">«${esc(frag)}»${c ? `<div style="font-size:.8rem;color:#555;margin-top:4px">Códigos: ${c.codes.map(esc).join(', ')}</div>` : ''}</div>`, citation:`Fragmento de "${doc.label}"${en.dia ? ', '+en.dia+'/'+en.mes+'/'+(en.anio||doc.year||'') : ''}, extraído con "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}.`}; }
@@ -10847,6 +10873,7 @@ function renderCodesView(){
   const srcLabel = document.getElementById('codes-source').selectedOptions[0]?.textContent || '';
   const baseCite = `Fuente: ${srcLabel}${level==='parent'?' (códigos agrupados por código padre)':''}. ${coded.length} fragmentos codificados en ${docsAll.size} documento(s). Generado con "${APP_LABEL}", ${new Date().toLocaleDateString('es-AR')}.`;
   codesLastReport = null;
+  if(codesMode==='links'){ renderFragLinksView(ctl, res, segs, baseCite); return; }
   if(!coded.length && codesMode!=='frag'){
     ctl.innerHTML = '';
     res.innerHTML = `<p class="empty">No hay fragmentos con códigos en esta fuente.${Object.keys(qualDocs).length && !(project.topics||[]).length ? ' Los relatos de Word usan los tópicos como códigos: definilos en ⚙ Configurar proyecto.' : ''}</p>`;
@@ -10903,6 +10930,26 @@ function renderCodesView(){
     codesLastReport = {title:`Códigos por ${attr} (${unitWord}${show==='col'?', % de columna':''})`, html, citation: baseCite, aoa: [['Código \\ '+attr].concat(vals)].concat(rowsC.map(c=>[c].concat(vals.map(v=>Math.round(valOf(c,v)*10)/10)))).concat([['n'].concat(vals.map(v=>colBase[v]||0))])};
     return;
   }
+  if(codesMode==='cdoc'){
+    const show = keep('cdoc-show') || 'count';
+    ctl.innerHTML = `<div class="adv-controls"><div class="field"><label>Mostrar</label><select id="cdoc-show"><option value="count" ${show==='count'?'selected':''}>cantidad de fragmentos</option><option value="pct" ${show==='pct'?'selected':''}>% de los fragmentos codificados del documento</option><option value="bin" ${show==='bin'?'selected':''}>presencia (✓ si el documento tiene el código)</option></select></div></div>`;
+    document.getElementById('cdoc-show').onchange = renderCodesView;
+    const perDoc = {}, cell = {};
+    coded.forEach(s=>{ perDoc[s.doc] = (perDoc[s.doc]||0)+1; segCodes(s, level).forEach(c=>{ const k = c+'\u241F'+s.doc; cell[k] = (cell[k]||0)+1; }); });
+    const docs = Object.keys(perDoc).sort((a,b)=>perDoc[b]-perDoc[a] || a.localeCompare(b,'es')).slice(0, 20);
+    const rowsC = codesSorted.slice(0, 40);
+    const val = (c,d)=>{ const n = cell[c+'\u241F'+d]||0; return show==='pct' ? (perDoc[d] ? n/perDoc[d]*100 : 0) : show==='bin' ? (n ? 1 : 0) : n; };
+    const fmt = v=>show==='pct' ? (v ? pctTxt(v)+'%' : '') : show==='bin' ? (v ? '✓' : '') : (v||'');
+    const allV = rowsC.flatMap(c=>docs.map(d=>val(c,d))), max = Math.max(1, ...allV), min = Math.min(...allV);
+    const rowTot = c=>show==='bin' ? docs.filter(d=>val(c,d)).length : docs.reduce((a,d)=>a+(cell[c+'\u241F'+d]||0), 0);
+    const html = `<table><thead><tr><th>Código \\ Documento</th>${docs.map(d=>`<th style="white-space:normal;min-width:80px">${esc(d)}<div style="font-weight:400;font-size:.72rem">${perDoc[d]} fragm.</div></th>`).join('')}<th>${show==='bin' ? 'Documentos' : 'Total'}</th></tr></thead><tbody>${
+      rowsC.map(c=>`<tr><td>${esc(c)}</td>${docs.map(d=>{ const v = val(c,d); return `<td style="${heat(v,max,min)};text-align:center">${fmt(v)}</td>`; }).join('')}<td><strong>${rowTot(c)}</strong></td></tr>`).join('')
+    }</tbody></table>`;
+    res.innerHTML = `<p class="hint" style="margin:0 0 8px">${show==='pct' ? 'Qué parte de los fragmentos codificados de cada documento tiene el código: permite comparar documentos de distinto largo.' : show==='bin' ? 'Si cada documento tiene o no el código, sin importar cuántas veces.' : 'Cantidad de fragmentos de cada documento con el código.'}${Object.keys(perDoc).length>20 ? ' Se muestran los 20 documentos con más fragmentos codificados.' : ''}${codesSorted.length>40 ? ' Se muestran los 40 códigos más frecuentes.' : ''}</p><div class="tablewrap">${html}</div>`;
+    codesLastReport = {title:`Códigos por documento (${show==='pct' ? '% de fragmentos del documento' : show==='bin' ? 'presencia' : 'fragmentos'})`, html, citation: baseCite,
+      aoa: [['Código \\ Documento'].concat(docs, [show==='bin' ? 'Documentos' : 'Total'])].concat(rowsC.map(c=>[c].concat(docs.map(d=>{ const v = val(c,d); return show==='pct' ? Math.round(v*10)/10 : v; }), [rowTot(c)]))).concat([['Fragmentos codificados'].concat(docs.map(d=>perDoc[d]), [''])])};
+    return;
+  }
   if(codesMode==='cooc'){
     const unit = keep('codes-unit') || 'frag';
     ctl.innerHTML = `<div class="adv-controls">${unitSel('codes-unit', unit).replace('Contar','Aparecen juntos en el mismo')}</div>`;
@@ -10920,7 +10967,28 @@ function renderCodesView(){
     }</tbody></table>`;
     const unitWord = unit==='frag' ? 'fragmentos' : 'documentos';
     const pairsHtml = pairs.length ? `<p class="hint" style="margin:12px 0 4px">Pares más frecuentes:</p><ol style="margin:0;padding-left:20px;font-size:.88rem">${pairs.slice(0,10).map(p=>`<li>${esc(p[0])} + ${esc(p[1])}: ${p[2]} ${unitWord}</li>`).join('')}</ol>` : '<p class="hint" style="margin-top:10px">No hay códigos que aparezcan juntos.</p>';
-    res.innerHTML = `<p class="hint" style="margin:0 0 8px">Cantidad de ${unitWord} en los que aparecen juntos cada par de códigos. La diagonal (en gris) es el total de cada código.${codesSorted.length>15?' Se muestran los 15 códigos más frecuentes.':''}</p><div class="tablewrap">${html}</div>${pairsHtml}`;
+    const editable = segs.some(sg=>!String(sg.ref).startsWith('m:') && sg.codes.length);
+    const ovA = pairs[0] ? pairs[0][0] : codesSorted[0], ovB = pairs[0] ? pairs[0][1] : codesSorted[1];
+    const ovOpt = sel=>codesSorted.map(c=>`<option value="${esc(c)}" ${c===sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    const ovHtml = editable && codesSorted.length>1 ? `<div class="ov-box"><strong>De superposición a código</strong><p class="hint" style="margin:2px 0 8px">Crea un código nuevo en los fragmentos que tienen los dos códigos a la vez, para seguir trabajando con esa intersección como un código más. Se aplica a lo codificado en Telar (textos, entrevistas y citas), no a las matrices importadas.</p>
+      <div class="adv-controls" style="align-items:flex-end"><div class="field"><label>Código</label><select id="ov-a">${ovOpt(ovA)}</select></div><div class="field"><label>y código</label><select id="ov-b">${ovOpt(ovB)}</select></div>
+      <div class="field" style="flex:1;min-width:180px"><label>Nombre del código nuevo</label><input type="text" id="ov-name" value="${esc(ovA && ovB ? codeShort(ovA)+' + '+codeShort(ovB) : '')}"></div><button class="go" id="ov-go">Crear código</button></div><span id="ov-msg" class="hint"></span></div>` : '';
+    res.innerHTML = `<p class="hint" style="margin:0 0 8px">Cantidad de ${unitWord} en los que aparecen juntos cada par de códigos. La diagonal (en gris) es el total de cada código.${codesSorted.length>15?' Se muestran los 15 códigos más frecuentes.':''}</p><div class="tablewrap">${html}</div>${pairsHtml}${ovHtml}`;
+    if(ovHtml){
+      const upd = ()=>{ const a = document.getElementById('ov-a').value, b = document.getElementById('ov-b').value; document.getElementById('ov-name').value = codeShort(a)+' + '+codeShort(b); };
+      document.getElementById('ov-a').onchange = upd; document.getElementById('ov-b').onchange = upd;
+      document.getElementById('ov-go').onclick = ()=>{
+        const a = document.getElementById('ov-a').value, b = document.getElementById('ov-b').value, msg = document.getElementById('ov-msg');
+        if(a===b){ msg.textContent = 'Elegí dos códigos distintos.'; return; }
+        const name = ensureCode(document.getElementById('ov-name').value.trim() || codeShort(a)+' + '+codeShort(b)); if(!name){ msg.textContent = 'Escribí un nombre para el código.'; return; }
+        const target = segs.filter(sg=>!String(sg.ref).startsWith('m:') && segCodes(sg, level).includes(a) && segCodes(sg, level).includes(b));
+        if(!target.length){ msg.textContent = 'No hay fragmentos codificados en Telar con los dos códigos a la vez.'; return; }
+        if(!confirm(`Se agrega el código «${name}» a ${target.length} fragmento(s) que tienen «${a}» y «${b}». ¿Seguir?`)) return;
+        let n = 0; target.forEach(sg=>{ if(addCodeToSegRef(sg.ref, name)) n++; });
+        logEvent('codigos', `De superposición a código: «${name}» en ${n} fragmento(s) con «${a}» y «${b}».`);
+        afterCodingChange(); const m2 = document.getElementById('ov-msg'); if(m2) m2.textContent = `✓ «${name}» se agregó a ${n} fragmento(s).`;
+      };
+    }
     codesLastReport = {title:`Coocurrencia de códigos (mismo ${unit==='frag'?'fragmento':'documento'})`, html: html + pairsHtml.replace(/class="hint"/,''), citation: baseCite, aoa: [[''].concat(top)].concat(top.map(a=>[a].concat(top.map(b=>co[a+'\u241F'+b]))))};
     return;
   }
@@ -10936,15 +11004,25 @@ function renderCodesView(){
   const shown = list.slice(0, 300);
   const chip = (t,strong)=>`<span style="display:inline-block;background:${strong?'#DCE6E3':'#eef1f0'};color:#1F4C4E;font-size:.72rem;${strong?'font-weight:600;':''}padding:2px 8px;border-radius:10px;margin:2px 4px 0 0">${esc(t)}</span>`;
   const segHtml = s=>`<div style="border-left:3px solid #2F6B6E;background:#f4f4f2;color:#16232E;padding:8px 12px;margin-bottom:8px">
-      <strong>${esc(s.doc)}</strong>${s.when?` <span style="font-size:.8rem;color:#555">${esc(s.when)}</span>`:''}${source==='__all__'?` <span style="font-size:.75rem;color:#555">· ${esc(s.source)}</span>`:''}
+      <strong>${esc(s.doc)}</strong>${s.when?` <span style="font-size:.8rem;color:#555">${esc(s.when)}</span>`:''}${source==='__all__'?` <span style="font-size:.75rem;color:#555">· ${esc(s.source)}</span>`:''}${fragBadge(s.ref)}
       <div>${s.codes.map(c=>chip(c,true)).join('')}${Object.entries(s.attrs).filter(([k])=>!['Mes'].includes(k)).map(([k,v])=>chip(k+': '+[].concat(v).join(', '),false)).join('')}</div>
       <p style="margin:6px 0 0;font-size:.88rem">${esc(s.text) || '<em>(sin texto)</em>'}</p></div>`;
-  const html = shown.map(s=>`<div style="display:flex;gap:6px;align-items:flex-start">${pinButton(s.ref)}<div style="flex:1;min-width:0">${segHtml(s)}</div></div>`).join('');
+  const html = shown.map(s=>`<div style="display:flex;gap:6px;align-items:flex-start">${pinButton(s.ref)}<button type="button" class="mini-export" data-frag-new="${esc(s.ref)}" title="Vincular con otro fragmento (entrevista, texto o cita)" aria-label="Vincular con otro fragmento">🔗</button><div style="flex:1;min-width:0">${segHtml(s)}</div></div>`).join('');
   lastSegments = shown;
   res.innerHTML = `<p class="hint" style="margin:0 0 8px">${list.length} fragmento(s)${list.length>300?' — se muestran los primeros 300':''}.</p><div class="tablewrap" style="max-height:420px;padding:10px">${html || '<p class="empty">Sin fragmentos para ese filtro.</p>'}</div>`;
   if(list.length) codesLastReport = {aoa: [['Documento','Fecha','Fuente','Códigos','Atributos','Texto']].concat(list.map(sg=>[sg.doc, sg.when||'', sg.source, sg.codes.join('; '), Object.entries(sg.attrs).map(([k,v])=>k+': '+[].concat(v).join(', ')).join('; '), sg.text])), title: 'Fragmentos' + (code && code!=='__none__' ? ' — código "'+code+'"' : '') + (q ? ' — búsqueda "'+search+'"' : ''), html, citation: baseCite.replace(/\. Generado/, `. ${list.length} fragmento(s) listados${list.length>300?' (300 incluidos)':''}. Generado`)};
 }
 
+function renderFragLinksView(ctl, res, segs, baseCite){
+  const links = project.fragLinks || [], idx = fragSegIndex(), inSrc = new Set(segs.map(s=>s.ref));
+  const list = links.filter(l=>inSrc.has(l.a) || inSrc.has(l.b));
+  ctl.innerHTML = '';
+  if(!list.length){ res.innerHTML = `<p class="empty">Todavía no hay vínculos${links.length ? ' en esta fuente' : ''}. Se crean con el botón 🔗 en «Fragmentos por código» o en cada cita de la bibliografía: un fragmento apoya, contradice, explica o ejemplifica a otro.</p>`; codesLastReport = null; return; }
+  const html = `<table><thead><tr><th>Fragmento</th><th>Relación</th><th>Fragmento</th><th>Nota</th></tr></thead><tbody>${list.map(l=>{ const a = idx.get(l.a), b = idx.get(l.b);
+    return `<tr><td style="min-width:200px"><strong>${a ? esc(a.doc) : ''}</strong>${a && a.when ? ' <span style="font-size:.78rem;color:#555">'+esc(a.when)+'</span>' : ''}<br><span style="font-size:.85rem">${fragSnippet(a, 240)}</span></td><td><strong>${esc(fragRelLabel(l.rel))}</strong></td><td style="min-width:200px"><strong>${b ? esc(b.doc) : ''}</strong>${b && b.when ? ' <span style="font-size:.78rem;color:#555">'+esc(b.when)+'</span>' : ''}<br><span style="font-size:.85rem">${fragSnippet(b, 240)}</span></td><td style="font-size:.85rem">${esc(l.note||'')}</td></tr>`; }).join('')}</tbody></table>`;
+  res.innerHTML = `<p class="hint" style="margin:0 0 8px">${list.length} vínculo(s) entre fragmentos. Para borrar uno, tocá el contador 🔗 de cualquiera de sus fragmentos.</p><div class="tablewrap" style="max-height:480px">${html}</div>`;
+  codesLastReport = {title:'Vínculos entre fragmentos', html, citation: baseCite, aoa: [['Documento A','Fecha A','Fragmento A','Relación','Documento B','Fecha B','Fragmento B','Nota']].concat(list.map(l=>{ const a = idx.get(l.a)||{}, b = idx.get(l.b)||{}; return [a.doc||'', a.when||'', a.text||'(no disponible)', fragRelLabel(l.rel), b.doc||'', b.when||'', b.text||'(no disponible)', l.note||'']; }))};
+}
 document.querySelectorAll('#codes-section .mode-btn').forEach(b=>b.addEventListener('click', ()=>{ codesMode = b.dataset.cmode; renderCodesUI(); }));
 document.getElementById('codes-source').addEventListener('change', renderCodesView);
 document.getElementById('codes-level').addEventListener('change', renderCodesView);
@@ -11104,7 +11182,7 @@ function bibFormatAPA(r){
 }
 
 // Cita dentro del texto: (Apellido, año) / (Apellido y Apellido, año) / (Apellido et al., año)
-function bibInText(r){
+function bibInTextAPA(r){
   const A = bibParseAuthors(r.autores);
   const anio = String(r.anio||'').trim() || 's. f.';
   const nm = a=>a.org || a.family;
@@ -11124,7 +11202,7 @@ function bibSorted(list){ return [...list].sort((a,b)=>bibSortKey(a).localeCompa
 function bibRefsListHtml(ids){
   const list = bibSorted(references).filter(r=>!ids || ids.includes(r.id));
   if(!list.length) return '<p>(Sin referencias seleccionadas)</p>';
-  return list.map(r=>'<p style="padding-left:2em;text-indent:-2em;margin:0 0 8px">'+bibFormatAPA(r)+'</p>').join('');
+  return list.map(r=>'<p style="padding-left:2em;text-indent:-2em;margin:0 0 8px">'+bibFormatRef(r)+'</p>').join('');
 }
 
 // Exportación en formato RIS (lo leen Zotero, Mendeley, EndNote)
@@ -11648,7 +11726,7 @@ function bibUpdatePreview(){
   if(!r.autores) probs.push('sin autores (la cita empieza por el título)');
   if(!r.anio) probs.push('sin año (se muestra s. f.)');
   box.innerHTML = '<strong>Vista previa (APA 7):</strong><br>' +
-    ((r.titulo||r.autores) ? bibFormatAPA(r) : '<span style="color:var(--sub)">Completá los campos para ver la cita.</span>') +
+    ((r.titulo||r.autores) ? bibFormatRef(r) : '<span style="color:var(--sub)">Completá los campos para ver la cita.</span>') +
     '<br><span style="color:var(--sub);font-size:.82rem">En el texto: '+esc(bibInText(r))+'</span>' +
     (probs.length ? '<br><span style="color:var(--rust);font-size:.8rem">Atención: '+probs.join('; ')+'.</span>' : '');
 }
@@ -11689,7 +11767,7 @@ function bibSaveFromForm(){
   if(!r.titulo){ alert('Falta el título: es el único dato imprescindible.'); return; }
   try{ bibRecordPdfOutcome(r); }catch(e){}
   const dup = references.find(x=> x.id!==bibEditingId && ((r.enlace && x.enlace && bibNorm(x.enlace)===bibNorm(r.enlace)) || (bibNorm(x.titulo)===bibNorm(r.titulo) && String(x.anio||'')===String(r.anio||''))));
-  if(dup && !confirm('Ya hay una referencia con el mismo DOI, o con el mismo título y año:\n\n'+bibPlain(bibFormatAPA(dup))+'\n\n¿Guardar igual?')) return;
+  if(dup && !confirm('Ya hay una referencia con el mismo DOI, o con el mismo título y año:\n\n'+bibPlain(bibFormatRef(dup))+'\n\n¿Guardar igual?')) return;
   if(bibEditingId){
     const i = references.findIndex(x=>x.id===bibEditingId);
     if(i>=0){ references[i] = Object.assign({}, references[i], r); if(!r.rolAutores) delete references[i].rolAutores; if(!r.volTipo) delete references[i].volTipo; }
@@ -11753,7 +11831,7 @@ function bibColChips(r){ return (r.colecciones||[]).map(c=>`<button type="button
 function bibInCurrentCol(r){ if(!bibColFilter) return true; if(bibColFilter==='__none__') return !(r.colecciones||[]).length; return (r.colecciones||[]).includes(bibColFilter); }
 function openBibCollectionsFor(r){
   const cols = bibCollections();
-  showModal('Colecciones de esta referencia', `<p class="hint">${bibFormatAPA(r)}</p>
+  showModal('Colecciones de esta referencia', `<p class="hint">${bibFormatRef(r)}</p>
     <div id="bc-list" style="display:flex;flex-direction:column;gap:4px;margin:8px 0">${cols.length ? cols.map(c=>`<label class="chk-opt"><input type="checkbox" class="bc-c" value="${esc(c)}" ${(r.colecciones||[]).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('') : '<p class="hint" style="margin:0">Todavía no hay colecciones: creá la primera abajo.</p>'}</div>
     <div class="adv-controls"><div class="field" style="flex:1"><label>Nueva colección</label><input type="text" id="bc-new" placeholder="ej. Conflictividad pesquera"></div></div>
     <button class="go" id="bc-ok">Guardar</button>`);
@@ -11797,7 +11875,7 @@ function openBibExport(){
       ${cols.map(c=>`<option value="col:${esc(c)}" ${bibColFilter===c ? 'selected' : ''}>La colección «${esc(c)}» (${references.filter(r=>(r.colecciones||[]).includes(c)).length})</option>`).join('')}
       <option value="none">Sin colección (${references.filter(r=>!(r.colecciones||[]).length).length})</option></select></div>
     <div class="field" style="max-width:100%;margin-bottom:12px"><label>Formato</label><select id="be-fmt">
-      <option value="docx">Word: lista de referencias en APA 7 (.docx)</option>
+      <option value="docx">Word: lista de referencias en ${esc(bibStyleLabel())} (.docx)</option>
       <option value="ris">RIS: para Zotero, Mendeley, EndNote (.ris)</option>
       <option value="bib">BibTeX: para LaTeX y gestores bibliográficos (.bib)</option>
       <option value="xlsx">Excel: una fila por referencia, con sus campos (.xlsx)</option></select></div>
@@ -11812,8 +11890,8 @@ function openBibExport(){
     if(fmt==='ris') saveFile(base+'.ris', list.map(r=>bibToRIS(r) ).join('\r\n')+'\r\n');
     else if(fmt==='bib') saveFile(base+'.bib', list.map(bibToBibTeX).join('\n\n')+'\n');
     else if(fmt==='xlsx'){ const keys = ['tipo'].concat(BIB_ALL_FIELDS);
-      downloadXLSX(base+'.xlsx', [{name:'Referencias', aoa: [['Cita APA 7'].concat(keys.map(k=>k==='tipo' ? 'Tipo' : (BIB_LABELS[k]||k).replace(/ \(.*$/,'')), ['Colecciones'])].concat(list.map(r=>[bibPlain(bibFormatAPA(r))].concat(keys.map(k=>k==='tipo' ? ((BIB_TYPES[r.tipo]||{}).label||r.tipo) : (r[k]||'')), [(r.colecciones||[]).join('; ')])))}], ['Bibliografía exportada desde '+APP_LABEL]); }
-    else { const html = `<h1>Referencias</h1>` + list.map(r=>`<p>${bibFormatAPA(r)}</p>`).join('');
+      downloadXLSX(base+'.xlsx', [{name:'Referencias', aoa: [['Cita ('+bibStyleLabel()+')'].concat(keys.map(k=>k==='tipo' ? 'Tipo' : (BIB_LABELS[k]||k).replace(/ \(.*$/,'')), ['Colecciones'])].concat(list.map(r=>[bibPlain(bibFormatRef(r))].concat(keys.map(k=>k==='tipo' ? ((BIB_TYPES[r.tipo]||{}).label||r.tipo) : (r[k]||'')), [(r.colecciones||[]).join('; ')])))}], ['Bibliografía exportada desde '+APP_LABEL]); }
+    else { const html = `<h1>${bibListTitle()}</h1>` + list.map(r=>`<p>${bibFormatRef(r)}</p>`).join('');
       universalDownload(base+'.docx', new Blob([htmlToDocxBytes(html, 'Referencias')], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); }
     logEvent('carga', `Bibliografía exportada (${list.length} referencias, formato ${fmt.toUpperCase()}).`);
     closeModal(false);
@@ -11831,7 +11909,7 @@ function bibLinkInfo(url){
   const site = platform || (main ? main.charAt(0).toUpperCase() + main.slice(1) : host);
   return {url: u.href, video, platform, site};
 }
-function openBibLinkDialog(){
+function openBibLinkDialogOld(){
   showModal('Agregar una página web o un video', `<p class="hint">Pegá el enlace. Telar reconoce si es un video (YouTube, Vimeo y otras plataformas) o una página web y prepara la referencia para completar.</p>
     <div class="field" style="max-width:100%"><label>Enlace</label><input type="text" id="bl-url" placeholder="https://www.youtube.com/watch?v=… o https://…" style="width:100%"></div>
     <label class="chk-opt" style="margin:8px 0"><input type="checkbox" id="bl-net"> Completar título y autor desde internet (videos). Consulta el enlace al servicio externo noembed.com; requiere conexión.</label>
@@ -11944,29 +12022,33 @@ function renderBibliography(){
   const cnt = document.getElementById('bib-count'); if(cnt) cnt.textContent = all.length ? ' ('+all.length+')' : '';
   const bb = document.getElementById('bib-body'); if(bb) bb.classList.toggle('bib-empty', !all.length);
   if(all.length && !list.length){ /* la colección quedó vacía */ }
-  if(!all.length){ wrap.innerHTML = '<div class="empty-state"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay referencias</h3><p>Sumá los textos con los que trabajás: Telar lee el PDF o el Word y completa autor, año y título. También podés agregar el enlace de una página o de un video.</p><div class="acts"><button type="button" class="go" data-bib-proxy="pdf">📄 Subir PDF o Word</button><button type="button" class="go btn-sec" data-bib-proxy="link">🔗 Agregar enlace</button><button type="button" class="go btn-sec" data-bib-proxy="new">✍ Cargar a mano</button></div></div>'; bar.innerHTML = ''; return; }
+  if(!all.length){ wrap.innerHTML = '<div class="empty-state"><svg class="thread" viewBox="0 0 150 46" aria-hidden="true"><path d="M4 26 C 18 18, 24 12, 32 14 S 50 34, 62 32 S 82 10, 92 12 S 112 32, 122 30 S 140 18, 146 20" fill="none" stroke="var(--rust)" stroke-width="4" stroke-linecap="round"/></svg><h3>Todavía no hay referencias</h3><p>Sumá los textos con los que trabajás: Telar lee el PDF o el Word y completa autor, año y título. También podés agregar el enlace de una página o de un video.</p><div class="acts"><button type="button" class="go" data-bib-proxy="pdf">📄 Subir PDF o Word</button><button type="button" class="go btn-sec" data-bib-proxy="link">🔗 Agregar por DOI, ISBN o enlace</button><button type="button" class="go btn-sec" data-bib-proxy="new">✍ Cargar a mano</button></div></div>'; bar.innerHTML = ''; return; }
   const marked = all.filter(r=>r.inReport).length;
   bar.innerHTML = `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0 4px">
     <button type="button" class="go" id="bib-report-btn" data-bib-bar="report">📌 Agregar las marcadas al informe (${marked})</button>
     <button type="button" class="mini-export" data-bib-bar="copyall" style="font-size:.8rem;padding:7px 12px">⧉ Copiar las marcadas</button>
     <button type="button" class="mini-export" data-bib-bar="export" style="font-size:.8rem;padding:7px 12px">⭳ Exportar… (Word, RIS, BibTeX, Excel)</button>
+    <label class="hint" style="margin:0 0 0 auto">Estilo de cita <select id="bib-style">${Object.entries(BIB_STYLES).map(([k,l])=>`<option value="${k}" ${bibStyle()===k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 6px">
     <label class="hint" style="margin:0">Colección <select id="bib-col-filter"><option value="">Todas (${all.length})</option>${cols.map(c=>`<option value="${esc(c)}" ${bibColFilter===c ? 'selected' : ''}>${esc(c)} (${all.filter(r=>(r.colecciones||[]).includes(c)).length})</option>`).join('')}<option value="__none__" ${bibColFilter==='__none__' ? 'selected' : ''}>Sin colección (${all.filter(r=>!(r.colecciones||[]).length).length})</option></select></label>
     <button type="button" class="mini-export" data-bib-bar="colmgr" style="font-size:.8rem;padding:6px 10px">🗂 Colecciones…</button>
     <button type="button" class="mini-export" data-bib-bar="markall" style="font-size:.8rem;padding:6px 10px">Marcar las visibles</button>
-    <button type="button" class="mini-export" data-bib-bar="marknone" style="font-size:.8rem;padding:6px 10px">Desmarcar todas</button>${bibColFilter ? `
+    <button type="button" class="mini-export" data-bib-bar="marknone" style="font-size:.8rem;padding:6px 10px">Desmarcar todas</button>${all.length>1 ? `
+    <button type="button" class="mini-export" data-bib-bar="dups" style="font-size:.8rem;padding:6px 10px" title="Busca la misma obra cargada dos veces y permite unirlas">Buscar duplicadas</button>` : ''}${bibColFilter ? `
     <button type="button" class="mini-export" data-bib-bar="colall" style="font-size:.8rem;padding:6px 10px" title="Quitar el filtro de colección">Ver todas</button>` : ''}
   </div><p class="hint" style="margin:0 0 6px">La casilla de cada referencia define cuáles entran al informe y a la copia; al exportar se elige entre todas, las marcadas o una colección.${bibColFilter ? ` Se muestran ${list.length} de ${all.length} referencias y solo sus citas.` : ''}</p>${bibPdfStatsHtml()}`;
   wrap.innerHTML = list.map(r=>`<div class="bib-item" style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start">
     <input type="checkbox" data-bib-inc="${r.id}" ${r.inReport?'checked':''} title="Incluir en el informe" style="margin-top:4px">
     <div style="flex:1;min-width:0">
-      <div style="padding-left:2em;text-indent:-2em;font-size:.88rem;line-height:1.55">${bibFormatAPA(r)}</div>${(r.colecciones||[]).length ? `<div style="margin-top:4px">${bibColChips(r)}</div>` : ''}
+      <div style="padding-left:2em;text-indent:-2em;font-size:.88rem;line-height:1.55">${bibFormatRef(r)}</div>${(r.colecciones||[]).length ? `<div style="margin-top:4px">${bibColChips(r)}</div>` : ''}${bibRelChips(r)}
       <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="mini-export" data-bib-act="read" data-id="${r.id}" title="${r.pdf || r.doc ? 'Abrir '+esc((r.readKind==='doc' && r.doc ? r.doc.name : (r.pdf||r.doc).name)||'el archivo')+' para leer y tomar citas' : 'Elegir el archivo de esta referencia (PDF, Word, página web guardada) o citar a mano'}">${r.pdf || r.doc ? 'Leer' : 'Leer o citar'}${(r.citas||[]).length ? ' · '+r.citas.length+' cita'+(r.citas.length>1?'s':'') : ''}</button>
         <button type="button" class="mini-export" data-bib-act="copy" data-id="${r.id}">Copiar cita</button>
         <button type="button" class="mini-export" data-bib-act="cite" data-id="${r.id}">Copiar ${esc(bibInText(r))}</button>
+        <button type="button" class="mini-export" data-bib-act="ficha" data-id="${r.id}" title="Notas de lectura y citas en orden, para copiar, descargar en Word o llevar al informe">📝 Ficha de lectura</button>
         <button type="button" class="mini-export" data-bib-act="cols" data-id="${r.id}">🗂 Colecciones</button>
+        <button type="button" class="mini-export" data-bib-act="rel" data-id="${r.id}" title="Unir con otras referencias: capítulo y libro, reseña y obra…">↔ Relacionadas${(r.relacionadas||[]).length ? ' ('+r.relacionadas.length+')' : ''}</button>
         <button type="button" class="mini-export" data-bib-act="edit" data-id="${r.id}">Editar</button>
         <button type="button" class="mini-export" data-bib-act="del" data-id="${r.id}" style="color:var(--rust)">Quitar</button>
       </div>
@@ -12030,11 +12112,13 @@ document.getElementById('bib-list').addEventListener('click', async e=>{
   const r = references.find(x=>x.id===btn.dataset.id); if(!r) return;
   const act = btn.dataset.bibAct;
   if(act==='read'){ openReader(r.id); }
-  else if(act==='copy'){ const h = bibFormatAPA(r); await bibCopy(h, bibPlain(h), btn); }
+  else if(act==='copy'){ const h = bibFormatRef(r); await bibCopy(h, bibPlain(h), btn); }
   else if(act==='cite'){ const t = bibInText(r); await bibCopy(esc(t), t, btn); }
   else if(act==='cols'){ openBibCollectionsFor(r); }
+  else if(act==='ficha'){ openFicha(r); }
+  else if(act==='rel'){ openBibRelated(r); }
   else if(act==='edit'){ document.getElementById('bib-msg').textContent = ''; bibOpenEditor(r, {}); document.getElementById('bib-editor').scrollIntoView({behavior:'smooth', block:'center'}); }
-  else if(act==='del'){ if(confirm('¿Quitar esta referencia de la lista?' + ((r.citas||[]).length ? '\n\nTambién se borran sus '+r.citas.length+' cita(s).' : ''))){ references = references.filter(x=>x.id!==r.id); if(r.pdf) pdfForgetIfUnused(r.pdf.hash); if(r.doc) docForgetIfUnused(r.doc.hash); persistSession(); renderBibliography(); renderCodebookPanel(); renderCodesUI(); } }
+  else if(act==='del'){ if(confirm('¿Quitar esta referencia de la lista?' + ((r.citas||[]).length ? '\n\nTambién se borran sus '+r.citas.length+' cita(s).' : ''))){ references = references.filter(x=>x.id!==r.id); references.forEach(x=>{ if(x.relacionadas){ x.relacionadas = x.relacionadas.filter(y=>y!==r.id); if(!x.relacionadas.length) delete x.relacionadas; } }); if(r.pdf) pdfForgetIfUnused(r.pdf.hash); if(r.doc) docForgetIfUnused(r.doc.hash); persistSession(); renderBibliography(); renderCodebookPanel(); renderCodesUI(); } }
 });
 document.getElementById('bib-list').addEventListener('change', e=>{
   const cb = e.target.closest('[data-bib-inc]'); if(!cb) return;
@@ -12048,16 +12132,19 @@ document.getElementById('bib-list-bar').addEventListener('click', async e=>{
   else if(what==='ris') bibExportRIS();
   else if(what==='export') openBibExport();
   else if(what==='colmgr') openBibCollectionsManager();
+  else if(what==='dups') openBibDuplicates();
   else if(what==='markall'){ bibVisible().forEach(r=>{ r.inReport = true; }); persistSession(); renderBibliography(); }
   else if(what==='marknone'){ references.forEach(r=>{ r.inReport = false; }); persistSession(); renderBibliography(); }
   else if(what==='copyall'){
     const ids = references.filter(r=>r.inReport).map(r=>r.id);
     if(!ids.length){ alert('Marcá al menos una referencia con la casilla.'); return; }
-    const plain = bibSorted(references).filter(r=>ids.includes(r.id)).map(r=>bibPlain(bibFormatAPA(r))).join('\n');
+    const plain = bibSorted(references).filter(r=>ids.includes(r.id)).map(r=>bibPlain(bibFormatRef(r))).join('\n');
     await bibCopy(bibRefsListHtml(ids), plain, btn);
   }
 });
-document.getElementById('bib-list-bar').addEventListener('change', e=>{ if(e.target.id==='bib-col-filter'){ bibColFilter = e.target.value; renderBibliography(); } });
+document.getElementById('bib-list-bar').addEventListener('change', e=>{ if(e.target.id==='bib-col-filter'){ bibColFilter = e.target.value; renderBibliography(); } if(e.target.id==='bib-style'){ project.bibStyle = e.target.value; if(project.bibStyle==='apa') delete project.bibStyle; logEvent('bibliografia', 'Estilo de cita: '+bibStyleLabel()+'.'); bibStyleChanged(); } });
+document.getElementById('bib-import-input').addEventListener('change', e=>{ const f = e.target.files && e.target.files[0]; e.target.value = ''; if(f) bibImportFile(f).catch(err=>alert('No se pudo leer el archivo: '+(err && err.message ? err.message : err))); });
+document.getElementById('bib-list').addEventListener('click', e=>{ const g = e.target.closest('[data-bib-goto]'); if(g) bibGoTo(g.dataset.bibGoto); });
 document.getElementById('bib-list-bar').addEventListener('click', e=>{ if(e.target.closest('[data-bib-bar="colall"]')){ bibColFilter = ''; renderBibliography(); } });
 document.getElementById('bib-list').addEventListener('click', e=>{ const ch = e.target.closest('[data-bib-colchip]'); if(!ch) return; bibColFilter = ch.dataset.bibColchip; renderBibliography(); document.getElementById('bib-list-bar').scrollIntoView({block:'nearest'}); });
 renderBibliography();
@@ -12113,7 +12200,7 @@ function pdfPageLabel(r, c){
   if(a==null) return 'p. ' + c.page + ' del PDF';
   return b!=null ? 'pp. ' + a + '-' + b : 'p. ' + a;
 }
-function citaInText(r, c){ const l = citaLocator(r, c); return l ? bibInText(r).replace(/\)$/, ', ' + l + ')') : bibInText(r); }
+function citaInText(r, c){ return bibCiteWith(r, citaLocator(r, c)); }
 function citaQuote(r, c){ return '“' + c.text + '” ' + citaInText(r, c); }
 function citaNewId(){ return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function allCitas(){ const out = []; references.forEach(r=>(r.citas||[]).forEach(c=>out.push({r, c}))); return out; }
@@ -12137,17 +12224,18 @@ async function openPdfReader(refId, opts={}){
   const el = pdfReaderEl();
   el.innerHTML = `<div class="pr-head">
       <button type="button" class="mini-export pr-close" id="pr-close" aria-label="Cerrar el lector">✕ Cerrar</button>
-      <div class="pr-title" title="${esc(bibPlain(bibFormatAPA(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))}</span></div>
+      <div class="pr-title" title="${esc(bibPlain(bibFormatRef(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))}</span></div>
       <div class="pr-tools">
         <button type="button" class="mini-export" id="pr-zout" aria-label="Achicar">−</button><span id="pr-zlbl" class="hint" style="margin:0;min-width:42px;text-align:center"></span><button type="button" class="mini-export" id="pr-zin" aria-label="Agrandar">+</button>
         <label class="hint pr-start" style="margin:0" title="Para que las citas salgan con la página del libro o la revista: indicá qué página impresa es la página 1 del PDF"><span class="pr-long">La pág. 1 del PDF es la impresa</span><span class="pr-short">Empieza en p.</span> <input type="number" id="pr-start" value="${esc(String(r.pdf.start||1))}" style="width:64px"></label>
+        <button type="button" class="mini-export" id="pr-aa" title="Lectura cómoda: fondo claro, sepia u oscuro y tamaño de letra" aria-label="Lectura cómoda">Aa</button>
         <button type="button" class="mini-export pr-side-btn" id="pr-side-btn" aria-expanded="false">Citas: <span id="pr-ncit">0</span></button>
       </div>
     </div>
     <div class="pr-main">
       <div class="pr-pages" id="pr-pages" tabindex="0" aria-label="Páginas del PDF"><p class="hint" style="padding:20px">Abriendo el PDF…</p></div>
       <aside class="pr-side" id="pr-side">
-        <div class="pr-side-head"><strong>Citas de esta referencia</strong>
+        <div class="pr-side-head"><strong>Citas de esta referencia</strong>${citaColorBarHtml()}
           <input type="search" id="pr-q" placeholder="Buscar en las citas" aria-label="Buscar en las citas"></div>
         <p class="hint" style="margin:4px 0 8px">Seleccioná un fragmento del PDF y tocá <strong>Guardar cita</strong>. Se guardan el texto, la página y la referencia.</p>
         <div id="pr-list"></div>
@@ -12240,7 +12328,7 @@ async function pdfRenderPage(p){
 // Resalta las citas guardadas en la página: se busca el texto de cada cita en el texto de la página
 function pdfHighlightPage(p, flashId){
   const pg = PR.pages[p-1]; if(!pg || pg.state!==2 || !PR.r) return;
-  pg.divs.forEach(d=>{ d.classList.remove('cita-hl','cita-flash'); });
+  pg.divs.forEach(d=>{ d.classList.remove('cita-hl','cita-flash'); d.style.background = ''; });
   const chars = [], map = [];
   pg.items.forEach((s, di)=>{ for(const ch of String(s).normalize('NFC')){ if(/[\s­\-‐‑–]/.test(ch)) continue; chars.push(ch.toLowerCase()); map.push(di); } });
   const hay = chars.join('');
@@ -12253,7 +12341,8 @@ function pdfHighlightPage(p, flashId){
     else if(c.page===p){ for(let n=Math.min(k.length,200); n>=12 && a<0; n-=8){ a = hay.indexOf(k.slice(0,n)); } b = a>=0 ? hay.length-1 : -1; }
     else { for(let n=Math.min(k.length,200); n>=12 && b<0; n-=8){ const i = hay.indexOf(k.slice(-n)); if(i>=0) b = i + n - 1; } a = b>=0 ? 0 : -1; }
     if(a<0 || b<0) return;
-    for(let di = map[a]; di <= map[b]; di++){ const d = pg.divs[di]; if(d){ d.classList.add('cita-hl'); if(flashId===c.id) d.classList.add('cita-flash'); d.dataset.cita = c.id; } }
+    const col = citaColorOf(c);
+    for(let di = map[a]; di <= map[b]; di++){ const d = pg.divs[di]; if(d){ d.classList.add('cita-hl'); if(flashId===c.id) d.classList.add('cita-flash'); d.dataset.cita = c.id; d.style.background = col ? citaColorRGBA(col.hex, .42) : ''; } }
   });
 }
 async function pdfGoTo(p, citaId){
@@ -12293,7 +12382,7 @@ function pdfSaveSelection(){
   const r = PR.r; r.citas = r.citas || [];
   if(PR.kind==='text'){
     if(r.citas.some(c=>c.text===info.text && c.para===info.para)){ pdfSelDup(); return; }
-    const c = {id: citaNewId(), text: info.text, para: info.para, note:'', codes:[], created: new Date().toISOString()};
+    const c = {id: citaNewId(), text: info.text, para: info.para, note:'', codes:[], created: new Date().toISOString()}; if(citaColorCurrent) c.color = citaColorCurrent;
     if(info.para2) c.para2 = info.para2; if(info.sec){ c.sec = info.sec; c.ns = info.ns; if(info.ns2) c.ns2 = info.ns2; }
     r.citas.push(c);
     logEvent('bibliografia', `Cita guardada de ${bibInText(r)}, ${citaLocator(r, c)}.`);
@@ -12302,7 +12391,7 @@ function pdfSaveSelection(){
     return;
   }
   if(r.citas.some(c=>c.text===info.text && c.page===info.page)){ document.getElementById('pr-save').textContent = 'Ya estaba guardada'; setTimeout(()=>{ const b = document.getElementById('pr-save'); if(b){ b.textContent = 'Guardar cita'; b.style.display = 'none'; } }, 1200); return; }
-  const c = {id: citaNewId(), text: info.text, page: info.page, note:'', codes:[], created: new Date().toISOString()};
+  const c = {id: citaNewId(), text: info.text, page: info.page, note:'', codes:[], created: new Date().toISOString()}; if(citaColorCurrent) c.color = citaColorCurrent;
   if(info.page2) c.page2 = info.page2;
   r.citas.push(c);
   logEvent('bibliografia', `Cita guardada de ${bibInText(r)}, ${citaLocator(r, c)}.`);
@@ -12322,9 +12411,10 @@ function citaMatches(r, c, q){
 function citaCardHtml(r, c, opts={}){
   const chips = (c.codes||[]).map(k=>`<span class="cita-code" style="border-color:${codeColor(k)}">${esc(k)}</span>`).join('');
   const long = c.text.length > 420;
-  return `<div class="cita-card" data-ref="${r.id}" data-cita="${c.id}">
+  const col = citaColorOf(c);
+  return `<div class="cita-card" data-ref="${r.id}" data-cita="${c.id}"${col ? ` style="border-left-color:${col.hex}"` : ''}>
     <blockquote>${esc(long ? c.text.slice(0,418)+'…' : c.text)}</blockquote>
-    <div class="cita-meta">${opts.withRef ? `<strong>${esc(bibInText(r))}</strong> · ` : ''}${esc(citaLocator(r, c))}${chips ? ' '+chips : ''}</div>
+    <div class="cita-meta">${opts.withRef ? `<strong>${esc(bibInText(r))}</strong> · ` : ''}${esc(citaLocator(r, c))}${col ? ` <span class="cita-colname" style="border-color:${col.hex}">${esc(col.name)}</span>` : ''}${chips ? ' '+chips : ''}${citaLinkBadge(r, c)}</div>
     ${c.note ? `<div class="cita-note">${esc(c.note)}</div>` : ''}
     <div class="cita-acts">
       ${c.page==null && c.para==null ? `<button type="button" class="mini-export" data-cita-act="edit">Editar</button>` : opts.withRef ? `<button type="button" class="mini-export" data-cita-act="open">${c.para!=null ? 'Ver en el texto' : 'Ver en el PDF'}</button>` : `<button type="button" class="mini-export" data-cita-act="go">Ir</button>`}
@@ -12332,6 +12422,8 @@ function citaCardHtml(r, c, opts={}){
       <button type="button" class="mini-export" data-cita-act="copy" title="${esc(citaQuote(r, c))}">Copiar</button>
       <button type="button" class="mini-export" data-cita-act="code">Código</button>
       <button type="button" class="mini-export" data-cita-act="note">Nota</button>
+      <button type="button" class="mini-export" data-cita-act="color" title="Marcar la cita con un color">Color</button>
+      <button type="button" class="mini-export" data-cita-act="link" title="Vincular con un fragmento de una entrevista, un texto u otra cita">🔗 Vincular</button>
       <button type="button" class="mini-export" data-cita-act="report">Al informe</button>
       <button type="button" class="mini-export" data-cita-act="del" style="color:var(--rust)" aria-label="Borrar la cita">Borrar</button>
     </div></div>`;
@@ -12342,7 +12434,8 @@ function citaRefreshMeta(r){
     const c = (r.citas||[]).find(x=>x.id===card.dataset.cita); if(!c) return;
     const m = card.querySelector('.cita-meta'); if(!m) return;
     const chips = (c.codes||[]).map(k=>`<span class="cita-code" style="border-color:${codeColor(k)}">${esc(k)}</span>`).join('');
-    m.innerHTML = (card.closest('#citas-list') ? `<strong>${esc(bibInText(r))}</strong> · ` : '') + esc(citaLocator(r, c)) + (chips ? ' '+chips : '');
+    const col = citaColorOf(c);
+    m.innerHTML = (card.closest('#citas-list') ? `<strong>${esc(bibInText(r))}</strong> · ` : '') + esc(citaLocator(r, c)) + (col ? ` <span class="cita-colname" style="border-color:${col.hex}">${esc(col.name)}</span>` : '') + (chips ? ' '+chips : '') + citaLinkBadge(r, c);
     const cp = card.querySelector('[data-cita-act="copy"]'); if(cp) cp.title = citaQuote(r, c);
   });
 }
@@ -12361,6 +12454,8 @@ async function citaAction(act, r, c, btn){
   else if(act==='copy'){ const t = citaQuote(r, c); await bibCopy(esc(t), t, btn); }
   else if(act==='code'){ openCodePicker({src: 'c:' + r.id + ':' + c.id}); }
   else if(act==='note'){ const v = prompt('Nota para esta cita (queda con la cita y sale en el informe):', c.note || ''); if(v!==null){ c.note = v.trim(); persistSession(); pdfRenderList(); renderCitasSection(); } }
+  else if(act==='color'){ openCitaColorPicker(r, c); }
+  else if(act==='link'){ openFragLink('c:'+r.id+':'+c.id); }
   else if(act==='report'){ citasToReport([{r, c}]); if(btn){ const t = btn.textContent; btn.textContent = '✓ Agregada'; setTimeout(()=>{ btn.textContent = t; }, 1200); } }
   else if(act==='del'){ if(confirm('¿Borrar esta cita?')){ r.citas = (r.citas||[]).filter(x=>x.id!==c.id); persistSession(); if(PR.open && PR.r===r){ if(PR.kind==='text') trHighlight(); else if(c.page!=null){ pdfHighlightPage(c.page); if(c.page2) pdfHighlightPage(c.page2); } } pdfRenderList(); renderCitasSection(); renderBibliography(); renderCodebookPanel(); renderCodesUI(); } }
 }
@@ -12373,7 +12468,7 @@ function citasToReport(list){
   if(!list.length) return;
   const byRef = new Map(); list.forEach(x=>{ if(!byRef.has(x.r)) byRef.set(x.r, []); byRef.get(x.r).push(x.c); });
   const html = [...byRef.entries()].map(([r, cs])=>cs.map(c=>`<blockquote style="margin:0 0 6px;padding:6px 12px;border-left:3px solid #2F6B6E">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>${c.note ? `<p style="margin:0 0 12px;font-size:.88rem;color:#555">Nota: ${esc(c.note)}</p>` : '<div style="height:8px"></div>'}`).join('')).join('');
-  const refsHtml = [...byRef.keys()].map(r=>'<p style="padding-left:2em;text-indent:-2em;margin:0 0 6px;font-size:.9rem">'+bibFormatAPA(r)+'</p>').join('');
+  const refsHtml = [...byRef.keys()].map(r=>'<p style="padding-left:2em;text-indent:-2em;margin:0 0 6px;font-size:.9rem">'+bibFormatRef(r)+'</p>').join('');
   const one = byRef.size===1 ? [...byRef.keys()][0] : null;
   addToReport({type:'qual', title: list.length===1 ? 'Cita de '+bibInText(list[0].r) : 'Citas'+(one ? ' de '+bibInText(one) : ' de la bibliografía')+' ('+list.length+')',
     html: html + `<p style="margin:14px 0 4px;font-size:.85rem;color:#555">Fuente${byRef.size>1 ? 's' : ''}:</p>` + refsHtml,
@@ -12388,7 +12483,7 @@ function pdfAskFile(r, opts){
   showModal(had ? 'Volver a elegir el archivo' : 'Leer y citar', `
     ${had ? `<p>Las citas de esta referencia se tomaron de <strong>${esc(prevName||'un archivo')}</strong>, pero ese archivo no está guardado en este navegador (por ejemplo, porque el proyecto se abrió en otra computadora, o en modo privado). Elegilo de nuevo: Telar reconoce si es el mismo.</p>`
       : `<p>Elegí el archivo de esta referencia para leerlo dentro de Telar y tomar citas. Se guarda en este navegador para volver a abrirlo; <strong>no</strong> se agrega al archivo .telar, así el proyecto sigue liviano. Las citas sí quedan en el proyecto.</p>`}
-    <p style="font-size:.9rem;padding-left:2em;text-indent:-2em">${bibFormatAPA(r)}</p>
+    <p style="font-size:.9rem;padding-left:2em;text-indent:-2em">${bibFormatRef(r)}</p>
     ${isVideo ? '' : `<label class="go" style="cursor:pointer;display:inline-block">Elegir el archivo<input type="file" id="pr-file" accept=".pdf,application/pdf,.docx,.odt,.html,.htm,.txt" style="display:none"></label>
     <p class="hint" style="margin:6px 0 0">PDF, Word, LibreOffice, texto (.txt) o una página web guardada (.html).${isWeb ? ' <strong>Para una página web:</strong> abrila en el navegador, tocá Ctrl+S (en Mac, Cmd+S) y guardala como «Página web, solo HTML»; después elegí ese archivo acá. Telar toma el título de la nota, el autor, la fecha y el texto principal, sin menús ni publicidad.' : ''}</p>
     <p class="hint" id="pr-file-msg"></p>
@@ -12446,8 +12541,9 @@ function renderCitasSection(){
   if(citasRefFilter && !refsWith.some(r=>r.id===citasRefFilter)) citasRefFilter = '';
   const sel = document.getElementById('citas-ref');
   if(sel) sel.innerHTML = `<option value="">Todas las referencias</option>` + refsWith.map(r=>`<option value="${r.id}" ${citasRefFilter===r.id ? 'selected' : ''}>${esc(bibInText(r))} (${r.citas.length})</option>`).join('');
-  const list = all.filter(x=>(!citasRefFilter || x.r.id===citasRefFilter) && citaMatches(x.r, x.c, citasQuery))
-    .sort((a,b)=>bibSortKey(a.r).localeCompare(bibSortKey(b.r)) || a.c.page-b.c.page);
+  const csel = document.getElementById('citas-color');
+  if(csel) csel.innerHTML = `<option value="">Todos los colores</option><option value="__none__" ${citasColorFilter==='__none__' ? 'selected' : ''}>Sin color</option>` + citaColors().map(x=>`<option value="${x.id}" ${citasColorFilter===x.id ? 'selected' : ''}>● ${esc(x.name)} (${all.filter(y=>y.c.color===x.id).length})</option>`).join('');
+  const list = citasVisible();
   const box = document.getElementById('citas-list');
   box.innerHTML = list.length ? list.map(x=>citaCardHtml(x.r, x.c, {withRef:true})).join('')
     : `<p class="hint">${all.length ? 'Ninguna cita coincide con la búsqueda.' : total.length ? 'Las referencias de esta colección todavía no tienen citas.' : 'Todavía no hay citas. Abrí un PDF con el botón <strong>Leer</strong> de una referencia, seleccioná un fragmento y tocá <strong>Guardar cita</strong>.'}</p>`;
@@ -12455,9 +12551,12 @@ function renderCitasSection(){
   const bar = document.getElementById('citas-bar'); if(bar) bar.style.display = list.length ? 'flex' : 'none';
 }
 function citasVisible(){
-  return allCitas().filter(x=>bibInCurrentCol(x.r) && (!citasRefFilter || x.r.id===citasRefFilter) && citaMatches(x.r, x.c, citasQuery))
-    .sort((a,b)=>bibSortKey(a.r).localeCompare(bibSortKey(b.r)) || a.c.page-b.c.page);
+  return allCitas().filter(x=>bibInCurrentCol(x.r) && (!citasRefFilter || x.r.id===citasRefFilter) && (!citasColorFilter || (citasColorFilter==='__none__' ? !x.c.color : x.c.color===citasColorFilter)) && citaMatches(x.r, x.c, citasQuery))
+    .sort((a,b)=>bibSortKey(a.r).localeCompare(bibSortKey(b.r)) || citaPosKey(a.c)-citaPosKey(b.c));
 }
+document.getElementById('citas-color').addEventListener('change', e=>{ citasColorFilter = e.target.value; renderCitasSection(); });
+document.getElementById('citas-colnames').addEventListener('click', openCitaColorNames);
+document.getElementById('citas-ficha').addEventListener('click', ()=>openFichaVisibles());
 document.getElementById('citas-q').addEventListener('input', e=>{ citasQuery = e.target.value; renderCitasSection(); });
 document.getElementById('citas-ref').addEventListener('change', e=>{ citasRefFilter = e.target.value; renderCitasSection(); });
 document.getElementById('citas-list').addEventListener('click', pdfListClick);
@@ -12668,9 +12767,10 @@ async function openTextReader(refId, opts={}){
   const el = pdfReaderEl();
   el.innerHTML = `<div class="pr-head">
       <button type="button" class="mini-export pr-close" id="pr-close" aria-label="Cerrar el lector">✕ Cerrar</button>
-      <div class="pr-title" title="${esc(bibPlain(bibFormatAPA(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))} · ${esc(DOC_KIND_LABEL[r.doc.kind]||'texto')}, ${r.doc.paras} párrafos</span></div>
+      <div class="pr-title" title="${esc(bibPlain(bibFormatRef(r)))}"><strong>${esc(bibInText(r))}</strong> <span>${esc(String(r.titulo||''))} · ${esc(DOC_KIND_LABEL[r.doc.kind]||'texto')}, ${r.doc.paras} párrafos</span></div>
       <div class="pr-tools">
         <button type="button" class="mini-export" id="pr-manual">＋ Cita a mano</button>
+        <button type="button" class="mini-export" id="pr-aa" title="Lectura cómoda: fondo claro, sepia u oscuro y tamaño de letra" aria-label="Lectura cómoda">Aa</button>
         <button type="button" class="mini-export pr-side-btn" id="pr-side-btn" aria-expanded="false">Citas: <span id="pr-ncit">0</span></button>
       </div>
     </div>
@@ -12680,7 +12780,7 @@ async function openTextReader(refId, opts={}){
         : b.type==='row' ? `<p class="tr-row">${esc(b.text)}</p>`
         : `<p class="tr-p${b.quote ? ' tr-quote' : ''}" data-para="${b.n}" data-sec="${esc(b.sec)}" data-ns="${b.ns}"><span class="tr-n" aria-hidden="true">${b.n}</span><span class="tr-t">${esc(b.text)}</span></p>`).join('')}</article></div>
       <aside class="pr-side" id="pr-side">
-        <div class="pr-side-head"><strong>Citas de esta referencia</strong>
+        <div class="pr-side-head"><strong>Citas de esta referencia</strong>${citaColorBarHtml()}
           <input type="search" id="pr-q" placeholder="Buscar en las citas" aria-label="Buscar en las citas"></div>
         <p class="hint" style="margin:4px 0 8px">Seleccioná un fragmento y tocá <strong>Guardar cita</strong>. Como este texto no tiene páginas fijas, la cita va con el párrafo${parsed.blocks.some(b=>b.type==='h') ? ' y la sección' : ''}; si corresponde a una edición impresa, podés indicar la página en cada cita.</p>
         <div id="pr-list"></div>
@@ -12717,6 +12817,7 @@ function trHighlight(flashId){
       if(c.para2 && n===last && n!==c.para){ const k = c.text.split(' ').slice(-8).join(' '); const i = full.indexOf(k); if(i>=0) b = i + k.length; }
       const rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, b);
       const mk = document.createElement('mark'); mk.className = 'cita-mk' + (flashId===c.id ? ' cita-flash' : ''); mk.dataset.cita = c.id;
+      { const col = citaColorOf(c); if(col) mk.style.background = citaColorRGBA(col.hex, .42); }
       try{ rg.surroundContents(mk); }catch(e){}
     }
   });
@@ -12767,11 +12868,701 @@ function openManualCita(refId, citaId){
     if(loc.kind==='min' && loc.val && !/^\d{1,2}(:\d{2}){1,2}$/.test(loc.val)){ alert('El minuto se escribe como 12:34 o 1:02:15.'); return; }
     const note = document.getElementById('mc-note').value.trim();
     if(c){ c.text = t; c.loc = loc; c.note = note; }
-    else { r.citas = r.citas || []; r.citas.push({id: citaNewId(), text: t, loc, note, codes:[], manual:true, created: new Date().toISOString()}); logEvent('bibliografia', `Cita a mano de ${bibInText(r)}.`); }
+    else { r.citas = r.citas || []; r.citas.push(Object.assign({id: citaNewId(), text: t, loc, note, codes:[], manual:true, created: new Date().toISOString()}, citaColorCurrent ? {color: citaColorCurrent} : {})); logEvent('bibliografia', `Cita a mano de ${bibInText(r)}.`); }
     persistSession(); closeModal(false); pdfRenderList(); renderCitasSection(); renderBibliography();
   };
 }
 /* ===== LECTOR DE TEXTOS Y CITAS A MANO — fin ===== */
+/* ===== 1.2: BIBLIOGRAFÍA Y LECTURA II (ideas de Zotero) — inicio =====
+   - Estilos de cita: APA 7 (por defecto), Chicago autor-fecha y MLA 9 (project.bibStyle).
+   - Agregar por DOI, ISBN o enlace (uno o varios a la vez).
+   - Importar RIS, BibTeX o CSL JSON (lo que exporta Zotero), con colecciones.
+   - Referencias duplicadas (buscar y unir) y relacionadas (r.relacionadas = [ids], vínculo en los dos sentidos).
+   - Colores en las citas (c.color; nombres en project.citaColors), ficha de lectura (r.fichaNotas) y lectura cómoda. */
+
+// ---------- Estilos de cita ----------
+const BIB_STYLES = {apa:'APA 7', chicago:'Chicago autor-fecha', mla:'MLA 9'};
+function bibStyle(){ return BIB_STYLES[project.bibStyle] ? project.bibStyle : 'apa'; }
+function bibStyleLabel(){ return BIB_STYLES[bibStyle()]; }
+function bibListTitle(){ return bibStyle()==='mla' ? 'Obras citadas' : 'Referencias'; }
+function bibFormatRef(r, st){ st = st || bibStyle(); return st==='chicago' ? bibFormatChicago(r) : st==='mla' ? bibFormatMLA(r) : bibFormatAPA(r); }
+function bibQt(s){ const p = bibPlain(s).trim(); return '“' + s + (/[.?!…]$/.test(p) ? '' : '.') + '”'; }
+function bibQtComma(s){ const p = bibPlain(s).trim(); return '“' + s + (/[.?!…]$/.test(p) ? '' : ',') + '”'; }
+function bibJoinY(list){ return list.length<=1 ? (list[0]||'') : list.length===2 ? list[0]+' y '+list[1] : list.slice(0,-1).join(', ')+' y '+list[list.length-1]; }
+function bibNamesNormal(A){ return bibJoinY(A.map(a=>a.org || ((a.given ? a.given+' ' : '') + a.family))); }
+function bibRoleWord(r, n, style){
+  const k = r.rolAutores; if(!k || k==='autor' || !BIB_ROLES[k]) return '';
+  if(style==='chicago') return BIB_ROLES[k][n>1 ? 1 : 0].toLowerCase();
+  return ({comp:['compilador','compiladores'], ed:['editor','editores'], coord:['coordinador','coordinadores']})[k][n>1 ? 1 : 0];
+}
+function bibFechaAnio(r){ const f = String(r.fecha||'').trim(), a = String(r.anio||'').trim(); return f && a ? f+' de '+a : (a || f); }
+function bibFormatChicago(r){
+  const A = bibParseAuthors(r.autores), anio = String(r.anio||'').trim() || 's. f.';
+  const inv = A.map((a,i)=>a.org ? a.org : i===0 ? a.family+(a.given ? ', '+a.given : '') : (a.given ? a.given+' ' : '')+a.family);
+  const names = inv.length>10 ? inv.slice(0,7).join(', ')+' et al.' : bibJoinY(inv);
+  const role = bibRoleWord(r, A.length, 'chicago');
+  const who = names ? bibEndDot(esc(names) + (role ? ', '+role : '')) : '';
+  const t = esc(String(r.titulo||'').trim()), it = s=>'<i>'+s+'</i>', link = bibLink(r.enlace), url = link ? link+'.' : '';
+  const pag = esc(bibPages(r.paginas)), edit = esc(String(r.editorial||'').trim()), ed = esc(String(r.edicion||'').trim()), fuente = esc(String(r.fuente||'').trim());
+  const vol = esc(String(r.volumen||'').trim()), num = esc(String(r.numero||'').trim()), det = esc(String(r.detalle||'').trim());
+  const fecha = esc(String(r.fecha||'').trim());
+  let parts;
+  switch(r.tipo){
+    case 'articulo': { const vn = r.volTipo==='anio' ? [vol ? 'año '+vol : '', num ? 'n.º '+num : ''].filter(Boolean).join(', ') : (vol + (num ? (vol ? ' ' : '')+'('+num+')' : ''));
+      parts = [bibQt(t), bibEndDot((fuente ? it(fuente) : '') + (vn ? ' '+vn : '') + (pag ? ': '+pag : '')), url]; break; }
+    case 'libro': parts = [bibEndDot(it(t)), ed ? ed+' ed.' : '', edit ? bibEndDot(edit) : '', url]; break;
+    case 'capitulo': { const eds = bibNamesNormal(bibParseAuthors(r.editores));
+      parts = [bibQt(t), bibEndDot('En '+(fuente ? it(fuente) : '')+(eds ? ', editado por '+esc(eds) : '')+(pag ? ', '+pag : '')), edit ? bibEndDot(edit) : '', url]; break; }
+    case 'tesis': parts = [bibQt(t), det ? bibEndDot(det) : '', edit ? bibEndDot(edit) : '', url]; break;
+    case 'prensa': parts = [bibQt(t), bibEndDot((fuente ? it(fuente) : '') + (fecha ? ', '+fecha+(r.anio ? ' de '+esc(String(r.anio)) : '') : '') + (pag ? ', '+pag : '')), url]; break;
+    case 'web': parts = [bibQt(t), (fuente || fecha) ? bibEndDot([fuente, fecha ? fecha+(r.anio ? ' de '+esc(String(r.anio)) : '') : ''].filter(Boolean).join(', ')) : '', url]; break;
+    case 'video': parts = [bibQt(t), bibEndDot(['Video', fuente, fecha ? fecha+(r.anio ? ' de '+esc(String(r.anio)) : '') : ''].filter(Boolean).join(', ')), url]; break;
+    case 'documento': parts = [bibEndDot(it(t)), det ? bibEndDot(det) : '', edit ? bibEndDot(edit) : '', /^(https?:|10\.|doi:)/i.test(String(r.enlace||'').trim()) ? url : '']; break;
+    default: { const same = edit && A.length===1 && A[0].org && bibNorm(A[0].org)===bibNorm(r.editorial);
+      parts = [bibEndDot(it(t) + (num ? ' ('+num+')' : '')), (edit && !same) ? bibEndDot(edit) : '', url]; }
+  }
+  parts = parts.filter(Boolean);
+  if(who) return (who + ' ' + esc(anio) + '. ' + parts.join(' ')).trim();
+  const first = parts.shift() || '';
+  return (first + ' ' + esc(anio) + '. ' + parts.join(' ')).trim();
+}
+function bibFormatMLA(r){
+  const A = bibParseAuthors(r.autores), anio = esc(String(r.anio||'').trim());
+  const nm0 = a=>a.org ? a.org : a.family+(a.given ? ', '+a.given : ''), nmN = a=>a.org ? a.org : (a.given ? a.given+' ' : '')+a.family;
+  const names = !A.length ? '' : A.length===1 ? nm0(A[0]) : A.length===2 ? nm0(A[0])+', y '+nmN(A[1]) : nm0(A[0])+', et al.';
+  const role = bibRoleWord(r, A.length, 'mla');
+  const who = names ? bibEndDot(esc(names) + (role ? ', '+role : '')) : '';
+  const t = esc(String(r.titulo||'').trim()), it = s=>'<i>'+s+'</i>', link = bibLink(r.enlace);
+  const pag = esc(bibPages(r.paginas)), pp = pag ? (/–/.test(pag) ? 'pp. ' : 'p. ')+pag : '';
+  const edit = esc(String(r.editorial||'').trim()), ed = esc(String(r.edicion||'').trim()), fuente = esc(String(r.fuente||'').trim());
+  const vol = esc(String(r.volumen||'').trim()), num = esc(String(r.numero||'').trim()), det = esc(String(r.detalle||'').trim());
+  const fechaA = esc(bibFechaAnio(r)), cont = arr=>{ const s = arr.filter(Boolean).join(', '); return s ? bibEndDot(s) : ''; };
+  let head, rest;
+  switch(r.tipo){
+    case 'articulo': head = bibQt(t); rest = cont([fuente ? it(fuente) : '', vol ? 'vol. '+vol : '', num ? 'núm. '+num : '', anio, pp, link]); break;
+    case 'libro': head = bibEndDot(it(t)); rest = cont([ed ? ed+' ed.' : '', edit, anio, link]); break;
+    case 'capitulo': { const eds = bibNamesNormal(bibParseAuthors(r.editores)); head = bibQt(t); rest = cont([fuente ? it(fuente) : '', eds ? 'editado por '+esc(eds) : '', edit, anio, pp, link]); break; }
+    case 'tesis': head = bibEndDot(it(t)); rest = cont([anio, edit, det, link]); break;
+    case 'prensa': head = bibQt(t); rest = cont([fuente ? it(fuente) : '', fechaA, pp, link]); break;
+    case 'web': case 'video': head = bibQt(t); rest = cont([fuente ? it(fuente) : '', fechaA, link]); break;
+    default: head = bibEndDot(it(t) + (num ? ' ('+num+')' : '')); rest = cont([det, edit, anio, /^(https?:|10\.|doi:)/i.test(String(r.enlace||'').trim()) ? link : '']);
+  }
+  return [who, head, rest].filter(Boolean).join(' ').trim();
+}
+// Cita dentro del texto según el estilo: APA (Pérez, 2021) · Chicago (Pérez 2021) · MLA (Pérez)
+function bibInText(r){
+  const st = bibStyle(); if(st==='apa') return bibInTextAPA(r);
+  const A = bibParseAuthors(r.autores), nm = a=>a.org || a.family;
+  let who;
+  if(!A.length) who = '“'+String(r.titulo||'').trim().split(/\s+/).slice(0,4).join(' ')+'”';
+  else if(A.length===1) who = nm(A[0]);
+  else if(A.length===2) who = nm(A[0])+' y '+nm(A[1]);
+  else if(st==='chicago' && A.length===3) who = nm(A[0])+', '+nm(A[1])+' y '+nm(A[2]);
+  else who = nm(A[0])+' et al.';
+  return st==='mla' ? '('+who+')' : '('+who+' '+(String(r.anio||'').trim() || 's. f.')+')';
+}
+function bibCiteWith(r, loc){
+  const st = bibStyle(), base = bibInText(r);
+  if(!loc) return base;
+  if(st==='apa') return base.replace(/\)$/, ', '+loc+')');
+  const isPage = /^pp?\. /.test(loc), l = loc.replace(/^pp?\. /,'');
+  if(st==='chicago') return base.replace(/\)$/, ', '+l+')');
+  return (isPage || /^\d/.test(loc)) ? base.replace(/\)$/, ' '+l+')') : base.replace(/\)$/, ', '+loc+')');
+}
+function bibStyleChanged(){
+  persistSession(); renderBibliography();
+  try{ renderCitasSection(); }catch(e){}
+  try{ renderCodesUI(); }catch(e){}
+  if(PR.open && PR.r){ try{ pdfRenderList(); }catch(e){} }
+}
+
+// ---------- Duplicados ----------
+function bibDoiOf(r){ const m = String(r.enlace||'').match(/10\.\d{4,9}\/[^\s"<>]+/); return m ? m[0].toLowerCase().replace(/[.,;)\]]+$/,'') : ''; }
+function bibFirstFamily(r){ const A = bibParseAuthors(r.autores); return A[0] ? bibNorm(A[0].org || A[0].family) : ''; }
+function bibDupKeys(r){
+  const k = [], doi = bibDoiOf(r), t = bibNorm(r.titulo);
+  if(doi) k.push('d:'+doi);
+  if(t) k.push('t:'+t+'|'+String(r.anio||'').trim());
+  if(t.length>=25) k.push('p:'+t.slice(0,60)+'|'+bibFirstFamily(r));
+  return k;
+}
+function bibFindDup(r, exceptId){ const ks = new Set(bibDupKeys(r)); return references.find(x=>x.id!==exceptId && x!==r && bibDupKeys(x).some(k=>ks.has(k))); }
+function bibDuplicateGroups(){
+  const parent = {}, find = x=>parent[x]===x ? x : (parent[x] = find(parent[x]));
+  references.forEach(r=>{ parent[r.id] = r.id; });
+  const seen = {};
+  references.forEach(r=>bibDupKeys(r).forEach(k=>{ if(seen[k]) parent[find(r.id)] = find(seen[k]); else seen[k] = r.id; }));
+  const g = {}; references.forEach(r=>{ const p = find(r.id); (g[p] = g[p] || []).push(r); });
+  return Object.values(g).filter(x=>x.length>1);
+}
+function bibRichness(r){ return BIB_ALL_FIELDS.filter(k=>String(r[k]||'').trim()).length + 3*(r.citas||[]).length + (r.pdf ? 5 : 0) + (r.doc ? 5 : 0); }
+// Cambia las referencias a una referencia borrada o unida (informe, vínculos entre fragmentos, relacionadas)
+function bibReplaceRefId(oldId, newId){
+  const pre = 'c:'+oldId+':', npre = 'c:'+newId+':';
+  const walk = o=>{ if(!o || typeof o!=='object') return; Object.keys(o).forEach(k=>{ const v = o[k];
+    if(typeof v==='string' && v.startsWith(pre)) o[k] = npre + v.slice(pre.length);
+    else if(Array.isArray(v)) v.forEach((x,i)=>{ if(typeof x==='string'){ if(x===oldId && k==='refIds') v[i] = newId; else if(x.startsWith(pre)) v[i] = npre + x.slice(pre.length); } else walk(x); });
+    else if(v && typeof v==='object') walk(v); }); };
+  try{ walk(reportItems); }catch(e){}
+  try{ walk(project.fragLinks || []); }catch(e){}
+  references.forEach(r=>{ if(r.relacionadas) r.relacionadas = [...new Set(r.relacionadas.map(x=>x===oldId ? newId : x))].filter(x=>x!==r.id); });
+}
+function bibMergeRefs(keep, others){
+  others.forEach(o=>{
+    BIB_ALL_FIELDS.concat(['tipo','rolAutores','volTipo']).forEach(k=>{ if(!String(keep[k]||'').trim() && String(o[k]||'').trim()) keep[k] = o[k]; });
+    keep.colecciones = [...new Set((keep.colecciones||[]).concat(o.colecciones||[]))];
+    keep.citas = (keep.citas||[]).concat(o.citas||[]);
+    if(!keep.pdf && o.pdf) keep.pdf = o.pdf; else if(o.pdf && keep.pdf && o.pdf.hash!==keep.pdf.hash) pdfForgetIfUnused(o.pdf.hash);
+    if(!keep.doc && o.doc) keep.doc = o.doc;
+    if(!keep.readKind && o.readKind) keep.readKind = o.readKind;
+    if(o.fichaNotas) keep.fichaNotas = [keep.fichaNotas, o.fichaNotas].filter(Boolean).join('\n\n');
+    keep.relacionadas = [...new Set((keep.relacionadas||[]).concat(o.relacionadas||[]))];
+    keep.inReport = keep.inReport || o.inReport;
+  });
+  const ids = new Set(others.map(o=>o.id));
+  references = references.filter(r=>!ids.has(r.id));
+  others.forEach(o=>bibReplaceRefId(o.id, keep.id));
+  keep.relacionadas = (keep.relacionadas||[]).filter(x=>x!==keep.id && !ids.has(x));
+  if(!keep.relacionadas.length) delete keep.relacionadas;
+  logEvent('bibliografia', `Referencias duplicadas unidas en ${bibInText(keep)} (${others.length+1} registros).`);
+}
+function openBibDuplicates(){
+  const groups = bibDuplicateGroups();
+  if(!groups.length){ showModal('Referencias duplicadas', '<p>No se encontraron referencias duplicadas.</p><p class="hint">Telar compara el DOI, el título con el año, y el comienzo del título con el primer autor.</p>'); return; }
+  showModal('Referencias duplicadas', `<p class="hint">Grupos de referencias que parecen la misma obra (mismo DOI, mismo título y año, o mismo comienzo del título y primer autor). Elegí cuál queda: se completa con los datos que le falten de las otras y se suman sus citas, colecciones y archivos. Nada se pierde.</p>
+    ${groups.map((g,gi)=>{ const best = g.slice().sort((a,b)=>bibRichness(b)-bibRichness(a))[0];
+      return `<div class="bib-dupgroup" data-g="${gi}" style="border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;margin:0 0 10px">
+        ${g.map(r=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;font-size:.86rem"><input type="radio" name="dup${gi}" value="${r.id}" ${r===best ? 'checked' : ''} style="margin-top:3px"><span><span style="display:block;padding-left:2em;text-indent:-2em">${bibFormatRef(r)}</span><span class="hint" style="margin:0">${(r.citas||[]).length} cita(s)${r.pdf || r.doc ? ' · con archivo' : ''}${(r.colecciones||[]).length ? ' · '+esc(r.colecciones.join(', ')) : ''}</span></span></label>`).join('')}
+        <button type="button" class="go" data-dup-merge="${gi}" style="margin-top:4px">Unir estas ${g.length}</button></div>`; }).join('')}`);
+  document.getElementById('modal-body').querySelectorAll('[data-dup-merge]').forEach(b=>b.onclick = ()=>{
+    const g = groups[+b.dataset.dupMerge], id = (document.querySelector(`input[name="dup${b.dataset.dupMerge}"]:checked`)||{}).value;
+    const keep = g.find(r=>r.id===id); if(!keep) return;
+    bibMergeRefs(keep, g.filter(r=>r!==keep)); persistSession(); renderBibliography(); renderCodebookPanel(); renderCodesUI();
+    closeModal(false); openBibDuplicates();
+  });
+}
+
+// ---------- Relacionadas ----------
+function bibRelChips(r){
+  const rel = (r.relacionadas||[]).map(id=>references.find(x=>x.id===id)).filter(Boolean);
+  if(!rel.length) return '';
+  return `<div class="hint" style="margin:4px 0 0">↔ Relacionada con: ${rel.map(x=>`<button type="button" class="bib-chip" data-bib-goto="${x.id}" title="${esc(String(x.titulo||''))}">${esc(bibInText(x))}</button>`).join(' ')}</div>`;
+}
+function openBibRelated(r){
+  const others = bibSorted(references).filter(x=>x.id!==r.id), cur = new Set(r.relacionadas||[]);
+  showModal('Referencias relacionadas', `<p class="hint">Uní esta referencia con otras: un capítulo con su libro, una reseña con la obra reseñada, una traducción con el original, dos partes de una misma investigación. El vínculo se ve en las dos.</p>
+    <p style="padding-left:2em;text-indent:-2em;font-size:.88rem">${bibFormatRef(r)}</p>
+    <input type="search" id="br-q" placeholder="Buscar por autor o título" style="width:100%;margin:6px 0">
+    <div id="br-list" style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:2px">${others.map(x=>`<label class="chk-opt br-item" data-q="${esc(bibNorm((x.autores||'')+' '+(x.titulo||'')+' '+(x.anio||'')))}" style="align-items:flex-start"><input type="checkbox" class="br-c" value="${x.id}" ${cur.has(x.id) ? 'checked' : ''} style="margin-top:3px"> <span><strong>${esc(bibInText(x))}</strong> ${esc(String(x.titulo||''))}</span></label>`).join('') || '<p class="hint">No hay otras referencias.</p>'}</div>
+    <button class="go" id="br-ok" style="margin-top:10px">Guardar</button>`);
+  document.getElementById('br-q').oninput = e=>{ const q = bibNorm(e.target.value); document.querySelectorAll('.br-item').forEach(l=>{ l.style.display = !q || l.dataset.q.includes(q) ? '' : 'none'; }); };
+  document.getElementById('br-ok').onclick = ()=>{
+    const sel = new Set([...document.querySelectorAll('.br-c:checked')].map(c=>c.value));
+    others.forEach(x=>{ const has = (x.relacionadas||[]).includes(r.id);
+      if(sel.has(x.id) && !has) x.relacionadas = (x.relacionadas||[]).concat([r.id]);
+      if(!sel.has(x.id) && has){ x.relacionadas = x.relacionadas.filter(y=>y!==r.id); if(!x.relacionadas.length) delete x.relacionadas; } });
+    r.relacionadas = [...sel]; if(!r.relacionadas.length) delete r.relacionadas;
+    persistSession(); closeModal(false); renderBibliography();
+  };
+}
+function bibGoTo(id){
+  if(!bibVisible().some(r=>r.id===id)) bibColFilter = '';
+  renderBibliography();
+  const cb = document.querySelector(`[data-bib-inc="${id}"]`), item = cb && cb.closest('.bib-item'); if(!item) return;
+  item.scrollIntoView({behavior:'smooth', block:'center'}); item.classList.add('bib-flash'); setTimeout(()=>item.classList.remove('bib-flash'), 1600);
+}
+
+// ---------- Agregar por DOI, ISBN o enlace ----------
+function bibIsbnValid(d){
+  if(d.length===10){ let s = 0; for(let i=0;i<10;i++){ const c = d[i]==='X' ? 10 : +d[i]; if(isNaN(c)) return false; s += c*(10-i); } return s%11===0; }
+  if(d.length===13){ let s = 0; for(let i=0;i<13;i++){ const c = +d[i]; if(isNaN(c)) return false; s += c*(i%2 ? 3 : 1); } return s%10===0; }
+  return false;
+}
+function bibIdKind(s){
+  s = String(s||'').trim(); if(!s) return null;
+  const doi = s.match(/10\.\d{4,9}\/[^\s"<>]+/); if(doi) return {kind:'doi', val: doi[0].replace(/[.,;)\]]+$/,'')};
+  const d = s.replace(/^isbn(-1[03])?[:\s]*/i,'').replace(/[\s‐-]/g,'').toUpperCase();
+  if(/^(97[89])?\d{9}[\dX]$/.test(d) && bibIsbnValid(d)) return {kind:'isbn', val: d};
+  if(/^(https?:\/\/|www\.)/i.test(s) || /^[\w-]+(\.[\w-]+)+(\/|$)/.test(s)) return {kind:'url', val: s};
+  return null;
+}
+async function bibLookupId(id){
+  if(id.kind==='doi'){ const f = await bibFetchCrossref(id.val); return {fields: f, from: 'CrossRef'}; }
+  const f = await bibOpenLibrary(id.val); return {fields: f, from: 'Open Library'};
+}
+function openBibLinkDialog(){
+  showModal('Agregar por DOI, ISBN o enlace', `<p class="hint">Pegá un DOI (10.1234/… o https://doi.org/…), un ISBN o el enlace de una página web o un video. Para el DOI y el ISBN, Telar consulta CrossRef u Open Library: se envía solo el identificador y hace falta conexión. Podés pegar varios DOI o ISBN, uno por línea, para sumarlos de una vez.</p>
+    <div class="field" style="max-width:100%"><label>DOI, ISBN o enlace</label><textarea id="bl-url" rows="3" placeholder="10.1016/j.respol.2021.104321&#10;978-950-557-123-4&#10;https://www.youtube.com/watch?v=…" style="width:100%"></textarea></div>
+    <label class="chk-opt" style="margin:8px 0;white-space:normal;align-items:flex-start"><input type="checkbox" id="bl-net" style="margin-top:3px"> <span>Para videos, completar título y canal desde internet (consulta el enlace al servicio externo noembed.com)</span></label>
+    <button class="go" id="bl-ok">Continuar</button><span id="bl-msg" class="hint" style="margin-left:8px"></span>`);
+  document.getElementById('bl-ok').onclick = async ()=>{
+    const msg = document.getElementById('bl-msg'), lines = document.getElementById('bl-url').value.split(/\r?\n|,\s*(?=10\.|97[89])/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length){ msg.textContent = 'Pegá un DOI, un ISBN o un enlace.'; return; }
+    const ids = lines.map(bibIdKind);
+    if(ids.some(x=>!x)){ msg.textContent = 'No se reconoce: «'+lines[ids.findIndex(x=>!x)]+'». Revisá que el DOI o el ISBN estén completos.'; return; }
+    const lookups = ids.filter(x=>x.kind!=='url');
+    if(ids.length===1 && ids[0].kind==='url') return bibFromUrl(ids[0].val, document.getElementById('bl-net').checked, msg);
+    if(ids.length===1){
+      msg.textContent = 'Consultando '+(ids[0].kind==='doi' ? 'CrossRef' : 'Open Library')+'…';
+      try{ const {fields, from} = await bibLookupId(ids[0]);
+        if(ids[0].kind==='isbn' && !fields.enlace) fields.enlace = '';
+        const origins = {}; Object.keys(fields).forEach(k=>{ if(fields[k]) origins[k] = from; });
+        closeModal(false); showMainPanel('biblio'); bibOpenEditor(fields, origins);
+        document.getElementById('bib-msg').textContent = 'Datos completados desde '+from+'. Revisalos antes de guardar.';
+      }catch(err){ msg.textContent = 'No se pudo consultar ('+(err && err.message ? err.message : err)+'). Hace falta conexión a internet.'; }
+      return;
+    }
+    if(lookups.length!==ids.length){ msg.textContent = 'Para sumar varios a la vez, pegá solo DOI o ISBN (los enlaces, de a uno).'; return; }
+    let ok = 0, dup = 0; const fails = [];
+    for(let i=0;i<lookups.length;i++){
+      msg.textContent = `Consultando ${i+1} de ${lookups.length}…`;
+      try{ const {fields} = await bibLookupId(lookups[i]); const nr = Object.assign({id: bibNewId(), inReport: true}, fields);
+        if(bibFindDup(nr)){ dup++; continue; } if(!nr.titulo){ fails.push(lookups[i].val); continue; } references.push(nr); ok++; }
+      catch(e){ fails.push(lookups[i].val); }
+    }
+    if(ok){ persistSession(); renderBibliography(); logEvent('bibliografia', `${ok} referencias agregadas por DOI o ISBN.`); }
+    document.getElementById('modal-body').innerHTML = `<p><strong>${ok}</strong> referencia(s) agregada(s).${dup ? ' '+dup+' ya estaban en la bibliografía y no se repitieron.' : ''}</p>${fails.length ? `<p class="hint">No se encontraron: ${fails.map(esc).join(', ')}.</p>` : ''}<p class="hint">Revisá cada una con «Editar»: los datos de CrossRef y Open Library a veces vienen incompletos.</p><button class="go" onclick="closeModal(false)">Listo</button>`;
+  };
+}
+async function bibFromUrl(url, net, msg){
+  const info = bibLinkInfo(url); if(!info){ msg.textContent = 'El enlace no es válido.'; return; }
+  const fields = {tipo: info.video ? 'video' : 'web', enlace: info.url, fuente: info.video ? info.platform : info.site}, origins = {tipo:'enlace', enlace:'enlace', fuente:'enlace'};
+  if(info.video && net){
+    msg.textContent = 'Consultando…';
+    try{ const r = await fetch('https://noembed.com/embed?url='+encodeURIComponent(info.url)); const j = await r.json();
+      if(j.title){ fields.titulo = j.title; origins.titulo = 'internet'; } if(j.author_name){ fields.autores = j.author_name.replace(/,/g,' '); origins.autores = 'internet'; } if(j.provider_name){ fields.fuente = j.provider_name; }
+    }catch(e){ msg.textContent = 'No se pudo consultar (sin conexión o servicio no disponible). Completá los datos a mano.'; await new Promise(r=>setTimeout(r, 900)); }
+  }
+  closeModal(false); showMainPanel('biblio'); bibOpenEditor(fields, origins);
+  document.getElementById('bib-msg').textContent = info.video ? 'Video: revisá el título, el autor o canal y la fecha de publicación.' : 'Página web: completá el título, el autor o institución y la fecha, si la tiene (si no, se usa "s. f."). Para leerla y citarla, guardá la página en tu computadora (Ctrl+S, «Página web, solo HTML») y subila con «Subir PDF, Word o página web»: Telar completa estos datos solo.';
+}
+
+// ---------- Importar RIS, BibTeX y CSL JSON ----------
+const BIB_MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function bibDayMonth(y, m, d){ m = +m; d = +d; return m>=1 && m<=12 ? (d ? d+' de ' : '') + BIB_MESES[m-1] : ''; }
+function bibPersonLine(s){ s = String(s||'').trim(); if(!s) return ''; return s.includes(',') ? s.replace(/\s*,\s*/, ', ') : bibToFamilyGiven(s); }
+const RIS_TYPES_IN = {JOUR:'articulo', JFULL:'articulo', EJOUR:'articulo', ABST:'articulo', BOOK:'libro', EBOOK:'libro', EDBOOK:'libro', CHAP:'capitulo', ECHAP:'capitulo', THES:'tesis', RPRT:'informe', GOVDOC:'informe', STAT:'informe', NEWS:'prensa', MGZN:'prensa', ELEC:'web', WEB:'web', BLOG:'web', VIDEO:'video', MPCT:'video'};
+function bibParseRIS(txt){
+  const out = []; let cur = null, last = null;
+  String(txt).replace(/^\uFEFF/,'').split(/\r?\n/).forEach(line=>{
+    const m = line.match(/^([A-Z][A-Z0-9])  -\s?(.*)$/);
+    if(!m){ if(cur && last && line.trim()){ const a = cur[last]; a[a.length-1] += ' ' + line.trim(); } return; }
+    const tag = m[1], val = m[2].trim();
+    if(tag==='TY'){ cur = {TY:[val]}; last = 'TY'; return; }
+    if(!cur) return;
+    if(tag==='ER'){ out.push(cur); cur = null; last = null; return; }
+    (cur[tag] = cur[tag] || []).push(val); last = tag;
+  });
+  if(cur) out.push(cur);
+  return out.map(e=>{
+    const g = t=>(e[t]||[])[0] || '', all = (...ts)=>ts.flatMap(t=>e[t]||[]);
+    const tipo = RIS_TYPES_IN[g('TY')] || 'documento';
+    const r = {tipo, titulo: g('TI') || g('T1') || g('CT') || (tipo!=='capitulo' ? g('BT') : '')};
+    const au = all('AU','A1').map(bibPersonLine).filter(Boolean);
+    const eds = all('ED','A2','A3').map(bibPersonLine).filter(Boolean);
+    if(au.length) r.autores = au.join('\n'); else if(eds.length && tipo==='libro'){ r.autores = eds.join('\n'); r.rolAutores = 'ed'; }
+    if(tipo==='capitulo' && eds.length) r.editores = eds.join('\n');
+    const date = g('PY') || g('Y1') || g('DA'), y = date.match(/\d{4}/); if(y) r.anio = y[0];
+    const dm = (g('DA') || g('Y1')).match(/(\d{4})\/(\d{1,2})(?:\/(\d{1,2}))?/); if(dm && ['prensa','web','video'].includes(tipo)) r.fecha = bibDayMonth(dm[1], dm[2], dm[3]);
+    r.fuente = tipo==='capitulo' ? (g('T2') || g('BT')) : (g('T2') || g('JO') || g('JF') || g('JA') || g('J2'));
+    if(tipo==='tesis'){ const s = g('PB'); r.detalle = [g('M3') || 'Tesis', s].filter(Boolean).join(', '); }
+    else r.editorial = g('PB');
+    r.volumen = g('VL'); r.numero = g('IS');
+    const sp = g('SP'), ep = g('EP'); r.paginas = sp && ep && sp!==ep ? sp+'-'+ep : sp;
+    r.edicion = g('ET');
+    const doi = g('DO'); r.enlace = doi ? 'https://doi.org/'+doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'') : (g('UR') || '');
+    r.__kw = all('KW');
+    return r;
+  });
+}
+function texClean(s){
+  const marks = {"'":'\u0301', '`':'\u0300', '^':'\u0302', '~':'\u0303', '"':'\u0308', '=':'\u0304', '.':'\u0307'};
+  return String(s||'')
+    .replace(/\\([`'^~"=.])\s*\{?\s*\\?([A-Za-z])\s*\}?/g, (m,a,l)=>(l==='i' && m.includes('\\i') ? 'i' : l) + marks[a])
+    .replace(/\\c\s*\{?\s*([A-Za-z])\s*\}?/g, '$1\u0327')
+    .replace(/\\([&%$#_])/g, '$1').replace(/\\(?:textendash)\b|--/g, '–').replace(/\\textemdash\b|---/g, '—')
+    .replace(/\\(?:emph|textit|textbf|textsc|mkbibquote)\s*\{/g, '{').replace(/\\[a-zA-Z]+\s*/g, '')
+    .replace(/[{}]/g, '').replace(/~/g, ' ').replace(/\s+/g, ' ').trim().normalize('NFC');
+}
+function bibtexNames(raw){
+  if(!raw) return [];
+  const parts = []; let depth = 0, cur = '';
+  const s = String(raw);
+  for(let i=0;i<s.length;i++){ const ch = s[i]; if(ch==='{') depth++; else if(ch==='}') depth--;
+    if(depth===0 && /\s/.test(ch) && /^and\s/i.test(s.slice(i+1)) ){ parts.push(cur); cur = ''; i += 4; continue; } cur += ch; }
+  parts.push(cur);
+  return parts.map(p=>p.trim()).filter(Boolean).map(p=>/^\{[^{}]*\}$/.test(p) ? texClean(p) : bibPersonLine(texClean(p)));
+}
+function bibParseBibTeX(txt){
+  const s = String(txt), out = [];
+  const matchClose = (i, open, close)=>{ let d = 0; for(let j=i;j<s.length;j++){ if(s[j]===open) d++; else if(s[j]===close){ d--; if(!d) return j; } } return s.length-1; };
+  let i = 0;
+  while((i = s.indexOf('@', i)) >= 0){
+    const m = /^@\s*(\w+)\s*([{(])/.exec(s.slice(i)); if(!m){ i++; continue; }
+    const type = m[1].toLowerCase(), openCh = m[2], closeCh = openCh==='{' ? '}' : ')';
+    const start = i + m[0].length - 1, end = matchClose(start, openCh, closeCh);
+    if(['comment','preamble','string'].includes(type)){ i = end + 1; continue; }
+    const body = s.slice(start + 1, end); i = end + 1;
+    const comma = body.indexOf(','); if(comma<0) continue;
+    const f = {}; let j = comma + 1;
+    while(j < body.length){
+      while(j < body.length && /[\s,]/.test(body[j])) j++;
+      const fm = /^([A-Za-z][\w:-]*)\s*=\s*/.exec(body.slice(j)); if(!fm) break;
+      const name = fm[1].toLowerCase(); j += fm[0].length; let val = '';
+      for(let guard=0; guard<50; guard++){
+        if(body[j]==='{'){ let d = 0, k = j; for(; k<body.length; k++){ if(body[k]==='{') d++; else if(body[k]==='}'){ d--; if(!d) break; } } val += body.slice(j+1, k); j = k + 1; }
+        else if(body[j]==='"'){ let d = 0, k = j + 1; for(; k<body.length; k++){ if(body[k]==='{') d++; else if(body[k]==='}') d--; else if(body[k]==='"' && !d && body[k-1]!=='\\') break; } val += body.slice(j+1, k); j = k + 1; }
+        else { const vm = /^[^,#\s]+/.exec(body.slice(j)); if(vm){ val += vm[0]; j += vm[0].length; } }
+        while(/\s/.test(body[j]||'')) j++;
+        if(body[j]==='#'){ j++; while(/\s/.test(body[j]||'')) j++; continue; }
+        break;
+      }
+      f[name] = val;
+    }
+    out.push({type, f});
+  }
+  const T = {article:'articulo', book:'libro', mvbook:'libro', collection:'libro', proceedings:'libro', incollection:'capitulo', inbook:'capitulo', inproceedings:'capitulo', conference:'capitulo', phdthesis:'tesis', mastersthesis:'tesis', thesis:'tesis', techreport:'informe', report:'informe', online:'web', electronic:'web', www:'web', video:'video', movie:'video', unpublished:'documento', manual:'informe', booklet:'documento'};
+  return out.map(({type, f})=>{
+    const c = k=>texClean(f[k]||'');
+    let tipo = T[type] || (f.url && !f.publisher && !f.journal ? 'web' : 'documento');
+    if(type==='article' && /newspaper|magazine/i.test(f.entrysubtype||'')) tipo = 'prensa';
+    const r = {tipo, titulo: c('title')};
+    const au = bibtexNames(f.author), eds = bibtexNames(f.editor);
+    if(au.length) r.autores = au.join('\n'); else if(eds.length && tipo==='libro'){ r.autores = eds.join('\n'); r.rolAutores = 'ed'; }
+    if(tipo==='capitulo' && eds.length) r.editores = eds.join('\n');
+    const y = (c('year') || c('date')).match(/\d{4}/); if(y) r.anio = y[0];
+    const dm = c('date').match(/(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/); if(dm && ['prensa','web','video'].includes(tipo)) r.fecha = bibDayMonth(dm[1], dm[2], dm[3]);
+    r.fuente = tipo==='capitulo' ? c('booktitle') : (c('journal') || c('journaltitle') || (tipo==='web' ? c('organization') || c('howpublished') : ''));
+    r.volumen = c('volume'); r.numero = c('number') || c('issue'); r.paginas = c('pages').replace(/–/g,'-'); r.edicion = c('edition');
+    if(tipo==='tesis'){ r.detalle = [type==='phdthesis' ? 'Tesis doctoral' : type==='mastersthesis' ? 'Tesis de maestría' : (c('type') || 'Tesis'), c('school') || c('institution')].filter(Boolean).join(', '); }
+    else r.editorial = c('publisher') || c('institution') || c('organization') || c('school');
+    const doi = c('doi'); r.enlace = doi ? 'https://doi.org/'+doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i,'') : c('url');
+    r.__kw = (c('keywords') || c('groups')).split(/[,;]/).map(x=>x.trim()).filter(Boolean);
+    return r;
+  });
+}
+function bibParseCSLJSON(txt){
+  let arr; try{ arr = JSON.parse(txt); }catch(e){ return []; }
+  if(!Array.isArray(arr)) arr = arr && arr.items ? arr.items : [];
+  const T = {'article-journal':'articulo', article:'articulo', 'paper-conference':'capitulo', book:'libro', chapter:'capitulo', thesis:'tesis', report:'informe', 'article-newspaper':'prensa', 'article-magazine':'prensa', webpage:'web', 'post-weblog':'web', post:'web', motion_picture:'video', broadcast:'video', manuscript:'documento'};
+  const ppl = a=>(a||[]).map(p=>p.literal ? p.literal : p.family ? p.family+(p.given ? ', '+p.given : '') : '').filter(Boolean);
+  return arr.filter(x=>x && typeof x==='object').map(x=>{
+    const tipo = T[x.type] || 'documento', r = {tipo, titulo: String(x.title||'').trim()};
+    const au = ppl(x.author), eds = ppl(x.editor);
+    if(au.length) r.autores = au.join('\n'); else if(eds.length && tipo==='libro'){ r.autores = eds.join('\n'); r.rolAutores = 'ed'; }
+    if(tipo==='capitulo' && eds.length) r.editores = eds.join('\n');
+    const dp = ((x.issued||{})['date-parts']||[])[0] || []; if(dp[0]) r.anio = String(dp[0]);
+    if(dp[1] && ['prensa','web','video'].includes(tipo)) r.fecha = bibDayMonth(dp[0], dp[1], dp[2]);
+    r.fuente = String(x['container-title']||'').trim(); r.volumen = x.volume ? String(x.volume) : ''; r.numero = x.issue ? String(x.issue) : '';
+    r.paginas = x.page ? String(x.page) : ''; r.edicion = x.edition ? String(x.edition) : '';
+    if(tipo==='tesis') r.detalle = [x.genre || 'Tesis', x.publisher].filter(Boolean).join(', '); else r.editorial = x.publisher || '';
+    r.enlace = x.DOI ? 'https://doi.org/'+x.DOI : (x.URL || '');
+    r.__kw = String(x.keyword||'').split(/[,;]/).map(s=>s.trim()).filter(Boolean);
+    return r;
+  });
+}
+function bibParseImport(text, name){
+  const t = String(text||'').trim();
+  if(/\.json$/i.test(name) || /^[\[{]/.test(t)) return {fmt:'CSL JSON', list: bibParseCSLJSON(t)};
+  if(/\.bib$/i.test(name) || /^\s*@\w+\s*[{(]/m.test(t)) return {fmt:'BibTeX', list: bibParseBibTeX(t)};
+  return {fmt:'RIS', list: bibParseRIS(t)};
+}
+async function bibImportFile(file){
+  const text = await readFileAs(file, 'text');
+  const {fmt, list: raw} = bibParseImport(text, file.name);
+  const list = raw.filter(r=>r.titulo).map(r=>{ const o = {}; Object.keys(r).forEach(k=>{ if(k==='__kw' || (r[k]!=null && String(r[k]).trim())) o[k] = typeof r[k]==='string' ? r[k].trim() : r[k]; }); return o; });
+  if(!list.length){ alert('No se encontraron referencias en «'+file.name+'». Telar lee archivos RIS (.ris), BibTeX (.bib) y CSL JSON (.json), como los que exporta Zotero.'); return; }
+  const dups = list.filter(r=>bibFindDup(r)), nuevos = list.filter(r=>!bibFindDup(r));
+  const kwAll = [...new Set(list.flatMap(r=>r.__kw||[]))];
+  const colName = file.name.replace(/\.[^.]+$/,'').replace(/[_]+/g,' ').trim();
+  showModal('Importar referencias', `<p>En «${esc(file.name)}» (${fmt}) hay <strong>${list.length}</strong> referencia(s).${dups.length ? ` ${dups.length} ya están en la bibliografía y no se repiten.` : ''}</p>
+    ${nuevos.length ? `<div style="max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);padding:6px 10px;font-size:.84rem;margin:6px 0">${nuevos.slice(0,40).map(r=>`<p style="margin:0 0 4px;padding-left:2em;text-indent:-2em">${bibFormatRef(r)}</p>`).join('')}${nuevos.length>40 ? `<p class="hint">… y ${nuevos.length-40} más.</p>` : ''}</div>
+    <label class="chk-opt"><input type="checkbox" id="bi-col" checked> Sumarlas a la colección <input type="text" id="bi-colname" value="${esc(colName)}" style="width:220px;margin-left:4px"></label>
+    ${kwAll.length ? `<label class="chk-opt"><input type="checkbox" id="bi-kw"> Usar sus palabras clave como colecciones (${kwAll.length}: ${esc(kwAll.slice(0,6).join(', '))}${kwAll.length>6 ? '…' : ''})</label>` : ''}
+    <p class="hint">Zotero nombra el archivo exportado con el nombre de la colección: por eso se propone como colección. Revisá los datos con «Editar» después de importar.</p>
+    <button class="go" id="bi-ok">Importar ${nuevos.length}</button>` : '<button class="go" onclick="closeModal(false)">Cerrar</button>'}`);
+  const ok = document.getElementById('bi-ok'); if(!ok) return;
+  ok.onclick = ()=>{
+    const useCol = document.getElementById('bi-col').checked, cn = document.getElementById('bi-colname').value.trim(), useKw = (document.getElementById('bi-kw')||{}).checked;
+    const cols = bibCollections();
+    nuevos.forEach(r=>{
+      const nr = Object.assign({id: bibNewId(), inReport: true}, r); const kw = nr.__kw || []; delete nr.__kw;
+      const cs = []; if(useCol && cn) cs.push(cn); if(useKw) cs.push(...kw);
+      if(cs.length){ nr.colecciones = [...new Set(cs)]; cs.forEach(c=>{ if(!cols.includes(c)) cols.push(c); }); }
+      references.push(nr);
+    });
+    persistSession(); closeModal(false); renderBibliography();
+    document.getElementById('bib-msg').textContent = `${nuevos.length} referencia(s) importadas de ${fmt}.`;
+    logEvent('bibliografia', `${nuevos.length} referencias importadas desde ${file.name} (${fmt}).`);
+  };
+}
+
+// ---------- Colores en las citas ----------
+const CITA_COLORS_DEF = [{id:'am', name:'Idea central', hex:'#E3B53B'}, {id:'ve', name:'Dato o evidencia', hex:'#5FA36B'}, {id:'az', name:'Definición o concepto', hex:'#4D86C6'}, {id:'ro', name:'Crítica o discusión', hex:'#D0604A'}, {id:'vi', name:'Para revisar', hex:'#9070C0'}];
+function citaColors(){ const cur = project.citaColors || {}; return CITA_COLORS_DEF.map(c=>Object.assign({}, c, {name: cur[c.id] || c.name})); }
+function citaColorOf(c){ return c && c.color ? citaColors().find(x=>x.id===c.color) || null : null; }
+function citaColorRGBA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
+let citaColorCurrent = '';
+try{ citaColorCurrent = localStorage.getItem(lsKey('telar_cita_color')) || ''; }catch(e){}
+function citaColorBarHtml(){
+  return `<div class="pr-colors" id="pr-colors" role="group" aria-label="Color de las próximas citas"><span class="hint" style="margin:0">Color:</span>
+    <button type="button" class="cc-dot cc-none${!citaColorCurrent ? ' on' : ''}" data-cc="" title="Sin color" aria-label="Sin color">∅</button>
+    ${citaColors().map(c=>`<button type="button" class="cc-dot${citaColorCurrent===c.id ? ' on' : ''}" data-cc="${c.id}" style="background:${c.hex}" title="${esc(c.name)}" aria-label="${esc(c.name)}"></button>`).join('')}</div>`;
+}
+function openCitaColorPicker(r, c){
+  showModal('Color de la cita', `<blockquote style="margin:0 0 10px;font-size:.88rem">${esc(c.text.length>300 ? c.text.slice(0,298)+'…' : c.text)}</blockquote>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label class="chk-opt"><input type="radio" name="ccp" value="" ${!c.color ? 'checked' : ''}> Sin color</label>
+      ${citaColors().map(x=>`<label class="chk-opt"><input type="radio" name="ccp" value="${x.id}" ${c.color===x.id ? 'checked' : ''}> <span class="cc-dot on" style="background:${x.hex};display:inline-block"></span> ${esc(x.name)}</label>`).join('')}</div>
+    <p class="hint">Los nombres de los colores se cambian con «Colores…» en la sección Citas.</p>
+    <button class="go" id="ccp-ok">Guardar</button>`);
+  document.getElementById('ccp-ok').onclick = ()=>{ const v = (document.querySelector('input[name="ccp"]:checked')||{}).value || '';
+    if(v) c.color = v; else delete c.color; persistSession(); closeModal(false); citaRepaint(r); };
+}
+function openCitaColorNames(){
+  const cols = citaColors();
+  showModal('Colores de las citas', `<p class="hint">Cada color puede significar lo que necesites. Los nombres se guardan con el proyecto y salen en la ficha de lectura.</p>
+    ${cols.map(c=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span class="cc-dot on" style="background:${c.hex};display:inline-block;flex:none"></span><input type="text" class="ccn" data-id="${c.id}" value="${esc(c.name)}" style="flex:1"></div>`).join('')}
+    <button class="go" id="ccn-ok">Guardar</button> <button class="mini-export" id="ccn-def">Volver a los nombres de siempre</button>`);
+  document.getElementById('ccn-ok').onclick = ()=>{ const m = {}; document.querySelectorAll('.ccn').forEach(i=>{ const v = i.value.trim(); const d = CITA_COLORS_DEF.find(x=>x.id===i.dataset.id); if(v && v!==d.name) m[i.dataset.id] = v; });
+    if(Object.keys(m).length) project.citaColors = m; else delete project.citaColors; persistSession(); closeModal(false); renderCitasSection(); };
+  document.getElementById('ccn-def').onclick = ()=>{ delete project.citaColors; persistSession(); closeModal(false); renderCitasSection(); };
+}
+function citaRepaint(r){
+  if(PR.open && PR.r===r){ try{ if(PR.kind==='text') trHighlight(); else PR.pages.forEach((pg,i)=>{ if(pg.state===2) pdfHighlightPage(i+1); }); }catch(e){} try{ pdfRenderList(); }catch(e){} }
+  renderCitasSection();
+}
+let citasColorFilter = '';
+
+// ---------- Ficha de lectura ----------
+function citaPosKey(c){ const n = v=>{ const m = String(v==null ? '' : v).match(/\d+/); return m ? +m[0] : 1e9; };
+  return c.page!=null ? c.page : c.para!=null ? c.para : c.loc ? n(c.loc.val) : 1e9; }
+function citasSorted(r){ return (r.citas||[]).slice().sort((a,b)=>citaPosKey(a)-citaPosKey(b) || String(a.created||'').localeCompare(String(b.created||''))); }
+function fichaHtml(refs, opts={}){
+  return refs.map(r=>{
+    const cs = citasSorted(r).filter(c=>!opts.citaFilter || opts.citaFilter(c));
+    const notas = String(r.fichaNotas||'').trim();
+    return `<h2 style="font-size:1.05rem;margin:18px 0 6px">${esc(bibInText(r).replace(/^\(|\)$/g,''))}${r.titulo ? ' — '+esc(String(r.titulo)) : ''}</h2>
+      <p style="padding-left:2em;text-indent:-2em;margin:0 0 8px;font-size:.92rem">${bibFormatRef(r)}</p>
+      ${(r.colecciones||[]).length ? `<p style="margin:0 0 6px;font-size:.85rem;color:#555">Colecciones: ${esc(r.colecciones.join(', '))}</p>` : ''}
+      ${notas ? `<p style="margin:8px 0 2px;font-weight:600">Notas de lectura</p>${notas.split(/\n{2,}/).map(p=>`<p style="margin:0 0 6px">${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}` : ''}
+      ${cs.length ? `<p style="margin:10px 0 4px;font-weight:600">Citas (${cs.length})</p>` + cs.map(c=>{ const col = citaColorOf(c);
+        return `<blockquote style="margin:0 0 4px;padding:6px 12px;border-left:4px solid ${col ? col.hex : '#2F6B6E'}">“${esc(c.text)}” ${esc(citaInText(r, c))}</blockquote>
+          <p style="margin:0 0 10px;font-size:.84rem;color:#555">${[col ? col.name : '', (c.codes||[]).length ? 'Códigos: '+c.codes.join(', ') : '', c.note ? 'Nota: '+c.note : ''].filter(Boolean).map(esc).join(' · ')}</p>`; }).join('') : '<p style="color:#555">Todavía no hay citas de esta referencia.</p>'}`;
+  }).join('');
+}
+function openFicha(r){
+  const render = ()=>{ document.getElementById('fi-prev').innerHTML = fichaHtml([r]); };
+  showModal('Ficha de lectura', `<p class="hint">Reúne la referencia completa (${esc(bibStyleLabel())}), tus notas de lectura y las citas en el orden del texto, con su ubicación, color, códigos y notas. Se copia, se descarga en Word o se suma al informe.</p>
+    <div class="field" style="max-width:100%"><label>Notas de lectura (resumen, argumento, aportes, críticas)</label><textarea id="fi-notas" rows="5" style="width:100%">${esc(r.fichaNotas||'')}</textarea></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <button type="button" class="go" id="fi-docx">⭳ Word</button>
+      <button type="button" class="mini-export" id="fi-copy">⧉ Copiar</button>
+      <button type="button" class="mini-export" id="fi-rep">📌 Al informe</button></div>
+    <div id="fi-prev" style="border:1px solid var(--line);border-radius:var(--r-s);padding:4px 14px 10px;max-height:46vh;overflow:auto;background:var(--field)"></div>`);
+  render();
+  let t; document.getElementById('fi-notas').oninput = e=>{ r.fichaNotas = e.target.value; if(!r.fichaNotas.trim()) delete r.fichaNotas; clearTimeout(t); t = setTimeout(()=>{ persistSession(); render(); }, 400); };
+  fichaButtons([r], 'ficha_de_lectura_'+bibNorm(bibFirstFamily(r)||'ref').replace(/ /g,'_')+'_'+(r.anio||'sf'), 'Ficha de lectura: '+bibInText(r));
+}
+function fichaButtons(refs, base, title, filt){
+  const html = ()=>fichaHtml(refs, filt);
+  document.getElementById('fi-docx').onclick = ()=>{ universalDownload(base+'.docx', new Blob([htmlToDocxBytes('<h1>'+esc(title)+'</h1>'+html(), title)], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})); logEvent('bibliografia', title+' descargada en Word.'); };
+  document.getElementById('fi-copy').onclick = e=>{ const h = html(); bibCopy(h, htmlToText(h), e.target); };
+  document.getElementById('fi-rep').onclick = e=>{ addToReport({type:'qual', title, html: html(), citation: `Ficha de lectura armada con "${APP_LABEL}" el ${new Date().toLocaleString('es-AR')}. Referencias en ${bibStyleLabel()}.`}); e.target.textContent = '✓ Agregada'; };
+}
+function openFichaVisibles(){
+  const v = citasVisible(); const refs = [...new Set(v.map(x=>x.r))];
+  if(!refs.length){ alert('No hay citas visibles.'); return; }
+  const ids = new Set(v.map(x=>x.c.id));
+  showModal('Fichas de lectura', `<p class="hint">Una ficha por referencia con las citas que se ven ahora en la sección Citas (${v.length} citas de ${refs.length} referencia(s)), con sus notas de lectura.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0"><button type="button" class="go" id="fi-docx">⭳ Word</button><button type="button" class="mini-export" id="fi-copy">⧉ Copiar</button><button type="button" class="mini-export" id="fi-rep">📌 Al informe</button></div>
+    <div id="fi-prev" style="border:1px solid var(--line);border-radius:var(--r-s);padding:4px 14px 10px;max-height:52vh;overflow:auto;background:var(--field)">${fichaHtml(refs, {citaFilter: c=>ids.has(c.id)})}</div>`);
+  fichaButtons(refs, 'fichas_de_lectura_'+new Date().toISOString().slice(0,10), 'Fichas de lectura' + (bibColFilter && bibColFilter!=='__none__' ? ': '+bibColFilter : ''), {citaFilter: c=>ids.has(c.id)});
+}
+
+// ---------- Lectura cómoda ----------
+function readerPrefs(){ try{ return Object.assign({theme:'claro', size:1}, JSON.parse(localStorage.getItem(lsKey('telar_lectura'))||'{}')); }catch(e){ return {theme:'claro', size:1}; } }
+function readerApplyPrefs(){
+  const el = document.getElementById('pdf-reader'); if(!el) return; const p = readerPrefs();
+  el.classList.toggle('rd-sepia', p.theme==='sepia'); el.classList.toggle('rd-oscuro', p.theme==='oscuro');
+  el.style.setProperty('--tr-size', (1.04*p.size).toFixed(3)+'rem');
+}
+function readerSetPrefs(ch){ const p = Object.assign(readerPrefs(), ch); p.size = Math.min(1.6, Math.max(0.8, Math.round(p.size*10)/10)); try{ localStorage.setItem(lsKey('telar_lectura'), JSON.stringify(p)); }catch(e){} readerApplyPrefs(); readerAaPanel(true); }
+function readerAaPanel(refresh){
+  let box = document.getElementById('pr-aa-panel');
+  if(refresh && !box) return;
+  if(!refresh && box){ box.remove(); return; }
+  const p = readerPrefs(), btn = document.getElementById('pr-aa'); if(!btn) return;
+  if(!box){ box = document.createElement('div'); box.id = 'pr-aa-panel'; box.className = 'pr-aa-panel'; document.getElementById('pdf-reader').appendChild(box);
+    const rc = btn.getBoundingClientRect(); box.style.top = (rc.bottom + 6) + 'px'; box.style.left = Math.max(8, Math.min(window.innerWidth - 250, rc.left - 100)) + 'px'; }
+  box.innerHTML = `<div class="hint" style="margin:0 0 6px">Fondo</div><div style="display:flex;gap:6px">${[['claro','Claro'],['sepia','Sepia'],['oscuro','Oscuro']].map(([v,l])=>`<button type="button" class="mini-export${p.theme===v ? ' on' : ''}" data-rd-theme="${v}" aria-pressed="${p.theme===v}">${l}</button>`).join('')}</div>
+    ${PR.kind==='text' ? `<div class="hint" style="margin:10px 0 6px">Tamaño de letra</div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="mini-export" data-rd-size="-1" aria-label="Letra más chica">A−</button><span style="min-width:44px;text-align:center">${Math.round(p.size*100)}%</span><button type="button" class="mini-export" data-rd-size="1" aria-label="Letra más grande">A+</button></div>` : `<p class="hint" style="margin:10px 0 0;max-width:220px">En los PDF, el fondo oscuro invierte los colores de las páginas. El tamaño se cambia con − y +.</p>`}`;
+}
+document.getElementById('pdf-reader').addEventListener('click', e=>{
+  const aa = e.target.closest('#pr-aa'); if(aa){ readerAaPanel(false); return; }
+  const th = e.target.closest('[data-rd-theme]'); if(th){ readerSetPrefs({theme: th.dataset.rdTheme}); return; }
+  const sz = e.target.closest('[data-rd-size]'); if(sz){ readerSetPrefs({size: readerPrefs().size + 0.1*(+sz.dataset.rdSize)}); return; }
+  const cc = e.target.closest('[data-cc]'); if(cc && cc.closest('#pr-colors')){ citaColorCurrent = cc.dataset.cc; try{ localStorage.setItem(lsKey('telar_cita_color'), citaColorCurrent); }catch(err){}
+    cc.parentElement.querySelectorAll('.cc-dot').forEach(d=>d.classList.toggle('on', d===cc)); return; }
+  const panel = document.getElementById('pr-aa-panel'); if(panel && !e.target.closest('#pr-aa-panel')) panel.remove();
+});
+readerApplyPrefs();
+/* ===== 1.2: BIBLIOGRAFÍA Y LECTURA II — fin ===== */
+
+/* ===== 1.2: CÓDIGOS II (ideas de Atlas.ti) — inicio =====
+   - Vínculos entre fragmentos: project.fragLinks = [{id, a, b, rel, note, created}] (a y b son referencias de fragmentos,
+     las mismas de qualSegments: "i:…" entrevistas, "q:…" textos, "c:…" citas, "m:…" matrices).
+   - Red de códigos con relaciones: project.codeRelations = [{id, a, b, rel}] (rel: una clave de CODE_RELS o un texto propio).
+   - Tabla código-documento y «De superposición a código» viven en Análisis de códigos. */
+const FRAG_RELS = [['apoya','apoya a','es apoyado por'], ['contradice','contradice a','es contradicho por'], ['explica','explica','es explicado por'], ['ejemplifica','ejemplifica','es ejemplificado por'], ['amplia','amplía','es ampliado por'], ['relaciona','se relaciona con','se relaciona con']];
+function fragLinks(){ project.fragLinks = project.fragLinks || []; return project.fragLinks; }
+function fragRelLabel(rel, reverse){ const x = FRAG_RELS.find(r=>r[0]===rel) || FRAG_RELS[5]; return reverse ? x[2] : x[1]; }
+function fragLinksOf(ref){ return (project.fragLinks||[]).filter(l=>l.a===ref || l.b===ref); }
+function fragSegIndex(){ const m = new Map(); qualSegments('__all__').forEach(s=>{ if(!m.has(s.ref)) m.set(s.ref, s); }); return m; }
+function fragSnippet(s, n=220){ if(!s) return '<em>(el fragmento ya no está: se borró o cambió su texto)</em>'; const t = String(s.text||''); return esc(t.length>n ? t.slice(0,n-2)+'…' : t); }
+function fragWho(s){ return s ? esc(s.doc) + (s.when ? ' <span class="hint" style="margin:0">'+esc(s.when)+'</span>' : '') + ' <span class="hint" style="margin:0">· '+esc(s.source)+'</span>' : ''; }
+function fragBadge(ref){ const n = fragLinksOf(ref).length; return n ? ` <button type="button" class="frag-badge" data-frag-show="${esc(ref)}" title="Ver sus vínculos con otros fragmentos">🔗 ${n}</button>` : ''; }
+function citaLinkBadge(r, c){ return fragBadge('c:'+r.id+':'+c.id); }
+function fragAfterChange(){ persistSession(); try{ renderCitasSection(); }catch(e){} try{ if(PR.open) pdfRenderList(); }catch(e){} try{ renderCodesView(); }catch(e){} }
+function openFragLink(src){
+  const idx = fragSegIndex(), s0 = idx.get(src);
+  if(!s0){ alert('No se encontró el fragmento.'); return; }
+  const all = [...idx.values()].filter(s=>s.ref!==src && String(s.text||'').trim());
+  const shared = new Set(s0.codes||[]);
+  const pick = q=>{ const nq = bibNorm(q);
+    const list = nq ? all.filter(s=>bibNorm(s.text+' '+s.doc).includes(nq)) : all.filter(s=>(s.codes||[]).some(c=>shared.has(c))).concat(all.filter(s=>!(s.codes||[]).some(c=>shared.has(c))));
+    return list.slice(0, 40); };
+  showModal('Vincular con otro fragmento', `<p class="hint">Uní este fragmento con otro de cualquier fuente —una entrevista, un texto, una cita de la bibliografía— y decí cómo se relacionan. Sirve para triangular: lo que dice una persona entrevistada, lo que sostiene un autor y lo que registra una crónica.</p>
+    <div style="border-left:3px solid var(--teal);padding:6px 10px;background:var(--field);font-size:.86rem;margin:0 0 10px"><div>${fragWho(s0)}</div>${fragSnippet(s0, 400)}</div>
+    <div class="adv-controls"><div class="field"><label>Este fragmento</label><select id="fl-rel">${FRAG_RELS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}</select></div>
+      <div class="field" style="flex:1;min-width:220px"><label>el fragmento elegido abajo. Buscar:</label><input type="search" id="fl-q" placeholder="palabra, entrevista, autor…"></div></div>
+    <div id="fl-list" style="max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:var(--r-s);padding:4px 8px;margin:6px 0"></div>
+    <div class="field" style="max-width:100%"><label>Nota (opcional)</label><input type="text" id="fl-note" style="width:100%" placeholder="por qué se relacionan"></div>
+    <button class="go" id="fl-ok" style="margin-top:8px">Guardar vínculo</button> <span id="fl-msg" class="hint"></span>`);
+  const draw = ()=>{ const list = pick(document.getElementById('fl-q').value);
+    document.getElementById('fl-list').innerHTML = list.length ? list.map(s=>`<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem;cursor:pointer"><input type="radio" name="fl-t" value="${esc(s.ref)}" style="margin-top:3px"><span><span style="display:block">${fragWho(s)}${(s.codes||[]).length ? ' <span class="hint" style="margin:0">· '+esc(s.codes.slice(0,3).join(', '))+'</span>' : ''}</span>${fragSnippet(s, 260)}</span></label>`).join('') : '<p class="hint">Sin resultados.</p>'; };
+  draw(); let t; document.getElementById('fl-q').oninput = ()=>{ clearTimeout(t); t = setTimeout(draw, 200); };
+  document.getElementById('fl-ok').onclick = ()=>{
+    const tgt = (document.querySelector('input[name="fl-t"]:checked')||{}).value; if(!tgt){ document.getElementById('fl-msg').textContent = 'Elegí el fragmento con el que se vincula.'; return; }
+    if(fragLinks().some(l=>(l.a===src && l.b===tgt) || (l.a===tgt && l.b===src))){ document.getElementById('fl-msg').textContent = 'Esos dos fragmentos ya están vinculados.'; return; }
+    const rel = document.getElementById('fl-rel').value, note = document.getElementById('fl-note').value.trim();
+    fragLinks().push(Object.assign({id: bibNewId(), a: src, b: tgt, rel, created: new Date().toISOString()}, note ? {note} : {}));
+    logEvent('codigos', `Vínculo entre fragmentos: «${s0.doc}» ${fragRelLabel(rel)} «${idx.get(tgt).doc}».`);
+    closeModal(false); fragAfterChange(); openFragLinksOf(src);
+  };
+}
+function fragLinkRowHtml(l, idx, from){
+  const rev = from && l.b===from, other = idx.get(rev ? l.a : l.b), me = idx.get(rev ? l.b : l.a);
+  return `<div class="frag-link" style="border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;margin:0 0 8px">
+    ${from ? '' : `<div style="font-size:.85rem">${fragWho(me)}</div><div style="font-size:.86rem;margin:0 0 4px">${fragSnippet(me, 260)}</div>`}
+    <div style="font-weight:600;color:var(--teal-text, #1F4C4E);margin:2px 0">${from ? 'Este fragmento ' : '↳ '}${esc(fragRelLabel(l.rel, rev))}:</div>
+    <div style="font-size:.85rem">${fragWho(other)}</div><div style="font-size:.86rem">${fragSnippet(other, 320)}</div>
+    ${l.note ? `<div class="hint" style="margin:4px 0 0">Nota: ${esc(l.note)}</div>` : ''}
+    <button type="button" class="mini-export" data-fl-del="${l.id}" style="color:var(--rust);margin-top:6px">Borrar vínculo</button></div>`;
+}
+function fragLinksReport(links, idx, title){
+  const html = links.map(l=>{ const a = idx.get(l.a), b = idx.get(l.b);
+    return `<div style="margin:0 0 12px"><blockquote style="margin:0;padding:6px 12px;border-left:3px solid #2F6B6E">${a ? '“'+esc(a.text)+'” ('+esc(a.doc)+(a.when ? ', '+esc(a.when) : '')+')' : '(fragmento no disponible)'}</blockquote>
+      <p style="margin:4px 0 4px 12px;font-weight:600">${esc(fragRelLabel(l.rel))}${l.note ? ' <span style="font-weight:400;color:#555">— '+esc(l.note)+'</span>' : ''}</p>
+      <blockquote style="margin:0;padding:6px 12px;border-left:3px solid #B5533C">${b ? '“'+esc(b.text)+'” ('+esc(b.doc)+(b.when ? ', '+esc(b.when) : '')+')' : '(fragmento no disponible)'}</blockquote></div>`; }).join('');
+  addToReport({type:'qual', title, html, citation: `Vínculos entre fragmentos registrados con "${APP_LABEL}" (${links.length}). Generado el ${new Date().toLocaleString('es-AR')}.`});
+}
+function openFragLinksOf(ref){
+  const idx = fragSegIndex(), s0 = idx.get(ref), links = fragLinksOf(ref);
+  showModal('Vínculos de este fragmento', `<div style="border-left:3px solid var(--teal);padding:6px 10px;background:var(--field);font-size:.86rem;margin:0 0 10px"><div>${fragWho(s0)}</div>${fragSnippet(s0, 400)}</div>
+    ${links.length ? links.map(l=>fragLinkRowHtml(l, idx, ref)).join('') : '<p class="hint">Todavía no tiene vínculos.</p>'}
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="go" id="fls-new">＋ Nuevo vínculo</button>${links.length ? '<button class="mini-export" id="fls-rep">📌 Al informe</button>' : ''}</div>`);
+  document.getElementById('fls-new').onclick = ()=>{ closeModal(false); openFragLink(ref); };
+  const rp = document.getElementById('fls-rep'); if(rp) rp.onclick = ()=>{ fragLinksReport(links, idx, 'Vínculos de un fragmento de '+(s0 ? s0.doc : '')); rp.textContent = '✓ Agregado'; };
+  document.getElementById('modal-body').querySelectorAll('[data-fl-del]').forEach(b=>b.onclick = ()=>{ if(!confirm('¿Borrar este vínculo? Los fragmentos no se tocan.')) return;
+    project.fragLinks = fragLinks().filter(l=>l.id!==b.dataset.flDel); fragAfterChange(); closeModal(false); if(fragLinksOf(ref).length) openFragLinksOf(ref); });
+}
+document.addEventListener('click', e=>{
+  const sh = e.target.closest('[data-frag-show]'); if(sh){ e.preventDefault(); e.stopPropagation(); openFragLinksOf(sh.dataset.fragShow); return; }
+  const nw = e.target.closest('[data-frag-new]'); if(nw){ e.preventDefault(); openFragLink(nw.dataset.fragNew); }
+}, true);
+
+// Agrega un código a un fragmento (ítem completo o selección); las matrices importadas no se tocan
+function addCodeToSegRef(ref, code){
+  const p = String(ref).split(':'); if(p[0]==='m') return false;
+  const it = codableItem(p.slice(0,3).join(':')); if(!it) return false;
+  if(p.length>=5){ const s = +p[3], e = +p[4]; const sel = (it.item.sel||[]).find(x=>x.s===s && x.e===e); if(!sel) return false; if(!sel.codes.includes(code)) sel.codes.push(code); return true; }
+  it.item.codes = it.item.codes || []; if(!it.item.codes.includes(code)) it.item.codes.push(code); return true;
+}
+function codeShort(c){ return String(c).split('\\').pop(); }
+
+// ---------- Red de códigos con relaciones ----------
+const CODE_RELS = [['asociado','está asociado con', false], ['causa','es causa de', true], ['parte','es parte de', true], ['tipo','es un tipo de', true], ['propiedad','es propiedad de', true], ['contradice','contradice', false]];
+function codeRelations(){ project.codeRelations = project.codeRelations || []; return project.codeRelations; }
+function codeRelInfo(rel){ const x = CODE_RELS.find(r=>r[0]===rel); return x ? {label: x[1], dir: x[2]} : {label: String(rel||''), dir: true}; }
+let codeNetCooc = false;
+function codeNetCoocPairs(){
+  const co = {};
+  qualSegments('__all__').forEach(s=>{ const cs = [...new Set(s.codes||[])].sort(); for(let i=0;i<cs.length;i++) for(let j=i+1;j<cs.length;j++){ const k = cs[i]+'\u241F'+cs[j]; co[k] = (co[k]||0)+1; } });
+  return Object.entries(co).map(([k,n])=>{ const [a,b] = k.split('\u241F'); return {a, b, n}; }).sort((x,y)=>y.n-x.n).slice(0, 25);
+}
+function codeNetSvg(){
+  const rels = codeRelations(), counts = mindCodeCounts(), cooc = codeNetCooc ? codeNetCoocPairs() : [];
+  const names = [...new Set(rels.flatMap(r=>[r.a, r.b]).concat(cooc.flatMap(p=>[p.a, p.b])))];
+  const W = 900, H = 620; if(!names.length) return '';
+  // ubicación: círculo inicial y ajuste por fuerzas (determinista)
+  const P = {}; names.forEach((n,i)=>{ const a = 2*Math.PI*i/names.length - Math.PI/2; P[n] = {x: W/2 + 240*Math.cos(a), y: H/2 + 210*Math.sin(a)}; });
+  const E = rels.map(r=>[r.a, r.b]).concat(cooc.map(p=>[p.a, p.b]));
+  for(let it=0; it<260; it++){
+    const F = {}; names.forEach(n=>F[n] = {x:0, y:0});
+    for(let i=0;i<names.length;i++) for(let j=i+1;j<names.length;j++){ const A = P[names[i]], B = P[names[j]]; let dx = A.x-B.x, dy = A.y-B.y, d2 = dx*dx+dy*dy || 1, d = Math.sqrt(d2), f = 26000/d2;
+      F[names[i]].x += f*dx/d; F[names[i]].y += f*dy/d; F[names[j]].x -= f*dx/d; F[names[j]].y -= f*dy/d; }
+    E.forEach(([a,b])=>{ const A = P[a], B = P[b]; const dx = B.x-A.x, dy = B.y-A.y, d = Math.sqrt(dx*dx+dy*dy) || 1, f = (d-180)*0.02; F[a].x += f*dx/d; F[a].y += f*dy/d; F[b].x -= f*dx/d; F[b].y -= f*dy/d; });
+    names.forEach(n=>{ F[n].x += (W/2-P[n].x)*0.004; F[n].y += (H/2-P[n].y)*0.004; const cap = 18*(1-it/300); P[n].x += Math.max(-cap, Math.min(cap, F[n].x)); P[n].y += Math.max(-cap, Math.min(cap, F[n].y)); P[n].x = Math.max(80, Math.min(W-80, P[n].x)); P[n].y = Math.max(40, Math.min(H-40, P[n].y)); });
+  }
+  const maxN = Math.max(1, ...names.map(n=>counts[n]||0)), rad = n=>8 + 14*Math.sqrt((counts[n]||0)/maxN);
+  const txt = (x, y, s, size, weight, color, anchor='middle')=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${size}" font-weight="${weight}" font-family="IBM Plex Sans, Arial, sans-serif" fill="${color}" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(s.length>32 ? s.slice(0,31)+'…' : s)}</text>`;
+  let edges = '', labels = '';
+  const maxC = Math.max(1, ...cooc.map(p=>p.n));
+  cooc.forEach(p=>{ if(rels.some(r=>(r.a===p.a && r.b===p.b) || (r.a===p.b && r.b===p.a))) return; const A = P[p.a], B = P[p.b];
+    edges += `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="#8A9A9C" stroke-width="${(1+3*p.n/maxC).toFixed(1)}" stroke-dasharray="5 4" stroke-opacity=".7"><title>${esc(p.a)} y ${esc(p.b)}: juntos en ${p.n} fragmento(s)</title></line>`; });
+  rels.forEach((r,i)=>{ const A = P[r.a], B = P[r.b]; if(!A || !B) return; const info = codeRelInfo(r.rel);
+    const dx = B.x-A.x, dy = B.y-A.y, d = Math.sqrt(dx*dx+dy*dy) || 1, ux = dx/d, uy = dy/d;
+    const x1 = A.x + ux*rad(r.a), y1 = A.y + uy*rad(r.a), x2 = B.x - ux*(rad(r.b)+4), y2 = B.y - uy*(rad(r.b)+4);
+    edges += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#B5533C" stroke-width="2" ${info.dir ? 'marker-end="url(#cn-arrow)"' : ''}/>`;
+    labels += txt((x1+x2)/2, (y1+y2)/2 - 8, info.label, 10.5, 500, '#8A3A27'); });
+  const nodes = names.map(n=>`<g><circle cx="${P[n].x.toFixed(1)}" cy="${P[n].y.toFixed(1)}" r="${rad(n).toFixed(1)}" fill="${codeColor(n)}" stroke="#fff" stroke-width="2"><title>${esc(n)}: ${counts[n]||0} uso(s)</title></circle>${txt(P[n].x, P[n].y + rad(n) + 11, codeShort(n) + (counts[n] ? ' ('+counts[n]+')' : ''), 12, 600, '#16232E')}</g>`).join('');
+  const xs = names.map(n=>P[n].x), ys = names.map(n=>P[n].y), x0 = Math.max(0, Math.min(...xs)-150), y0 = Math.max(0, Math.min(...ys)-60), x1 = Math.min(W, Math.max(...xs)+150), y1 = Math.min(H, Math.max(...ys)+60);
+  const vw = Math.max(420, x1-x0), vh = Math.max(260, y1-y0);
+  return `<svg id="mind-svg" viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:${Math.round(vw*1.25)}px;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px;display:block;margin:0 auto" role="img" aria-label="Red de códigos con relaciones"><defs><marker id="cn-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#B5533C"/></marker></defs>${edges}${labels}${nodes}</svg>`;
+}
+function renderCodeNet(){
+  const out = document.getElementById('mm-out'), codes = Object.keys(mindCodeCounts()).sort((a,b)=>a.localeCompare(b,'es'));
+  const rels = codeRelations();
+  const opt = (sel)=>codes.map(c=>`<option value="${esc(c)}" ${c===sel ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const svg = codeNetSvg();
+  out.innerHTML = `<p class="hint" style="margin:6px 0">Relaciones que vos definís entre códigos («es causa de», «es parte de»…), como en las redes de Atlas.ti. El tamaño de cada código es la cantidad de veces que se usó. Las coocurrencias (línea punteada) muestran qué códigos aparecen juntos en los mismos fragmentos.</p>
+    <div class="adv-controls" style="align-items:flex-end">
+      <div class="field"><label>Código</label><select id="cn-a">${opt(codes[0])}</select></div>
+      <div class="field"><label>Relación</label><select id="cn-rel">${CODE_RELS.map(r=>`<option value="${r[0]}">${esc(r[1])}</option>`).join('')}<option value="__otra__">otra…</option></select></div>
+      <div class="field"><label>Código</label><select id="cn-b">${opt(codes[1]||codes[0])}</select></div>
+      <button class="go" id="cn-add">Agregar relación</button>
+      <label class="chk-opt"><input type="checkbox" id="cn-cooc" ${codeNetCooc ? 'checked' : ''}> Mostrar coocurrencias</label></div>
+    ${svg || '<p class="empty">Agregá la primera relación entre dos códigos, o mostrá las coocurrencias.</p>'}
+    ${svg ? `<div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="mini-export" id="mm-report">📌 Agregar al informe</button><button type="button" class="mini-export" id="mm-png">⭳ Imagen</button><button type="button" class="mini-export" id="mm-svgdl">⭳ SVG (editable)</button></div>` : ''}
+    ${rels.length ? `<div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>Código</th><th>Relación</th><th>Código</th><th></th></tr></thead><tbody>${rels.map(r=>`<tr><td>${esc(r.a)}</td><td>${esc(codeRelInfo(r.rel).label)}</td><td>${esc(r.b)}</td><td><button class="mini-export" data-cn-del="${r.id}" style="color:var(--rust)">Borrar</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
+  document.getElementById('cn-cooc').onchange = e=>{ codeNetCooc = e.target.checked; renderCodeNet(); };
+  document.getElementById('cn-add').onclick = ()=>{
+    const a = document.getElementById('cn-a').value, b = document.getElementById('cn-b').value; let rel = document.getElementById('cn-rel').value;
+    if(!a || !b || a===b){ alert('Elegí dos códigos distintos.'); return; }
+    if(rel==='__otra__'){ rel = (prompt('Nombre de la relación (por ejemplo: «es condición de», «se opone a»):')||'').trim(); if(!rel) return; }
+    if(rels.some(r=>r.a===a && r.b===b && r.rel===rel)) return;
+    rels.push({id: bibNewId(), a, b, rel}); persistSession(); logEvent('codigos', `Relación entre códigos: «${a}» ${codeRelInfo(rel).label} «${b}».`); renderCodeNet();
+  };
+  out.querySelectorAll('[data-cn-del]').forEach(b=>b.onclick = ()=>{ project.codeRelations = rels.filter(r=>r.id!==b.dataset.cnDel); persistSession(); renderCodeNet(); });
+  if(!svg) return;
+  const el = ()=>document.getElementById('mind-svg'), desc = `Red de códigos: ${rels.length} relación(es) definidas${codeNetCooc ? ' y coocurrencias en los mismos fragmentos (línea punteada)' : ''}. El tamaño de cada código indica cuántas veces se usó.`;
+  document.getElementById('mm-png').onclick = async ()=>{ const u = await svgToPngDataURL(el()); const a = document.createElement('a'); a.href = u; a.download = 'red_de_codigos.png'; a.click(); };
+  document.getElementById('mm-svgdl').onclick = ()=>svgDownload(el(), 'red_de_codigos');
+  document.getElementById('mm-report').onclick = async ()=>{ const u = await svgToPngDataURL(el()); addToReport({type:'chart', title:'Red de códigos', imageDataURL: u, citation: desc + ' Elaborado con "'+APP_LABEL+'" el '+new Date().toLocaleString('es-AR')+'.'}); };
+}
+/* ===== 1.2: CÓDIGOS II — fin ===== */
+
 
 
 renderCitasSection();
@@ -12819,7 +13610,7 @@ async function guideCached(){
 }
 async function openGuide(){
   showModal('Cómo usarla', `<p>La <strong>guía de uso</strong> recorre todas las funciones de Telar, solapa por solapa, con capturas y consejos. Está pensada para leerse de corrido la primera vez y para consultarse después por temas.</p>
-    <p class="hint">Guía de la versión ${esc(GUIA_VERSION)} · PDF de unos 8 MB · <span id="gd-state">comprobando si está disponible sin conexión…</span></p>
+    <p class="hint">Guía de la versión ${esc(GUIA_VERSION)} · PDF de unos 9 MB · <span id="gd-state">comprobando si está disponible sin conexión…</span></p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
       <button type="button" class="go" id="gd-open">📖 Abrir la guía</button>
       <button type="button" class="mini-export" id="gd-dl" style="padding:8px 12px">⭳ Descargar (PDF)</button>
